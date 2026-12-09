@@ -1,0 +1,9 @@
+import { FormEvent, useState } from 'react';
+import { Bookmark, X } from 'lucide-react';
+import type { Memory } from '../../shared/storyMemory.mjs';
+interface Props { chapter: number; companyId: Memory['companyId']; initialThought: string; onSave: (note: Memory) => void; onClose: () => void }
+export default function StoryNoteEditor({ chapter, companyId, initialThought, onSave, onClose }: Props) {
+  const [noticed, setNoticed] = useState(''), [thought, setThought] = useState(initialThought), [wonder, setWonder] = useState('');
+  function save(event: FormEvent) { event.preventDefault(); if (noticed.trim() && thought.trim()) onSave({ chapter, companyId, noticed, thought, wonder }); }
+  return <form className="story-note-editor" onSubmit={save}><div className="reflection-editor-heading"><div><small>잠깐 돌아보기</small><h4>지금의 생각 한 조각</h4></div><button type="button" onClick={onClose} aria-label="생각 남기기 닫기"><X size={17} /></button></div><p>대화에서 네가 한 말을 옮겨 뒀어. 고쳐 써도 좋아.</p><label htmlFor="note-noticed">내가 본 것</label><textarea id="note-noticed" autoFocus value={noticed} onChange={e => setNoticed(e.target.value)} maxLength={300} required rows={2} placeholder="그림에서 직접 본 흔적" /><label htmlFor="note-thought">내가 생각한 것</label><textarea id="note-thought" value={thought} onChange={e => setThought(e.target.value)} maxLength={300} required rows={2} placeholder="그 흔적을 보고 떠오른 생각" /><label htmlFor="note-wonder">아직 궁금한 것 <small>안 적어도 괜찮아</small></label><textarea id="note-wonder" value={wonder} onChange={e => setWonder(e.target.value)} maxLength={300} rows={2} placeholder="다음에 더 살펴보고 싶은 것" /><p className="reflection-storage">직접 확인하고 남긴 내용만 이 브라우저의 이야기 앨범에 저장해.</p><div className="reflection-editor-actions"><button type="button" onClick={onClose}>계속 둘러보기</button><button type="submit" disabled={!noticed.trim() || !thought.trim()}><Bookmark size={15} />이 생각 남기기</button></div></form>;
+}

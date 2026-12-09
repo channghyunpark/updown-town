@@ -1,0 +1,36 @@
+.v3-town-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+.v3-entry-atmosphere { position: absolute; inset: 0; background: #f7f7ee; opacity: 0; }
+.v3-entry-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+.v3-entry-world img { position: absolute; display: block; width: min(100%,150dvh); height: auto; aspect-ratio: 1.5; left: 50%; top: 50%; transform: translate(-50%,-50%); object-fit: contain; }
+.v3-entry-ambient { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(12px); }
+.v3-entry-light {
+  position: absolute;
+  inset: -15%;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 48%, transparent 28%, #f9f7e47a 58%, #81956866 100%);
+  box-shadow: inset 0 0 100px #78936340;
+}
+.v3-entry-running .version-switcher {
+  position: fixed !important;
+  left: 10px;
+  bottom: 9px;
+  margin: 0 !important;
+  z-index: 130 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-town-entry { visibility: hidden; }
+}

@@ -1,0 +1,67 @@
+T E A M 7 / S PAT I A L L AY O U T
+Exhibition Floor Plan
+iPad market interface and four stackable investment buildings.
+Up-Down Town
+I D 4 0 3 · 2 5 N OV E M B E R 2 0 2 6
+1.0 × 1.0 m overall footprint 2 podiums 1 participant DIMENSIONS: W × D × H / mm
+￼
+Participant access is from the front. Relay host and power supplies are stored inside the podium.
+UP-DOWN TOWN · EXHIBITION PLAN Proposed dimensions; final equipment fit to be confirmed. 01 / 03
+T E A M 7 / I N S TA L L AT I O N
+Space and Equipment
+Front access, standard indoor lighting and local network connectivity.
+Up-Down Town
+I D 4 0 3 · 2 5 N OV E M B E R 2 0 2 6
+￼
+￼
+Units: mm · Not to scale
+525 mm indicates the proposed participant position, not a public aisle.
+Venue requirements
+Space 1.0 × 1.0 m; front access.
+Queue and facilitator positions allocated separately.
+Furniture Two podiums, 450 × 450 × 850 mm each (proposed).
+Power One outlet and power strip; iPad charger and rated LED supply.
+Network iPad and relay host on the same local network.
+Environment Indoor lighting; avoid screen glare. No amplified audio.
+Team-provided equipment
+Check reach, stand stability and podium ventilation during setup.
+iPad Wi-Fi ⇄ Concealed relay host USB ⇄ Controllers → Physical display
+UP-DOWN TOWN · EXHIBITION PLAN Proposed dimensions; final equipment fit to be confirmed. 02 / 03
+iPad + stand Four-building board
+Floor modules + tray Relay host + controllers
+USB cables + power supplies
+T E A M 7 / D E M O N S T R AT I O N
+Demonstration and Operation
+Approximately three minutes per participant. Prices and currency are simulated.
+Up-Down Town
+I D 4 0 3 · 2 5 N OV E M B E R 2 0 2 6
+01
+00:00–00:35
+Read news
+Review a market event and inspect two companies.
+02
+00:35–01:35
+Select holdings
+Adjust floor modules. Confirm quantity and cost on the iPad.
+03
+01:35–02:10
+Review results
+Compare price changes on screen and through building lights.
+04
+02:10–02:50
+Reflect
+Explain the decision using a relevant clue.
+02:50–03:00 / Reset
+Reset the interface and restore the starting floor arrangement.
+￼
+￼
+Floors = shares held · Roof = company · Light = price movement
+Up Down Unchanged
+Setup
+45 min setup + 15 min rehearsal (estimated).
+Two setup staff; one facilitator during use.
+Fallback
+Use iPad quantity controls if sensing is unavailable.
+Identify manual or simulated operation clearly.
+Interface prototype shown. Physical sensing, lighting and reset require integration testing.
+UP-DOWN TOWN · EXHIBITION PLAN Proposed dimensions; final equipment fit to be confirmed. 03 / 03

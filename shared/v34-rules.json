@@ -1,0 +1,298 @@
+{
+  "COMPANIES": [
+    {
+      "name": "Ice Cream",
+      "ind": "Snacks & Treats",
+      "c": "#FF8FB1",
+      "led": [
+        255,
+        70,
+        130
+      ],
+      "beta": 0.4
+    },
+    {
+      "name": "Restaurant",
+      "ind": "Eating Out",
+      "c": "#F5A742",
+      "led": [
+        255,
+        160,
+        20
+      ],
+      "beta": 0.9
+    },
+    {
+      "name": "Theme Park",
+      "ind": "Travel & Fun",
+      "c": "#6FA8F5",
+      "led": [
+        40,
+        130,
+        255
+      ],
+      "beta": 1.5
+    },
+    {
+      "name": "Bicycle",
+      "ind": "Bikes & Rides",
+      "c": "#9A73F0",
+      "led": [
+        150,
+        70,
+        255
+      ],
+      "beta": 1.1
+    }
+  ],
+  "MOODS": {
+    "boom": {
+      "label": "Boom",
+      "icon": "🌸",
+      "m": 6,
+      "desc": "Everyone has pocket money. The whole town is busy!"
+    },
+    "slow": {
+      "label": "Slowing down",
+      "icon": "⛅",
+      "m": -3,
+      "desc": "People are starting to be careful with money."
+    },
+    "bust": {
+      "label": "Hard times",
+      "icon": "🌧️",
+      "m": -10,
+      "desc": "Families are saving money. The town is quiet."
+    },
+    "recover": {
+      "label": "Recovering",
+      "icon": "🌈",
+      "m": 4,
+      "desc": "Shops are opening again. Things are getting better!"
+    }
+  },
+  "ROUNDS": [
+    {
+      "mood": "boom",
+      "ev": [
+        {
+          "icon": "🍓",
+          "t": "New strawberry flavor is a hit",
+          "eff": 6,
+          "why": "A tasty new flavor brought new customers."
+        },
+        {
+          "icon": "👨‍👩‍👧",
+          "t": "Families eat out every weekend",
+          "eff": 6,
+          "why": "Busy families loved eating out."
+        },
+        {
+          "icon": "🎢",
+          "t": "A brand-new roller coaster opened",
+          "eff": 8,
+          "why": "Everyone wanted to try the new ride."
+        },
+        {
+          "icon": "🌷",
+          "t": "Spring is perfect for riding",
+          "eff": 4,
+          "why": "Nice weather got people on bikes."
+        }
+      ]
+    },
+    {
+      "mood": "slow",
+      "ev": [
+        {
+          "icon": "☀️",
+          "t": "Heat wave! 35°C all week",
+          "eff": 14,
+          "why": "Everyone wanted something cold."
+        },
+        {
+          "icon": "🧾",
+          "t": "Food prices went up",
+          "eff": -5,
+          "why": "Meals got pricier, so fewer people ate out."
+        },
+        {
+          "icon": "🌧️",
+          "t": "Rainy weekend forecast",
+          "eff": -6,
+          "why": "Nobody rides a coaster in the rain."
+        },
+        {
+          "icon": "🚲",
+          "t": "Bike festival this weekend",
+          "eff": 9,
+          "why": "The festival made bikes popular."
+        }
+      ]
+    },
+    {
+      "mood": "bust",
+      "ev": [
+        {
+          "icon": "🍦",
+          "t": "A small treat everyone can afford",
+          "eff": 10,
+          "why": "Even in hard times, a cone is a cheap little joy."
+        },
+        {
+          "icon": "🍳",
+          "t": "Families cook at home more",
+          "eff": -6,
+          "why": "Saving money meant fewer restaurant trips."
+        },
+        {
+          "icon": "🧳",
+          "t": "Families cancel their trips",
+          "eff": -8,
+          "why": "Trips cost a lot, so families stayed home."
+        },
+        {
+          "icon": "🚌",
+          "t": "Riding a bike saves bus money",
+          "eff": 8,
+          "why": "Bikes are a cheap way to get around."
+        }
+      ]
+    },
+    {
+      "mood": "recover",
+      "ev": [
+        {
+          "icon": "🥛",
+          "t": "Milk prices went up",
+          "eff": -6,
+          "why": "Ice cream got more expensive to make."
+        },
+        {
+          "icon": "🍜",
+          "t": "A new food street opened",
+          "eff": 8,
+          "why": "A fun new street brought hungry visitors."
+        },
+        {
+          "icon": "🏖️",
+          "t": "Summer vacation starts!",
+          "eff": 12,
+          "why": "Kids on vacation filled the park."
+        },
+        {
+          "icon": "☔",
+          "t": "Rainy season, wet roads",
+          "eff": -9,
+          "why": "Wet roads kept bikes at home."
+        }
+      ]
+    },
+    {
+      "mood": "boom",
+      "ev": [
+        {
+          "icon": "🎉",
+          "t": "Ice cream festival in the plaza",
+          "eff": 6,
+          "why": "The festival sold lots of cones."
+        },
+        {
+          "icon": "🎊",
+          "t": "Big family holiday",
+          "eff": 6,
+          "why": "Holiday dinners filled the restaurants."
+        },
+        {
+          "icon": "🎆",
+          "t": "Fireworks night at the park",
+          "eff": 6,
+          "why": "Fireworks brought huge crowds."
+        },
+        {
+          "icon": "⚡",
+          "t": "A new e-bike everyone wants",
+          "eff": 8,
+          "why": "A cool new bike made people buy."
+        }
+      ]
+    }
+  ],
+  "LEVELS": [
+    {
+      "name": "Egg",
+      "tile": "#FFF8EA",
+      "coins": 100,
+      "shops": 2,
+      "rounds": 3,
+      "help": "hint",
+      "perk": "Momo gives you clear hints",
+      "story": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Gosling",
+      "tile": "#FFF4C9",
+      "coins": 120,
+      "shops": 3,
+      "rounds": 4,
+      "help": "mix",
+      "perk": "Hints and clue questions",
+      "story": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Goose",
+      "tile": "#EEF4FF",
+      "coins": 150,
+      "shops": 4,
+      "rounds": 5,
+      "help": "ask",
+      "perk": "Momo only asks clue questions",
+      "story": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Golden Goose",
+      "tile": "#FFF0BF",
+      "coins": 200,
+      "shops": 4,
+      "rounds": 5,
+      "help": "none",
+      "perk": "No hints · surprise events",
+      "story": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "SURPRISES": {
+    "2": {
+      "shop": 0,
+      "t": "The ice cream machine broke down!",
+      "eff": -16,
+      "why": "No machine, no ice cream to sell."
+    },
+    "4": {
+      "shop": 1,
+      "t": "A famous chef opened a new place!",
+      "eff": 10,
+      "why": "Everyone lined up to taste it."
+    }
+  }
+}

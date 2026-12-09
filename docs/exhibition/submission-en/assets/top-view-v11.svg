@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="720" viewBox="60 80 840 720" role="img" aria-label="Top view of a one-metre-square exhibition with an iPad and four buildings in one row" class="themed-top">
+<style>.themed-top text{font-family:Nunito,Arial,sans-serif;fill:#3B2F5C}.themed-top .label{font-size:21px;font-weight:700}.themed-top .small{font-size:17px;fill:#6E6790}.themed-top .dim{fill:none;stroke:#8E83AF;stroke-width:2}</style><path d="M150 118V88M750 118V88M150 100H750M138 130H92M138 730H92M106 130V730" class="dim" />
+<rect x="394" y="82" width="112" height="29" fill="white" /><text x="450" y="105" text-anchor="middle" class="label">1,000</text><rect x="150" y="130" width="600" height="600" fill="#F9F7FD" stroke="#B4A9CE" stroke-width="3" stroke-dasharray="9 7" />
+<rect x="165" y="145" width="270" height="270" fill="#F6F3FF" stroke="#8E83AF" stroke-width="2.5" /><rect x="465" y="145" width="270" height="270" fill="#F4F0FF" stroke="#8E83AF" stroke-width="2.5" />
+<text x="300" y="178" text-anchor="middle" class="label">A · iPad</text><text x="550" y="178" text-anchor="middle" class="label">B · Holdings</text>
+<rect x="228" y="239" width="145" height="85" rx="7" fill="#D5C8F0" stroke="#8E83AF" stroke-width="2" /><rect x="210" y="222" width="181" height="57" rx="8" fill="#E6F1FF" stroke="#3B2F5C" stroke-width="3" />
+<text x="300" y="257" text-anchor="middle" class="small">Market / touch</text><text x="300" y="370" text-anchor="middle" class="small">Touch input only</text>
+<rect x="626" y="170" width="87" height="60" fill="#E7E1F5" stroke="#8E83AF" stroke-width="1.5" /><text x="669" y="209" text-anchor="middle" font-size="13">Spare floors</text>
+<rect x="486" y="268" width="228" height="72" rx="5" fill="#FFFFFF" stroke="#8E83AF" stroke-width="3" />
+<rect x="488" y="270" width="54" height="68" fill="#FFE8F0" /><rect x="545" y="270" width="54" height="68" fill="#FFF6DA" /><rect x="602" y="270" width="54" height="68" fill="#E6F1FF" /><rect x="659" y="270" width="54" height="68" fill="#E7E1F5" /><path d="M543 268V340M600 268V340M657 268V340" class="dim" />
+<text x="514" y="312" text-anchor="middle" class="label">1</text><text x="571" y="312" text-anchor="middle" class="label">2</text><text x="628" y="312" text-anchor="middle" class="label">3</text><text x="685" y="312" text-anchor="middle" class="label">4</text>
+<text x="600" y="370" text-anchor="middle" class="small">380 × 120 mm · 1 × 4</text>
+<path d="M165 434H435M465 434H735" class="dim" /><text x="300" y="462" text-anchor="middle" class="small">450</text><text x="600" y="462" text-anchor="middle" class="small">450</text>
+<path d="M450 131V113H552M450 145V204H415M450 204H723V258" fill="none" stroke="#A89FC0" stroke-width="4" stroke-dasharray="7 5" />
+<text x="554" y="118" class="small" font-size="14">Proposed rear power entry</text>
+<path d="M338 408C333 485 375 506 421 534M600 408C601 486 524 519 485 534" fill="none" stroke="#A89FC0" stroke-width="2" stroke-dasharray="7 5" />
+<ellipse cx="450" cy="580" rx="85" ry="65" fill="#DDF7E8" /><circle cx="450" cy="553" r="20" fill="#3B2F5C" /><path d="M415 609V599C415 571 485 571 485 599V609Z" fill="#3B2F5C" />
+<text x="450" y="667" text-anchor="middle" class="label">One participant</text><text x="450" y="698" text-anchor="middle" class="small" font-size="15">View market / stack floors</text>
+<path d="M764 415H806M764 730H806M792 415V730" class="dim" /><text x="810" y="559" font-size="20" font-weight="700">525</text><text x="810" y="587" class="small" font-size="14">Proposed</text>
+<path d="M450 785V726M438 741L450 726L462 741" class="dim" /><text x="478" y="773" class="small">Front access / exit</text><text transform="translate(94 430) rotate(-90)" text-anchor="middle" class="label" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:12">1,000</text></svg>

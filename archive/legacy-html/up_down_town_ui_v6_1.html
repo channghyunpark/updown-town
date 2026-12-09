@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Up-Down Town</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3B2F5C; --sub:#6E6790; --line:#E7E1F5;
+  --blue:#3D8BE8; --blueT:#E6F1FF; --green:#2FBF77; --greenT:#DDF7E8; --pink:#FF5C8A; --pinkT:#FFE8F0;
+  --yellow:#FFC93C; --cream:#FFF6DA; --tile:#F1EEF9; --lav:#F4F0FF;
+  --shadow:0 10px 24px rgba(70,80,150,.14),0 3px 0 rgba(120,110,190,.10);
+  --fd:Fredoka,'Nunito','Arial Rounded MT Bold',system-ui,sans-serif; --fb:Nunito,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--fb);color:var(--ink);overflow:hidden;
+  background:linear-gradient(180deg,#BDE3FF 0%,#E3F2FF 55%,#F1ECFF 100%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.85;
+  background:
+   radial-gradient(60px 34px at 8% 12%,#fff 98%,transparent),radial-gradient(44px 30px at 12% 9%,#fff 98%,transparent),
+   radial-gradient(70px 36px at 90% 8%,#fff 98%,transparent),radial-gradient(46px 30px at 86% 5%,#fff 98%,transparent),
+   radial-gradient(80px 40px at 94% 92%,#fff 98%,transparent),radial-gradient(60px 34px at 4% 94%,#fff 98%,transparent)}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:680px;transform-origin:center}
+#app{position:absolute;inset:0;padding:26px 36px}
+h1,h2,.f{font-family:var(--fd);font-weight:600;margin:0}
+h1{font-size:40px;text-align:center}
+.lead{text-align:center;color:var(--sub);font-weight:700;font-size:16px;margin-top:6px}
+.hd{display:flex;align-items:center;gap:10px;height:46px}
+.sp{flex:1}
+.pill{background:linear-gradient(#fff,#F6F3FF);border-radius:999px;height:46px;padding:0 18px;display:flex;align-items:center;gap:8px;
+  font-family:var(--fd);font-weight:600;font-size:19px;white-space:nowrap;box-shadow:0 3px 0 rgba(120,110,190,.16),0 6px 14px rgba(70,80,150,.10)}
+.pill.sm{height:40px;font-size:15px;padding:0 14px}
+.pill.title{padding-left:8px;font-size:21px}
+.pill .ic{width:34px;height:34px;border-radius:50%;background:var(--lav);display:flex;align-items:center;justify-content:center;font-size:18px}
+.star{color:#FFB400;font-size:20px}
+.dot{width:10px;height:10px;border-radius:50%;background:#C9C4DA}
+.dot.on{background:var(--green)}
+.card{background:linear-gradient(180deg,#FFFFFF,#F8F5FF);border:0;border-radius:28px;box-shadow:var(--shadow);position:relative}
+.btn{background:linear-gradient(#FFE27A,#FFC21A);color:#5A3A00;border:0;border-radius:22px;height:62px;padding:0 30px;
+  font-family:var(--fd);font-weight:600;font-size:24px;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 6px 0 #E0A000,0 12px 18px rgba(200,140,0,.22);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #E0A000}
+.btn .key{font-family:var(--fb);font-size:11px;font-weight:900;background:rgba(255,255,255,.6);color:#8A6300;border-radius:8px;padding:3px 7px}
+.btn.ghost{background:linear-gradient(#fff,#F1EDFB);color:var(--ink);box-shadow:0 6px 0 #D9D2EE,0 12px 18px rgba(80,80,150,.12)}
+.btn.off{filter:grayscale(.85);opacity:.55}
+.sel{box-shadow:0 0 0 4px var(--yellow),var(--shadow);background:linear-gradient(#FFFEF6,#FFF4CF)}
+.sel::after{content:'✓';position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:var(--yellow);color:#fff;
+  font:700 20px var(--fd);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #E0A000}
+.sel-up{box-shadow:0 0 0 4px var(--green),var(--shadow);background:linear-gradient(#F4FFF8,var(--greenT))}
+.sel-down{box-shadow:0 0 0 4px var(--pink),var(--shadow);background:linear-gradient(#FFF7FA,var(--pinkT))}
+.focus{outline:3px dashed var(--blue);outline-offset:6px}
+.row{display:flex;gap:20px}
+.center{display:flex;align-items:center;justify-content:center}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
+.hint{position:absolute;left:36px;right:36px;bottom:24px;display:flex;align-items:center;gap:14px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;color:var(--sub);font-weight:800;font-size:13px}
+.ctrl span{background:rgba(255,255,255,.75);border-radius:10px;padding:5px 10px}
+.bubble{background:#fff;border-radius:24px;padding:14px 18px;font-weight:700;font-size:16px;line-height:1.38;position:relative;box-shadow:0 6px 16px rgba(70,80,150,.12)}
+.bubble.tail::before{content:'';position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.shopname{font-family:var(--fd);font-weight:600;font-size:22px;margin-top:4px}
+.coin{display:inline-block;width:22px;height:22px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 30%,#FFF4B0,#FFC93C 55%,#F2A516);box-shadow:inset 0 0 0 2px #E39B00,0 2px 0 #C98500}
+.up{color:var(--green)} .down{color:var(--pink)}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%) translateY(-10px);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#led{position:fixed;right:14px;top:14px;cursor:pointer;background:#2A2546;border-radius:16px;padding:10px;z-index:8;color:#fff;font-size:11px;font-weight:800}
+#led:not(.open) canvas,#led:not(.open)~#log{display:none}
+#led canvas{display:block;margin-top:6px;border-radius:6px}
+#log{position:fixed;right:14px;top:212px;font:11px/1.4 ui-monospace,monospace;color:var(--sub);background:rgba(255,255,255,.7);border-radius:10px;padding:6px 10px;max-width:260px;z-index:8;white-space:pre}
+.slot{width:200px;height:260px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:18px}
+.uid{font:12px ui-monospace,monospace;color:var(--sub)}
+.floorbtn{width:52px;height:52px;border-radius:18px;border:0;background:linear-gradient(#fff,#EEE9FA);font-family:var(--fd);font-size:30px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 #D9D2EE;flex:none}
+.floorbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #D9D2EE}
+.choice{cursor:pointer}
+.obcard{flex:1;height:330px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.obtile{width:104px;height:104px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.05)}
+.steps{display:flex;gap:6px;align-items:center}
+.steps i{width:10px;height:10px;border-radius:50%;background:#D8D2EA}
+.steps i.on{background:var(--yellow);width:26px;border-radius:6px}
+#nick{width:100%;height:56px;border-radius:18px;border:3px solid var(--line);background:#fff;font:700 20px var(--fb);padding:0 18px;color:var(--ink);outline:none}
+#nick:focus{border-color:var(--yellow)}
+.sw{width:46px;height:46px;border-radius:50%;cursor:pointer;border:4px solid #fff;box-shadow:0 3px 8px rgba(70,80,150,.2)}
+.sw.on{box-shadow:0 0 0 4px var(--yellow)}
+
+/* ---------- misc ---------- */
+.ai{display:inline-flex;align-items:center;gap:4px;background:#EEE8FF;color:#6B4FD8;border-radius:999px;padding:3px 10px;font:800 12px var(--fb);letter-spacing:.02em;vertical-align:middle}
+.mini{font-size:14px;font-weight:800;color:var(--sub)}
+.wl{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-top:8px;color:var(--sub)}
+.wl b{color:var(--ink);font-family:var(--fd);font-weight:600;font-size:21px}
+.wl.tot{border-top:2px dashed var(--line);padding-top:8px}
+.box{box-shadow:none;padding:14px;border-radius:22px;background:#fff;border:3px solid var(--line)}
+.predbtn{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:22px}
+.predbtn.u{background:linear-gradient(#F4FFF8,#E3F8EC)} .predbtn.d{background:linear-gradient(#FFF7FA,#FFE9F0)}
+.arw{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.arw.u{background:var(--green)} .arw.d{background:var(--pink)}
+.predpill{display:inline-block;margin-top:8px;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;background:var(--tile);color:var(--sub)}
+.predpill.ok{background:var(--greenT);color:#1F9A5C} .predpill.miss{background:var(--pinkT);color:#D63A6A}
+.planline{margin-top:12px;background:var(--cream);border-radius:16px;padding:8px 14px;font-weight:800;font-size:15px}
+.wf{display:flex;flex-direction:column;gap:5px}
+.wfl{font-weight:800}
+.wfb{background:var(--tile);border-radius:12px;height:26px}
+.bar{height:26px;border-radius:12px;background:linear-gradient(90deg,#C9C4E2,#B3ADD6)}
+.bar.me{background:linear-gradient(90deg,#7DB6F5,var(--blue))}
+.wfv{font-family:var(--fd);font-weight:600;font-size:19px}
+.tl{flex:1;padding:10px 12px;text-align:center;height:126px;border-radius:22px}
+.stat{flex:1;padding:14px 18px;border-radius:24px}
+.ul{margin:10px 0 0;padding-left:20px;font-weight:700;line-height:1.6}
+.inp{flex:1;height:48px;border-radius:16px;border:3px solid var(--line);background:#fff;font:700 17px var(--fb);padding:0 14px;color:var(--ink);outline:none}
+.inp:focus{border-color:var(--yellow)}
+.gear{position:absolute;right:36px;top:26px;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(#fff,#F1EDFB);box-shadow:0 3px 0 #D9D2EE;font-size:20px;cursor:pointer}
+.logo{font-family:var(--fd);font-weight:700;font-size:76px;line-height:.92;letter-spacing:-1px;text-shadow:0 5px 0 #fff,0 10px 18px rgba(90,80,160,.18)}
+.logo .u{color:var(--green)} .logo .d{color:var(--pink)} .logo .t{color:#5A3B8C}
+.chain{display:flex;align-items:center;gap:10px}
+.chain .st{flex:1;height:96px;border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 10px;box-shadow:0 4px 12px rgba(70,80,150,.10)}
+.chain .ar{font-size:24px;color:var(--blue);font-weight:900}
+.reflect{flex:1;height:132px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.rf0{background:linear-gradient(#F2FFF6,#DFF6E8)} .rf1{background:linear-gradient(#FFFBEF,#FFF0C9)} .rf2{background:linear-gradient(#F7F3FF,#E9E0FF)}
+.spark{display:block;margin-top:6px}
+
+/* ---------- v5 ---------- */
+.town{position:relative;border-radius:30px;overflow:hidden;border:6px solid #fff;box-shadow:0 0 0 2px #D9EEF0,var(--shadow);flex:none;background:#86DCD3}
+.zw{position:absolute;inset:0}
+.zw.zin{animation:zin .5s ease-in forwards}
+@keyframes zin{to{transform:scale(2.8);opacity:0;filter:blur(3px)}}
+.zw.zout{animation:zout .5s ease-out}
+@keyframes zout{from{transform:scale(2.8);opacity:0}}
+.tin{position:absolute;left:0;top:0;width:880px;height:480px;transform-origin:0 0}
+.layer{position:absolute;inset:0}
+.layer.eve{opacity:0;animation:fadein 1.4s .4s forwards}
+@keyframes fadein{to{opacity:1}}
+.plot{position:absolute;width:200px;height:230px}
+.plot .hit{position:absolute;left:14px;right:14px;top:10px;bottom:44px;border-radius:50px;transition:background .2s}
+.plot.click{cursor:pointer}
+.plot.click:hover .hit{background:rgba(255,255,255,.22)}
+.plot.on .hit{box-shadow:0 0 0 5px #fff,0 0 0 10px var(--blue);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #fff,0 0 0 6px var(--blue)}}
+.plot .tags{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:6px;align-items:center;white-space:nowrap;z-index:3}
+.plot .nm{color:#fff;border:3px solid #fff;border-radius:16px;padding:3px 16px;font-family:var(--fd);font-weight:600;font-size:24px;text-shadow:0 2px 0 rgba(60,40,90,.25);box-shadow:0 4px 0 rgba(60,40,90,.22)}
+.plot .pr{background:#fff;border-radius:999px;padding:3px 13px 3px 5px;display:flex;align-items:center;gap:6px;font-family:var(--fd);font-weight:700;font-size:23px;box-shadow:0 4px 0 rgba(60,40,90,.2)}
+.plot .pr .coin{width:24px;height:24px}
+.chg{border-radius:999px;padding:3px 12px;font-family:var(--fd);font-weight:700;font-size:23px;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 rgba(60,40,90,.2)}
+.chg.up{background:var(--green)} .chg.down{background:var(--pink)} .chg.flat{background:#9A98B5}
+.chg.late{opacity:0;animation:pop .4s 2.4s forwards}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.mood{font-weight:800}
+.m-boom{background:linear-gradient(#FFF6FA,#FFE3EE)} .m-slow{background:linear-gradient(#F7F8FC,#E8EBF3)} .m-bust{background:linear-gradient(#EEF1F7,#D9DFEA)} .m-recover{background:linear-gradient(#F4FFF6,#DFF6E6)}
+.backbtn{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(#fff,#F1EDFB);box-shadow:0 3px 0 #D9D2EE;font:700 22px var(--fd);color:var(--ink);cursor:pointer;flex:none}
+.scene{position:relative;border-radius:30px;overflow:hidden;border:6px solid #fff;box-shadow:var(--shadow);line-height:0;flex:none}
+.scap{position:absolute;left:12px;top:12px;display:flex;gap:6px;line-height:1.2}
+.worldin{animation:win .45s ease-out}
+@keyframes win{from{transform:scale(.82);opacity:0}}
+.evc{padding:12px 16px;border-radius:22px}
+.evi{width:48px;height:48px;border-radius:16px;background:var(--lav);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.evi.sm{width:34px;height:34px;font-size:19px;border-radius:12px}
+.why{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:800;font-size:14px}
+.why b{font-family:var(--fd);font-size:18px}
+.steps2{margin:6px 0 0;padding-left:22px;font-weight:700;line-height:1.85;font-size:15px}
+.ichip{display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:22px;cursor:pointer;position:relative}
+.ichip.cur{box-shadow:0 0 0 4px var(--yellow),var(--shadow)}
+.ival{font-family:var(--fd);font-weight:600;font-size:20px;white-space:nowrap}
+.mb{position:absolute;right:10px;top:-14px;display:flex;gap:4px}
+.mb button{width:28px;height:28px;border-radius:9px;border:0;background:#fff;box-shadow:0 2px 0 #D9D2EE;font:700 15px var(--fd);cursor:pointer}
+
+.tin{height:500px}
+.plot{height:228px}
+.plot .hit{left:20px;right:20px;top:20px;bottom:56px;border-radius:60px}
+.plot .nm{font-size:22px;padding:2px 14px}
+.plot .pr{font-size:21px}
+.plot .pr .coin{width:22px;height:22px}
+.chg{font-size:21px}
+.zw.zin{animation:zin .7s cubic-bezier(.55,0,.75,.25) forwards}
+@keyframes zin{70%{opacity:1}100%{transform:scale(3.6);opacity:0}}
+.portal .scene{animation:portal .7s cubic-bezier(.2,.7,.3,1)}
+@keyframes portal{from{clip-path:circle(5% at 50% 55%);transform:scale(1.3)}to{clip-path:circle(85% at 50% 50%);transform:scale(1)}}
+.portal .side{animation:fadein .4s .35s both}
+.worldin.portal{animation:none}
+.board2{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.btile{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:18px;background:#fff;border:3px solid transparent;cursor:pointer;box-shadow:inset 6px 0 0 var(--c)}
+.btile.cur{border-color:var(--yellow);background:#FFFBEA}
+.btile.lk{opacity:.5;cursor:default;box-shadow:inset 6px 0 0 #D9D6E2}
+.bt-ic{width:58px;flex:none;line-height:0}
+.bt-p{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 20px var(--fd);background:var(--tile);color:var(--sub);flex:none}
+.bt-p.u{background:var(--green);color:#fff} .bt-p.d{background:var(--pink);color:#fff}
+.pips{display:flex;gap:3px;margin:4px 0 2px}
+.pips i{width:16px;height:10px;border-radius:3px;background:#E6E2F1}
+.pips i.on{background:var(--c,var(--yellow))}
+.stepbox{border:3px solid var(--line);border-radius:22px;padding:12px 16px;background:#fff;cursor:pointer;transition:.15s}
+.stepbox.on{border-color:var(--yellow);box-shadow:0 0 0 4px #FFF1C2}
+.stepbox.dis{opacity:.45;cursor:default}
+.sb-h{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:600;font-size:20px}
+.sb-n{width:30px;height:30px;border-radius:50%;background:var(--lav);display:flex;align-items:center;justify-content:center;font-size:16px}
+.stepbox.on .sb-n{background:var(--yellow);color:#5A3A00}
+.joy{font:800 13px var(--fb);color:var(--sub);background:var(--tile);border-radius:10px;padding:4px 8px}
+.bigb{width:62px;height:62px;border-radius:20px;border:0;background:linear-gradient(#fff,#EEE9FA);box-shadow:0 5px 0 #D9D2EE;font:600 34px var(--fd);color:var(--ink);cursor:pointer}
+.bigb:active{transform:translateY(3px);box-shadow:0 2px 0 #D9D2EE}
+.predb{flex:1;height:70px;border-radius:20px;border:3px solid transparent;font:600 24px var(--fd);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.predb.u{background:linear-gradient(#F4FFF8,#E3F8EC)} .predb.d{background:linear-gradient(#FFF7FA,#FFE9F0)}
+.predb.u.on{border-color:var(--green);box-shadow:0 0 0 3px #CDEFD9} .predb.d.on{border-color:var(--pink);box-shadow:0 0 0 3px #FFD3E0}
+.nextup{margin-top:auto;border-radius:16px;padding:10px 14px;background:var(--tile);font-weight:800;color:var(--sub);text-align:center}
+.nextup.ok{background:var(--greenT);color:#1F9A5C}
+.tagani{position:relative;width:170px;height:130px}
+.tagani .rd{position:absolute;left:30px;bottom:0;width:110px;height:52px;border-radius:16px;background:linear-gradient(#EEE9FA,#D9D2EE);box-shadow:0 4px 0 #C9C0E0}
+.tagani .rd::after{content:'';position:absolute;left:40px;top:14px;width:30px;height:22px;border-radius:50%;border:3px solid #B9A6FF;opacity:.7;animation:ping 1.4s infinite}
+.tagani .cd{position:absolute;left:45px;top:0;width:80px;height:52px;border-radius:10px;background:linear-gradient(135deg,#FFB3CC,#FF8FB1);box-shadow:0 6px 12px rgba(0,0,0,.15);animation:tap 1.4s ease-in-out infinite}
+@keyframes tap{50%{transform:translateY(36px)}}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+
+.moodwrap{position:relative}
+.moodwrap>.pill{border:0;cursor:pointer;font-family:var(--fd)}
+.moodmenu{position:absolute;right:0;top:46px;z-index:20;background:#fff;border-radius:18px;padding:8px;box-shadow:0 12px 30px rgba(60,50,110,.22);display:flex;flex-direction:column;gap:4px;min-width:230px}
+.moodmenu button{border:0;background:transparent;text-align:left;padding:8px 12px;border-radius:12px;font:700 15px var(--fb);color:var(--ink);cursor:pointer}
+.moodmenu button:hover{background:var(--lav)}
+.moodmenu button.on{background:#FFF4CF}
+</style>
+</head>
+<body>
+<div id="stage"><div id="app"></div><div id="toast"></div></div>
+<div id="led" onclick="this.classList.toggle('open')">LED PREVIEW ▾<canvas id="ledc" width="160" height="160"></canvas></div>
+<div id="log"></div>
+<script>
+/* =========================================================
+   DATA — the software shows the MARKET (outside world)
+   price change = market mood × industry sensitivity + industry event
+   ========================================================= */
+const COMPANIES = [
+  { name:'Ice Cream',  ind:'Snacks & Treats', c:'#FF8FB1', led:[255,70,130], beta:.4 },   // food — steady in hard times
+  { name:'Restaurant', ind:'Eating Out',      c:'#F5A742', led:[255,160,20], beta:.9 },
+  { name:'Theme Park', ind:'Travel & Fun',    c:'#6FA8F5', led:[40,130,255], beta:1.5 },  // leisure — swings the most
+  { name:'Bicycle',    ind:'Bikes & Rides',   c:'#9A73F0', led:[150,70,255], beta:1.1 },
+];
+const MOODS = {
+  boom:    { label:'Boom',         icon:'🌸', m:6,   desc:'Everyone has pocket money. The whole town is busy!' },
+  slow:    { label:'Slowing down', icon:'⛅', m:-3,  desc:'People are starting to be careful with money.' },
+  bust:    { label:'Hard times',   icon:'🌧️', m:-10, desc:'Families are saving money. The town is quiet.' },
+  recover: { label:'Recovering',   icon:'🌈', m:4,   desc:'Shops are opening again. Things are getting better!' },
+};
+// The story of the market (fixed). Each round: market mood + one event in each industry world.
+const ROUNDS = [
+  { mood:'boom', ev:[
+    { icon:'🍓', t:'New strawberry flavor is a hit', eff:6,  why:'A tasty new flavor brought new customers.' },
+    { icon:'👨‍👩‍👧', t:'Families eat out every weekend', eff:6, why:'Busy families loved eating out.' },
+    { icon:'🎢', t:'A brand-new roller coaster opened', eff:8, why:'Everyone wanted to try the new ride.' },
+    { icon:'🌷', t:'Spring is perfect for riding', eff:4, why:'Nice weather got people on bikes.' } ] },
+  { mood:'slow', ev:[
+    { icon:'☀️', t:'Heat wave! 35°C all week', eff:14, why:'Everyone wanted something cold.' },
+    { icon:'🧾', t:'Food prices went up', eff:-5, why:'Meals got pricier, so fewer people ate out.' },
+    { icon:'🌧️', t:'Rainy weekend forecast', eff:-6, why:'Nobody rides a coaster in the rain.' },
+    { icon:'🚲', t:'Bike festival this weekend', eff:9, why:'The festival made bikes popular.' } ] },
+  { mood:'bust', ev:[
+    { icon:'🍦', t:'A small treat everyone can afford', eff:10, why:'Even in hard times, a cone is a cheap little joy.' },
+    { icon:'🍳', t:'Families cook at home more', eff:-6, why:'Saving money meant fewer restaurant trips.' },
+    { icon:'🧳', t:'Families cancel their trips', eff:-8, why:'Trips cost a lot, so families stayed home.' },
+    { icon:'🚌', t:'Riding a bike saves bus money', eff:8, why:'Bikes are a cheap way to get around.' } ] },
+  { mood:'recover', ev:[
+    { icon:'🥛', t:'Milk prices went up', eff:-6, why:'Ice cream got more expensive to make.' },
+    { icon:'🍜', t:'A new food street opened', eff:8, why:'A fun new street brought hungry visitors.' },
+    { icon:'🏖️', t:'Summer vacation starts!', eff:12, why:'Kids on vacation filled the park.' },
+    { icon:'☔', t:'Rainy season, wet roads', eff:-9, why:'Wet roads kept bikes at home.' } ] },
+  { mood:'boom', ev:[
+    { icon:'🎉', t:'Ice cream festival in the plaza', eff:6, why:'The festival sold lots of cones.' },
+    { icon:'🎊', t:'Big family holiday', eff:6, why:'Holiday dinners filled the restaurants.' },
+    { icon:'🎆', t:'Fireworks night at the park', eff:6, why:'Fireworks brought huge crowds.' },
+    { icon:'⚡', t:'A new e-bike everyone wants', eff:8, why:'A cool new bike made people buy.' } ] },
+];
+// Forest only: something the news did not tell you
+const SURPRISES = { 2:{ shop:0, t:'The ice cream machine broke down!', eff:-16, why:'No machine, no ice cream to sell.' },
+                    4:{ shop:1, t:'A famous chef opened a new place!', eff:10, why:'Everyone lined up to taste it.' } };
+const AVATARS = ['#FFB3CF','#FFE08A','#A9CCF7','#D2BDF5','#9EE6B8'];
+const KNOW = [
+  { t:'Never heard of it', s:"It's all new to me", tile:'#EEF2F5', icon:'🌱' },
+  { t:"I've heard of it",  s:'I kind of know what it means', tile:'#FFF6DA', icon:'💡' },
+  { t:"I've tried it",     s:'With family or in a game', tile:'#DDF5E5', icon:'⭐' },
+];
+const QUIZ = [
+  { q:"It's super hot today! Which shop will be busier?", icon:'☀️', opts:[0,1], ans:0 },
+  { q:'Summer vacation starts! Where will families go?', icon:'🏖️', opts:[2,3], ans:2 },
+];
+const LEVELS = [
+  { name:'Sprout', icon:'🌱', tile:'#E4F6E1', coins:100, shops:2, rounds:3, help:'hint', perk:'Momo gives you hints', story:[0,2,3] },
+  { name:'Tree',   icon:'🌳', tile:'#D4F0D0', coins:150, shops:3, rounds:5, help:'ask',  perk:'Momo asks clue questions', story:[0,1,2,3,4] },
+  { name:'Forest', icon:'🌲', tile:'#C2E8BD', coins:200, shops:4, rounds:5, help:'none', perk:'Surprises · find clues yourself', story:[0,1,2,3,4] },
+];
+const REFLECT = ['Share my coins again','Read the worlds more carefully','Try a new industry'];
+const MAX_FLOORS = 5;
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const UID_KEY = 'updownUids';
+function loadUids(){
+  try{ const v=JSON.parse(localStorage.getItem(UID_KEY)||localStorage.getItem('momoUids')||'null'); if(Array.isArray(v)&&v.length===4) return v; }catch(e){}
+  return [null,null,null,null];
+}
+function saveUids(){ try{ localStorage.setItem(UID_KEY,JSON.stringify(S.uids)); }catch(e){} }
+const S = {
+  screen:'home', uids:loadUids(),
+  name:'', avatar:0, know:1, qi:0, qSel:0, qShown:false, qScore:0, level:0, rec:0,
+  start:100, cash:100, round:1, price:[100,100,100,100], ph:[[100],[100],[100],[100]], hold:[0,0,0,0],
+  tgt:[0,0,0,0], pred:[0,0,0,0], cur:-1, field:'floors', focus:-1,
+  evening:false, chg:null, before:null, res:null, animDone:false, w0:0, sold:0, surprise:null,
+  world:-1, ret:'town', zoomBack:-1, reflect:0, plan:null, hist:[],
+};
+const L_ = () => LEVELS[S.level];
+const maxRound = () => L_().rounds;
+const RD = () => ROUNDS[L_().story[S.round-1]];
+const moodKey = () => S.moodOverride || RD().mood, MOOD = () => MOODS[moodKey()];
+const avail = i => i < L_().shops;
+const openIds = () => COMPANIES.map((_,i)=>i).filter(avail);
+const fc = p => Math.max(1, Math.round(p/10));
+const holdValue = () => S.hold.reduce((s,f,i)=> s + f*fc(S.price[i]), 0);
+const wealth = () => S.cash + holdValue();
+const tradeCost = () => S.tgt.reduce((s,f,i)=> s + (f-S.hold[i])*fc(S.price[i]), 0);
+const cashLeft = () => S.cash - tradeCost();
+const heldIds = () => S.res ? Object.keys(S.res).map(Number) : [];
+const sum = (a,f) => a.reduce((s,x)=>s+f(x),0);
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const nm = () => esc(S.name||'Friend');
+const arrow = p => p>0?'▲':p<0?'▼':'–';
+const cls = p => p>0?'up':p<0?'down':'';
+const sgn = n => (n>0?'+':'')+n;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const marketPart = i => Math.round(COMPANIES[i].beta*MOOD().m);
+const expected = i => marketPart(i) + RD().ev[i].eff;
+const condOf = v => v>=5?'hot':v<=-5?'cold':'calm';
+const localNow = () => COMPANIES.map((_,i)=> !avail(i)?'locked' : condOf(S.evening ? S.chg[i] : expected(i)));
+const indexVal = (pr=S.price) => Math.round(sum(openIds(),i=>pr[i])/openIds().length);
+
+/* =========================================================
+   SERIAL (Web Serial, Chrome / Edge) — unchanged protocol
+   ========================================================= */
+let port=null, writer=null, connected=false, sending=false;
+const outQ=[], enc=new TextEncoder(), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const logLines=[];
+function log(s){ logLines.push(s); if(logLines.length>6) logLines.shift(); document.getElementById('log').textContent=logLines.join('\n'); }
+
+async function connect(){
+  if(!('serial' in navigator)){ toast('Open this page in Chrome or Edge to use the Arduino'); return; }
+  try{
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate:115200 });
+    writer = port.writable.getWriter();
+    connected = true; render(); toast('Arduino connected');
+    readLoop();
+  }catch(e){ toast('Could not connect: '+e.message); }
+}
+async function readLoop(){
+  const dec = new TextDecoderStream();
+  port.readable.pipeTo(dec.writable).catch(()=>{});
+  const reader = dec.readable.getReader();
+  let buf='';
+  try{
+    while(true){
+      const {value,done} = await reader.read();
+      if(done) break;
+      buf += value;
+      let i;
+      while((i=buf.indexOf('\n'))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(line) fromArduino(line); }
+    }
+  }catch(e){}
+  connected=false; writer=null; render(); toast('Arduino disconnected');
+}
+function send(line){ log('→ '+line); if(!writer) return; outQ.push(line); pump(); }
+async function pump(){
+  if(sending) return; sending=true;
+  while(outQ.length && writer){
+    const l = outQ.shift();
+    try{
+      await writer.write(enc.encode('~'));   // wake byte: Arduino pauses LED refresh
+      await sleep(15);
+      await writer.write(enc.encode(l+'\n'));
+      await sleep(8);
+    }catch(e){ break; }
+  }
+  sending=false;
+}
+function fromArduino(line){
+  log('← '+line);
+  const [cmd,arg] = line.split(',');
+  if(cmd==='READY'){ lastLed=[null,null,null,null]; syncLed(true); return; }
+  if(cmd==='TAG') onTag(arg);
+  else if(cmd==='JOY') onJoy(arg);
+  else if(cmd==='SW') onSW();
+  else if(cmd==='BTN' || cmd==='FSR') onNext();
+}
+
+
+function drawPreview(st){
+  const cv=document.getElementById('ledc'), g=cv.getContext('2d'), s=10;
+  g.fillStyle='#1F2133'; g.fillRect(0,0,160,160);
+  const grid=[...Array(16)].map(()=>Array(16).fill(null));
+  const px=(i,x,yb,c)=>{ grid[(i>>1)*8+7-yb][(i%2)*8+x]=c; };
+  const dim=(c,k)=>c.map(v=>Math.round(v*k));
+  st.forEach((q,i)=>{
+    const c=COMPANIES[i].led;
+    const col = q.r ? (q.m>0?[40,210,110]:[255,40,60]) : q.a ? c : q.f>0 ? c : dim(c,.12);
+    for(let x=0;x<8;x++) for(let y=0;y<8;y++) px(i,x,y,col);
+  });
+  for(let y=0;y<16;y++) for(let x=0;x<16;x++){
+    const c=grid[y][x];
+    g.fillStyle = c? `rgb(${c})` : '#2C2F45';
+    g.beginPath(); g.arc(x*s+5,y*s+5,3.6,0,7); g.fill();
+  }
+  g.strokeStyle='rgba(255,255,255,.15)'; g.beginPath(); g.moveTo(80,0); g.lineTo(80,160); g.moveTo(0,80); g.lineTo(160,80); g.stroke();
+}
+
+/* =========================================================
+   ART — soft clay / pastel game style
+   ========================================================= */
+function shade(hex,k){
+  const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255];
+  return 'rgb('+c.map(v=>k<1?Math.round(v*k):Math.round(v+(255-v)*(k-1))).join(',')+')';
+}
+let USED=new Set(), MID=0;
+const clay = c => { USED.add(c); return `url(#k${c.slice(1)})`; };
+function defs(){
+  const g=[...USED].map(c=>`<linearGradient id="k${c.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,1.16)}"/><stop offset="1" stop-color="${shade(c,.9)}"/></linearGradient>`).join('');
+  USED=new Set();
+  return `<defs>${g}
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#34465e" flood-opacity=".22"/></filter>
+    <filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="bl2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+    <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C8" stop-opacity="0"/><stop offset=".5" stop-color="#FFE98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE07A" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE5DB"/><stop offset="1" stop-color="#6ACFC4"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8EB9E"/><stop offset="1" stop-color="#9AD57E"/></linearGradient>
+    <linearGradient id="grassD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9CFA6"/><stop offset="1" stop-color="#93AE86"/></linearGradient>
+    <linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8DCC6"/><stop offset="1" stop-color="#C9B89B"/></linearGradient>
+  </defs>`;
+}
+function rnd(seed){ let s=seed; return ()=>(s=(s*16807)%2147483647)/2147483647; }
+
+/* ---------- small pieces ---------- */
+const flower=(x,y,c,r=4)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*r).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r*.8).toFixed(1)}" r="${r*.75}" fill="${c}"/>`).join('')}<circle r="${r*.5}" fill="#FFE07A"/></g>`;
+const sprout=(x,y)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 0 V-7" stroke="#6DBB5A" stroke-width="2"/><ellipse cx="-4" cy="-8" rx="4" ry="2.4" fill="#8FD06E" transform="rotate(-25 -4 -8)"/><ellipse cx="4" cy="-9" rx="4" ry="2.4" fill="#8FD06E" transform="rotate(25 4 -9)"/></g>`;
+const wilted=(x,y)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 0 Q1 -8 5 -9" stroke="#9AA68C" stroke-width="2" fill="none"/><circle cx="6" cy="-8" r="2.6" fill="#B9AFA0"/></g>`;
+const FLC=['#FF9EBB','#FFD36E','#C9B2FF','#FFFFFF','#FF8FA0','#9FD4FF'];
+function patch(x,y,mood,r,n=7){
+  let s='';
+  for(let k=0;k<n;k++){
+    const px=x+(r()-.5)*44, py=y+(r()-.5)*18;
+    if(mood==='bust') { if(k%3===0) s+=wilted(px,py); }
+    else if(mood==='recover') s+= k%3===0 ? flower(px,py,FLC[k%6],3.6) : sprout(px,py);
+    else if(mood==='slow') { if(k%2===0) s+=flower(px,py,FLC[k%6],3.6); else s+=sprout(px,py); }
+    else s+=flower(px,py,FLC[(k+Math.floor(x))%6],4.2);
+  }
+  return `<g>${s}</g>`;
+}
+const leafCol = mood => mood==='bust'?'#9DB592':mood==='slow'?'#86C27A':'#78C670';
+function treeR(x,y,k,mood,bloom){
+  const c=leafCol(mood);
+  return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="3" cy="2" rx="26" ry="8" fill="rgba(40,70,50,.2)"/>
+    <rect x="-5" y="-26" width="10" height="28" rx="4" fill="${clay('#B98A62')}"/>
+    <circle cx="-14" cy="-36" r="18" fill="${clay(c)}"/><circle cx="14" cy="-38" r="18" fill="${clay(c)}"/><circle cx="0" cy="-54" r="22" fill="${clay(c)}"/>
+    <circle cx="-8" cy="-62" r="8" fill="#fff" opacity=".28"/>
+    ${bloom&&mood==='boom'?[[-12,-44],[10,-50],[2,-64],[16,-34],[-18,-30]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="4" fill="#FFB3CC"/>`).join(''):''}</g>`;
+}
+const cypress=(x,y,k,mood)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="2" cy="2" rx="14" ry="5" fill="rgba(40,70,50,.2)"/><ellipse cx="0" cy="-34" rx="13" ry="36" fill="${clay(mood==='bust'?'#86A389':'#56A877')}"/><ellipse cx="-4" cy="-48" rx="4" ry="12" fill="#fff" opacity=".22"/></g>`;
+const bush=(x,y,k,mood)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="3" rx="22" ry="6" fill="rgba(40,70,50,.18)"/><circle cx="-10" cy="-8" r="12" fill="${clay(leafCol(mood))}"/><circle cx="8" cy="-10" r="14" fill="${clay(leafCol(mood))}"/>${mood==='boom'?flower(-6,-14,'#FF9EBB',3.4)+flower(8,-18,'#fff',3.4):''}</g>`;
+const rock=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="16" ry="10" fill="${clay('#D8D0DE')}"/><ellipse cx="-4" cy="-4" rx="6" ry="3" fill="#fff" opacity=".45"/></g>`;
+function lamp(x,y,on){
+  return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="8" ry="3" fill="rgba(0,0,0,.15)"/>
+   ${on?`<circle cx="0" cy="-50" r="26" fill="#FFE07A" opacity=".55" filter="url(#bl)"/>`:''}
+   <rect x="-2.5" y="-46" width="5" height="48" rx="2.5" fill="#5E5A78"/>
+   <rect x="-8" y="-60" width="16" height="16" rx="5" fill="${on?'#FFF1A8':'#DADBE6'}" stroke="#5E5A78" stroke-width="2.5"/><path d="M-9 -60 L0 -68 L9 -60 Z" fill="#5E5A78"/></g>`;
+}
+function person(x,y,k,shirt,hair,skin='#FFDCC2'){
+  return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="8" ry="3" fill="rgba(0,0,0,.16)"/>
+    <rect x="-6" y="-17" width="12" height="17" rx="6" fill="${clay(shirt)}"/>
+    <circle cx="0" cy="-24" r="8" fill="${skin}"/><path d="M-8 -25 C-8 -34 8 -34 8 -25 C4 -29 -4 -29 -8 -25Z" fill="${hair}"/>
+    <circle cx="-3" cy="-23" r="1.1" fill="#3B2F5C"/><circle cx="3" cy="-23" r="1.1" fill="#3B2F5C"/><circle cx="-4.5" cy="-20.5" r="1.6" fill="#FFB3C6" opacity=".8"/><circle cx="4.5" cy="-20.5" r="1.6" fill="#FFB3C6" opacity=".8"/></g>`;
+}
+const SHIRTS=['#FF9EBB','#9FD4FF','#FFD36E','#B7E59B','#C9B2FF','#FFB38A'], HAIRS=['#6B4A2F','#2E2A3F','#C98A4B','#3B2F5C'];
+const cloudC=(x,y,k,col,dur)=>`<g transform="translate(${x} ${y}) scale(${k})"><g><ellipse cx="30" cy="10" rx="40" ry="8" fill="#000" opacity=".05"/>
+  <circle cx="0" cy="0" r="18" fill="${col}"/><circle cx="22" cy="-12" r="24" fill="${col}"/><circle cx="48" cy="-3" r="19" fill="${col}"/><rect x="0" y="-2" width="50" height="20" rx="10" fill="${col}"/>
+  <circle cx="16" cy="-20" r="8" fill="#fff" opacity=".35"/>${dur?`<animateTransform attributeName="transform" type="translate" values="0 0;26 0;0 0" dur="${dur}s" repeatCount="indefinite"/>`:''}</g></g>`;
+function rainLines(r,x0,y0,w,h,n,op=.5){
+  return `<g stroke="#8FB8E8" stroke-width="2.6" stroke-linecap="round" opacity="${op}">${[...Array(n)].map((_,k)=>{const x=x0+r()*w,y=y0+r()*h,d=1.2+r()*.8;
+    return `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x-5).toFixed(0)}" y2="${(y+14).toFixed(0)}"><animateTransform attributeName="transform" type="translate" values="0 -20;-5 20" dur="${d.toFixed(2)}s" repeatCount="indefinite"/></line>`}).join('')}</g>`;
+}
+const butterfly=(x,y,c,d)=>`<g><g transform="translate(${x} ${y})"><ellipse cx="-4" cy="0" rx="4" ry="5.5" fill="${c}"><animate attributeName="rx" values="4;1;4" dur=".4s" repeatCount="indefinite"/></ellipse><ellipse cx="4" cy="0" rx="4" ry="5.5" fill="${c}"><animate attributeName="rx" values="4;1;4" dur=".4s" repeatCount="indefinite"/></ellipse><rect x="-.8" y="-4" width="1.6" height="8" fill="#5E5A78"/></g>
+  <animateTransform attributeName="transform" type="translate" values="0 0;30 -14;60 4;30 16;0 0" dur="${d}s" repeatCount="indefinite"/></g>`;
+const sparkle=(x,y,s,d)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z" fill="#FFF6C2"><animate attributeName="opacity" values="0;1;0" dur="${d}s" repeatCount="indefinite"/></path>`;
+
+/* ---------- giant toppers ---------- */
+const TOPPER={
+  cone:()=>`<g><path d="M-16 -2 L16 -2 L0 34 Z" fill="${clay('#F2C27A')}" transform="translate(0 -6)"/>
+    <path d="M-10 0 L6 26 M2 -2 L-6 14 M10 0 L-2 22" stroke="#D99B52" stroke-width="2" transform="translate(0 -6)" opacity=".7"/>
+    <ellipse cx="0" cy="-10" rx="22" ry="12" fill="${clay('#B7EBD3')}"/><ellipse cx="0" cy="-26" rx="19" ry="15" fill="${clay('#FFB3CC')}"/><ellipse cx="0" cy="-40" rx="12" ry="9" fill="${clay('#FFD0DE')}"/>
+    <circle cx="4" cy="-51" r="6" fill="${clay('#F05A6E')}"/><path d="M5 -56 Q8 -64 13 -66" stroke="#6DAA4F" stroke-width="2" fill="none"/>
+    <ellipse cx="-8" cy="-30" rx="5" ry="3" fill="#fff" opacity=".5"/></g>`,
+  burger:()=>`<g><ellipse cx="0" cy="-2" rx="30" ry="9" fill="${clay('#E9A962')}"/><rect x="-30" y="-14" width="60" height="10" rx="5" fill="${clay('#8A5A3C')}"/>
+    <path d="M-30 -16 L-18 -8 L-6 -16 L6 -8 L18 -16 L30 -8 L30 -18 L-30 -18 Z" fill="#FFD25E"/><path d="M-32 -19 q6 -6 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#8ACB6A" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-30 -21 C-30 -46 30 -46 30 -21 Z" fill="${clay('#F2B66E')}"/>${[[-14,-32],[-2,-36],[10,-33],[18,-27],[-20,-26]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="2.4" ry="1.4" fill="#FFF4DE"/>`).join('')}
+    <ellipse cx="-12" cy="-36" rx="7" ry="3" fill="#fff" opacity=".35"/>
+    <path d="M-8 -50 q-4 -6 0 -12 t0 -12 M8 -50 q-4 -6 0 -12 t0 -12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"><animate attributeName="opacity" values=".2;.9;.2" dur="2.4s" repeatCount="indefinite"/></path></g>`,
+  bowl:()=>`<g><path d="M-30 -20 C-30 6 30 6 30 -20 Z" fill="${clay('#FFFFFF')}"/><path d="M-26 -12 H26" stroke="#FF8FA0" stroke-width="3"/><ellipse cx="0" cy="-20" rx="30" ry="8" fill="${clay('#F7D48A')}"/>
+    <path d="M-20 -22 q5 -4 10 0 t10 0 t10 0" stroke="#F2C14E" stroke-width="3" fill="none"/><circle cx="12" cy="-23" r="5" fill="#FFF"/><circle cx="12" cy="-23" r="2.4" fill="#FFC93C"/><ellipse cx="-12" cy="-23" rx="5" ry="2.5" fill="#8ACB6A"/>
+    <path d="M6 -26 L26 -56 M12 -26 L32 -54" stroke="#C98A4B" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-10 -34 q-4 -6 0 -12 t0 -12 M-2 -34 q-4 -6 0 -12 t0 -12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>`,
+  bike:()=>`<g transform="translate(0 -2)"><circle cx="-20" cy="-14" r="13" fill="none" stroke="${clay('#E9D6B6')}" stroke-width="5"/><circle cx="20" cy="-14" r="13" fill="none" stroke="${clay('#E9D6B6')}" stroke-width="5"/>
+    <path d="M-20 -14 L-6 -34 L14 -34 L20 -14 M-6 -34 L2 -14 L14 -34 M-20 -14 L2 -14" stroke="${clay('#9FCBEF')}" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-10 -40 H0 M14 -34 L12 -42 H20" stroke="#B88A62" stroke-width="4" stroke-linecap="round"/>
+    <rect x="14" y="-50" width="16" height="10" rx="3" fill="${clay('#E3C08E')}"/>${flower(18,-52,'#FF9EBB',3.4)}${flower(26,-53,'#FFD36E',3.4)}</g>`,
+};
+function cottage(o,cond){
+  const win = cond==='hot'?'#FFE38A':cond==='cold'?'#CBD0DC':'#FFF0C6';
+  let s=`<ellipse cx="6" cy="4" rx="82" ry="15" fill="rgba(40,60,70,.22)"/>
+   <rect x="-60" y="-8" width="122" height="11" rx="5" fill="${clay('#EADFCB')}"/>
+   <path d="M58 -74 L80 -86 L80 -16 L58 -6 Z" fill="${shade(o.wall,.86)}"/>
+   <rect x="-58" y="-78" width="118" height="74" rx="14" fill="${clay(o.wall)}"/>
+   <path d="M70 -72 L92 -86 L32 -144 L8 -131 Z" fill="${shade(o.roof,.78)}"/>
+   <path d="M-74 -70 Q-74 -82 -62 -84 L-10 -130 Q0 -140 10 -130 L60 -84 Q72 -82 72 -70 Z" fill="${clay(o.roof)}"/>
+   ${[[-58,-86,116],[-44,-100,88],[-30,-114,60]].map(([x,y,w])=>`<path d="${[...Array(Math.round(w/14))].map((_,k)=>`M${x+k*14} ${y} a7 6 0 0 0 14 0`).join(' ')}" stroke="${shade(o.roof,1.25)}" stroke-width="2.5" fill="none" opacity=".8"/>`).join('')}
+   <path d="M-56 -86 L-8 -128" stroke="#fff" stroke-width="4" opacity=".35" stroke-linecap="round"/>`;
+  if(cond==='hot') s+=[-36,22].map(x=>`<ellipse cx="${x+10}" cy="-34" rx="22" ry="20" fill="#FFE07A" opacity=".55" filter="url(#bl)"/>`).join('');
+  s+=[-44,24].map(x=>`<path d="M${x} -16 V-36 a10 10 0 0 1 20 0 V-16 Z" fill="${win}" stroke="#fff" stroke-width="3"/><path d="M${x+10} -46 V-16 M${x} -30 H${x+20}" stroke="#fff" stroke-width="2"/>`).join('');
+  s+=`<path d="M-11 -4 V-28 a11 11 0 0 1 22 0 V-4 Z" fill="${clay(o.door)}"/><circle cx="6" cy="-15" r="2" fill="#fff"/>`;
+  s+=[...Array(8)].map((_,k)=>`<path d="M${-58+k*14.75} -66 h14.75 v8 a7.4 5 0 0 1 -14.75 0 Z" fill="${k%2?'#FFFFFF':o.awn}"/>`).join('');
+  s+=`<g transform="translate(-2 -126) scale(1.25)">${TOPPER[o.top]()}</g>`;
+  return s;
+}
+function ferris(cond,mood,k=1){
+  const spin = cond!=='cold' && mood!=='bust';
+  const cols=['#FF9EBB','#FFD36E','#9FD4FF','#B7E59B','#C9B2FF','#FFB38A','#FF9EBB','#9FD4FF'];
+  const R=62, cy=-96;
+  return `<g transform="scale(${k})"><ellipse cx="0" cy="4" rx="76" ry="14" fill="rgba(40,60,70,.22)"/>
+    <path d="M-44 0 L0 ${cy} L44 0" stroke="${clay('#A9B9E8')}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(0 ${cy})"><g>
+      <circle r="${R}" fill="none" stroke="${clay('#FFC2D4')}" stroke-width="7"/><circle r="${R-14}" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+      ${[...Array(8)].map((_,j)=>{const a=j*Math.PI/4;return `<line x1="0" y1="0" x2="${(Math.cos(a)*R).toFixed(1)}" y2="${(Math.sin(a)*R).toFixed(1)}" stroke="#fff" stroke-width="3"/>`}).join('')}
+      ${[...Array(8)].map((_,j)=>{const a=j*Math.PI/4;return `<g transform="translate(${(Math.cos(a)*R).toFixed(1)} ${(Math.sin(a)*R).toFixed(1)})"><rect x="-9" y="-2" width="18" height="15" rx="6" fill="${clay(cols[j])}"/><rect x="-6" y="1" width="12" height="5" rx="2" fill="#fff" opacity=".7"/></g>`}).join('')}
+      ${spin?`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/>`:''}</g>
+      <circle r="10" fill="${clay('#FFD36E')}"/></g>
+    <g transform="translate(-58 0)"><path d="M-18 -2 L-18 -26 L0 -40 L18 -26 L18 -2 Z" fill="${clay('#FFF3E0')}"/>${[...Array(4)].map((_,j)=>`<path d="M${-18+j*9} -26 L0 -40 L${-9+j*9} -26 Z" fill="${j%2?'#FFFFFF':'#FF8FB1'}"/>`).join('')}<rect x="-8" y="-20" width="16" height="10" rx="3" fill="${cond==='cold'?'#CBD0DC':'#FFE38A'}"/><path d="M0 -40 V-52" stroke="#5E5A78" stroke-width="2"/><path d="M0 -52 L12 -48 L0 -44Z" fill="#FFD36E"/></g>
+    ${cond!=='cold'?`<g transform="translate(58 -40)"><path d="M0 0 V36" stroke="#9A93B5" stroke-width="1.5"/><ellipse cx="0" cy="-8" rx="9" ry="11" fill="${clay('#FF9EBB')}"/><path d="M8 -6 V30" stroke="#9A93B5" stroke-width="1.5" transform="translate(4 0)"/><ellipse cx="12" cy="-2" rx="8" ry="10" fill="${clay('#9FD4FF')}"/><animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 -6;0 0" dur="3s" repeatCount="indefinite"/></g>`:''}
+  </g>`;
+}
+const SHOPS=[
+  {wall:'#FFF3E6',roof:'#F7A6BC',awn:'#FF8FB1',door:'#F28AA8',top:'cone'},
+  {wall:'#FFF4E2',roof:'#EE9A72',awn:'#F26D6D',door:'#C9774E',top:'burger'},
+  null,
+  {wall:'#EEF6FF',roof:'#86BDEB',awn:'#6FA8E8',door:'#6E9FD8',top:'bike'},
+];
+function shopArt(i,cond,mood){ return i===2 ? ferris(cond,mood) : cottage(SHOPS[i],cond); }
+function shopProps(i){
+  if(i===0) return `<g transform="translate(-92 6)"><ellipse cx="0" cy="2" rx="18" ry="5" fill="rgba(0,0,0,.14)"/><rect x="-1.5" y="-44" width="3" height="46" fill="#B9A9CC"/><ellipse cx="0" cy="-14" rx="12" ry="4" fill="${clay('#FFFFFF')}"/><path d="M-26 -40 Q0 -66 26 -40 Z" fill="${clay('#FFB3CC')}"/><path d="M-8 -59 Q-6 -48 -10 -40 L-2 -40 Q-1 -52 -2 -62Z M8 -59 Q6 -48 10 -40 L2 -40 Q1 -52 2 -62Z" fill="#fff"/></g>`;
+  if(i===1) return `<g transform="translate(-92 6)"><ellipse cx="0" cy="2" rx="18" ry="5" fill="rgba(0,0,0,.14)"/><ellipse cx="0" cy="-14" rx="15" ry="5" fill="${clay('#FFFFFF')}"/><path d="M0 -14 V0" stroke="#B9A9CC" stroke-width="3"/><rect x="14" y="-26" width="16" height="22" rx="3" fill="${clay('#5E6B5E')}"/><path d="M17 -20 h10 M17 -15 h7" stroke="#fff" stroke-width="1.6"/><ellipse cx="-4" cy="-20" rx="6" ry="3" fill="${clay('#FFD36E')}"/></g>`;
+  if(i===3) return `<g transform="translate(-94 4)"><ellipse cx="0" cy="2" rx="24" ry="5" fill="rgba(0,0,0,.14)"/>${[-12,4].map(a=>`<g transform="translate(${a} 0) scale(.55)"><circle cx="-14" cy="-12" r="11" fill="none" stroke="#7D7898" stroke-width="4"/><circle cx="14" cy="-12" r="11" fill="none" stroke="#7D7898" stroke-width="4"/><path d="M-14 -12 L-4 -28 L10 -28 L14 -12 M-4 -28 L2 -12 L10 -28" stroke="${a<0?'#FF9EBB':'#FFD36E'}" stroke-width="4" fill="none" stroke-linejoin="round"/></g>`).join('')}</g>`;
+  return '';
+}
+
+/* =========================================================
+   TOWN MAP v6 — isometric island (iso view of the 2×2 board:
+   TL=top, TR=right, BL=left, BR=bottom)
+   ========================================================= */
+const MAP_W=880, MAP_H=500;
+const PLOTS=[[440,180],[684,300],[196,300],[440,424]];   // front ground corner of each shop (Ice Cream, Restaurant, Theme Park, Bicycle)
+const C0=[440,262];
+const P2=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], up=(p,k)=>[p[0],p[1]-k], lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+function isoBox(F,a,b,h,cl,cr,ct,st){
+  const L=[F[0]-a,F[1]-a/2], R=[F[0]+b,F[1]-b/2], B=[F[0]+b-a,F[1]-a/2-b/2];
+  const s=st?` stroke="${st}" stroke-width="1.2" stroke-linejoin="round"`:'';
+  return `<polygon points="${P2([L,F,up(F,h),up(L,h)])}" fill="${cl}"${s}/><polygon points="${P2([F,R,up(R,h),up(F,h)])}" fill="${cr}"${s}/><polygon points="${P2([up(L,h),up(F,h),up(R,h),up(B,h)])}" fill="${ct}"${s}/>`;
+}
+const tinyPerson=(x,y,k,sh,hr)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})"><ellipse cx="0" cy="1" rx="6" ry="2.2" fill="rgba(0,0,0,.18)"/><rect x="-4.5" y="-13" width="9" height="13" rx="4.5" fill="${sh}"/><circle cx="0" cy="-18" r="5.6" fill="#FFDCC2"/><path d="M-5.6 -18.5 C-5.6 -25 5.6 -25 5.6 -18.5 C3 -21 -3 -21 -5.6 -18.5Z" fill="${hr}"/></g>`;
+const isoTree=(x,y,k,mood,v)=>{
+  const g = mood==='bust'?['#97AE8C','#88A07F']:v===2?['#FFC2D4','#F7A6BC']:['#8CCB6E','#6FB55C'];
+  return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="2" cy="2" rx="20" ry="7" fill="rgba(30,60,40,.22)"/><rect x="-3.5" y="-20" width="7" height="22" rx="3" fill="#A8774F"/>
+   <circle cx="-11" cy="-28" r="13" fill="${g[1]}"/><circle cx="11" cy="-30" r="13" fill="${g[1]}"/><circle cx="0" cy="-42" r="16" fill="${g[0]}"/><circle cx="-9" cy="-34" r="11" fill="${g[0]}"/><circle cx="9" cy="-36" r="11" fill="${g[0]}"/>
+   <circle cx="-6" cy="-48" r="6" fill="#fff" opacity=".28"/></g>`;
+};
+const isoCypress=(x,y,k,mood)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="2" cy="2" rx="11" ry="4" fill="rgba(30,60,40,.22)"/><path d="M0 -62 C12 -44 12 -14 8 0 L-8 0 C-12 -14 -12 -44 0 -62Z" fill="${mood==='bust'?'#7E9A82':'#3E9466'}"/><path d="M-3 -50 C-6 -38 -6 -22 -4 -10" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none"/></g>`;
+const isoBush=(x,y,k,mood,f)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="2" rx="16" ry="5" fill="rgba(30,60,40,.2)"/><circle cx="-7" cy="-6" r="9" fill="${mood==='bust'?'#93AA88':'#6FB55C'}"/><circle cx="6" cy="-8" r="10" fill="${mood==='bust'?'#A2B897':'#82C26A'}"/>${mood!=='bust'&&f?`<circle cx="-5" cy="-10" r="2.4" fill="${f}"/><circle cx="7" cy="-13" r="2.4" fill="#fff"/><circle cx="2" cy="-5" r="2.4" fill="${f}"/>`:''}</g>`;
+const bed=(x,y,mood,r,n=9)=>{ let s=''; for(let k=0;k<n;k++){ const px=x+(r()-.5)*40, py=y+(r()-.5)*14;
+  s+= mood==='bust' ? (k%3?'':wilted(px,py)) : mood==='recover' ? (k%3?sprout(px,py):flower(px,py,FLC[k%6],3)) : mood==='slow' ? (k%2?sprout(px,py):flower(px,py,FLC[k%6],3)) : flower(px,py,FLC[(k+n)%6],3.4); }
+  return `<g><ellipse cx="${x}" cy="${y+2}" rx="24" ry="9" fill="${mood==='bust'?'#A7B39A':'#7FBF63'}" opacity=".7"/>${s}</g>`; };
+const isoLamp=(x,y,on)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="5" ry="2" fill="rgba(0,0,0,.18)"/>${on?`<circle cx="0" cy="-36" r="16" fill="#FFE9A0" opacity=".45" filter="url(#bl)"/>`:''}<rect x="-1.6" y="-32" width="3.2" height="33" rx="1.6" fill="#4E4A66"/><rect x="-5" y="-42" width="10" height="11" rx="3" fill="${on?'#FFF1A8':'#D9DBE6'}" stroke="#4E4A66" stroke-width="1.8"/><path d="M-6 -42 L0 -47 L6 -42Z" fill="#4E4A66"/></g>`;
+const isoBench=(x,y,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-1:1} 1)"><polygon points="-14,-6 6,4 6,8 -14,-2" fill="#C98E5A"/><polygon points="-14,-14 6,-4 6,0 -14,-10" fill="#DDA56E"/><path d="M-12 -2 V4 M4 7 V12" stroke="#5A4A66" stroke-width="2"/></g>`;
+
+/* ---- iso shop building ---- */
+function isoHouse(o,cond){
+  const a=90,b=62,h=52,rh=34, F=[0,0], L=[-a,-a/2], R=[b,-b/2], B=[b-a,-a/2-b/2];
+  const win = cond==='hot'?'#FFE07A':cond==='cold'?'#C6CBD8':'#FFF0C4';
+  let s='';
+  s+=`<polygon points="${P2([add(L,[-6,4]),[4,10],add(R,[10,4]),add(B,[0,0])])}" fill="rgba(30,50,60,.2)"/>`;
+  s+=`<polygon points="${P2([L,F,up(F,h),up(L,h)])}" fill="${clay(o.wall)}"/><polygon points="${P2([F,R,up(R,h),up(F,h)])}" fill="${shade(o.wall,.84)}"/>`;
+  // front (left face) facade
+  const fl=`matrix(1,.5,0,1,${L[0]},${L[1]-h})`;
+  s+=`<g transform="${fl}">
+    <rect x="0" y="${h-6}" width="${a}" height="6" fill="${shade(o.wall,.78)}"/>
+    ${cond==='hot'?[8,62].map(u=>`<rect x="${u-4}" y="18" width="28" height="28" rx="6" fill="#FFE07A" opacity=".45" filter="url(#bl)"/>`).join(''):''}
+    ${[8,62].map(u=>`<rect x="${u}" y="22" width="20" height="20" rx="4" fill="${win}" stroke="#fff" stroke-width="2.4"/><path d="M${u+10} 22 V42 M${u} 32 H${u+20}" stroke="#fff" stroke-width="1.6"/><rect x="${u-2}" y="43" width="24" height="5" rx="2" fill="#C98E5A"/><circle cx="${u+4}" cy="42" r="2.4" fill="${FLC[0]}"/><circle cx="${u+10}" cy="41" r="2.4" fill="#fff"/><circle cx="${u+16}" cy="42" r="2.4" fill="${FLC[1]}"/>`).join('')}
+    <path d="M37 ${h-2} V30 a8 8 0 0 1 16 0 V${h-2} Z" fill="${clay(o.door)}"/><circle cx="49" cy="${h-12}" r="1.4" fill="#fff"/>
+    ${[...Array(9)].map((_,k)=>`<path d="M${k*a/9} 6 h${a/9} v9 a${a/18} 4 0 0 1 -${a/9} 0 Z" fill="${k%2?'#FFFFFF':o.awn}"/>`).join('')}
+    <rect x="0" y="4" width="${a}" height="3" fill="${shade(o.awn,.85)}"/></g>`;
+  s+=`<g transform="matrix(1,-.5,0,1,0,${-h})"><rect x="20" y="16" width="20" height="18" rx="4" fill="${win}" stroke="#fff" stroke-width="2.2"/><path d="M30 16 V34" stroke="#fff" stroke-width="1.6"/></g>`;
+  // roof (gable, ridge along the front face)
+  const rL=[(L[0]+B[0])/2,(L[1]+B[1])/2-h-rh], rF=[b/2,-b/4-h-rh];
+  const eL=add(up(L,h),[-8,1]), eF=add(up(F,h),[2,6]);
+  s+=`<polygon points="${P2([up(F,h),up(R,h),rF])}" fill="${shade(o.wall,.95)}"/><circle cx="${(b/2).toFixed(1)}" cy="${(-b/4-h-12).toFixed(1)}" r="5" fill="${win}" stroke="#fff" stroke-width="2"/>`;
+  s+=`<polygon points="${P2([eL,eF,add(rF,[2,0]),add(rL,[-8,0])])}" fill="${clay(o.roof)}"/>`;
+  for(let t=.22;t<.95;t+=.19){ const p=lerp(eL,add(rL,[-8,0]),t), q=lerp(eF,add(rF,[2,0]),t); s+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${shade(o.roof,1.22)}" stroke-width="3" stroke-dasharray="7 3" stroke-linecap="round"/>`; }
+  s+=`<polyline points="${P2([eF,add(rF,[2,0]),add(up(R,h),[6,3])])}" fill="none" stroke="${shade(o.roof,.82)}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<line x1="${(rL[0]-8).toFixed(1)}" y1="${rL[1].toFixed(1)}" x2="${(rF[0]+2).toFixed(1)}" y2="${rF[1].toFixed(1)}" stroke="${shade(o.roof,1.3)}" stroke-width="4" stroke-linecap="round"/>`;
+  const m=lerp(rL,rF,.5);
+  s+=`<g transform="translate(${(m[0]-3).toFixed(1)} ${(m[1]+6).toFixed(1)}) scale(.95)">${TOPPER[o.top]()}</g>`;
+  return s;
+}
+function isoPark(cond,mood){
+  const spin = cond!=='cold' && mood!=='bust';
+  let s=`<g transform="translate(-30 -6) scale(.78)">${ferris(cond,mood)}</g>`;
+  // carousel
+  s+=`<g transform="translate(46 4)"><ellipse cx="0" cy="0" rx="34" ry="12" fill="${clay('#EFE8F4')}"/><ellipse cx="0" cy="-3" rx="30" ry="9" fill="#F7F3FF"/>
+     ${[-22,-8,8,22].map(x=>`<rect x="${x-1.2}" y="-34" width="2.4" height="31" fill="#D9C9F2"/>`).join('')}
+     ${[-15,0,15].map((x,k)=>`<g><ellipse cx="${x}" cy="-14" rx="6" ry="4" fill="${['#FF9EBB','#9FD4FF','#FFD36E'][k]}"/>${spin?`<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="${1+k*.2}s" repeatCount="indefinite"/>`:''}</g>`).join('')}
+     <path d="M-36 -34 L0 -60 L36 -34 Z" fill="${clay('#FF9EBB')}"/>${[...Array(6)].map((_,j)=>`<path d="M${-36+j*12} -34 L0 -60 L${-30+j*12} -34 Z" fill="#fff"/>`).join('')}
+     <ellipse cx="0" cy="-34" rx="36" ry="7" fill="${shade('#FF9EBB',.9)}"/>${[...Array(8)].map((_,j)=>`<circle cx="${-31+j*9}" cy="-30" r="3" fill="${j%2?'#fff':'#FFD36E'}"/>`).join('')}
+     <path d="M0 -60 V-72" stroke="#5E5A78" stroke-width="2"/><path d="M0 -72 L10 -69 L0 -66Z" fill="#FFD36E"/></g>`;
+  return s;
+}
+const SHOP6=[
+  {wall:'#FFF4E8',roof:'#F7A6BC',awn:'#FF8FB1',door:'#F28AA8',top:'cone'},
+  {wall:'#FFF2DF',roof:'#EE9A72',awn:'#F26D6D',door:'#C9774E',top:'burger'},
+  null,
+  {wall:'#EEF6FF',roof:'#86BDEB',awn:'#6FA8E8',door:'#6E9FD8',top:'bike'},
+];
+function isoProps(i,cond){
+  if(i===0) return `<g transform="translate(-70 22)">${[[0,0],[-34,-14]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="11" ry="4" fill="rgba(0,0,0,.14)"/><rect x="-1" y="-30" width="2" height="31" fill="#B9A9CC"/><ellipse cx="0" cy="-9" rx="8" ry="3" fill="#FFFFFF"/><path d="M-17 -26 Q0 -42 17 -26 Z" fill="#FFB3CC"/><path d="M-5 -37 Q-4 -30 -6 -26 L-1 -26 Q0 -32 -1 -39Z M5 -37 Q4 -30 6 -26 L1 -26 Q0 -32 1 -39Z" fill="#fff"/></g>`).join('')}</g>`;
+  if(i===1) return `<g transform="translate(-72 22)">${[[0,0],[-32,-14]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="11" ry="4" fill="rgba(0,0,0,.14)"/><ellipse cx="0" cy="-8" rx="10" ry="3.6" fill="#FFFFFF"/><path d="M0 -8 V1" stroke="#B9A9CC" stroke-width="2"/><rect x="-14" y="-10" width="5" height="9" rx="2" fill="#E9A962"/><rect x="9" y="-10" width="5" height="9" rx="2" fill="#E9A962"/></g>`).join('')}<g transform="translate(20 -18)"><rect x="-6" y="-16" width="12" height="16" rx="2" fill="#5E6B5E"/><path d="M-3 -11 h6 M-3 -7 h4" stroke="#fff" stroke-width="1.2"/></g></g>`;
+  if(i===3) return `<g transform="translate(-74 20)">${[0,1,2].map(k=>`<g transform="translate(${-k*12} ${-k*6}) scale(.42)"><circle cx="-14" cy="-12" r="11" fill="none" stroke="#6E6A88" stroke-width="4"/><circle cx="14" cy="-12" r="11" fill="none" stroke="#6E6A88" stroke-width="4"/><path d="M-14 -12 L-4 -28 L10 -28 L14 -12 M-4 -28 L2 -12 L10 -28" stroke="${['#FF9EBB','#FFD36E','#9FD4FF'][k]}" stroke-width="4.5" fill="none" stroke-linejoin="round"/></g>`).join('')}</g>`;
+  return '';
+}
+function terrace(){ return isoBox([6,30],134,106,9,'#D8CBB0','#C7B897','url(#cob)'); }
+
+function townMap(st){
+  const mood=st.mood, r=rnd(23), loc=st.local, bust=mood==='bust';
+  const sat = {boom:1.05,slow:.82,recover:.95,bust:.5}[mood];
+  let base='';
+  // water
+  base+=`<rect width="${MAP_W}" height="${MAP_H}" fill="url(#water)"/>`;
+  base+=`<g stroke="#fff" stroke-width="2" fill="none" opacity=".4" stroke-linecap="round">${[[50,50],[790,60],[830,200],[30,180],[60,420],[810,470],[300,30],[600,26]].map(([x,y])=>`<path d="M${x} ${y} q7 -4 14 0 t14 0"/>`).join('')}</g>`;
+  base+=[[30,90],[70,440],[836,130],[856,380],[180,470],[700,486],[110,60],[770,36]].map(([x,y],k)=>`<g transform="translate(${x} ${y})"><ellipse rx="11" ry="6" fill="#7FC88C"/><path d="M0 0 L10 -3 L9 3 Z" fill="#8EDDD3"/>${k%2&&!bust?flower(-2,-2,'#FFFFFF',2.6):''}</g>`).join('');
+  // island + cliff
+  const isl="M440 70 C520 70 600 104 700 150 C800 196 870 236 858 286 C846 326 760 372 640 428 C560 466 500 500 440 506 C380 500 320 466 240 428 C120 372 34 326 22 286 C10 236 80 196 180 150 C280 104 360 70 440 70 Z";
+  base+=`<path d="${isl}" transform="translate(0 30)" fill="url(#cliff)"/>`;
+  base+=[...Array(30)].map((_,k)=>{ const t=k/29; let x,y; if(t<.5){ const u=t*2; x=24+u*416; y=300+u*200; } else { const u=(t-.5)*2; x=440+u*416; y=500-u*200; }
+    return `<path d="M${(x-14).toFixed(0)} ${(y+18).toFixed(0)} q-2 -14 10 -16 q14 -2 16 10 q2 12 -12 12 z" fill="${clay(['#D9CDB5','#CFC2A8','#E2D7C1'][k%3])}"/>`; }).join('');
+  base+=`<path d="${isl}" fill="url(#grassP)"/><path d="${isl}" fill="none" stroke="#7DBB5E" stroke-width="3"/>`;
+  base+=`<g transform="translate(70 360)"><path d="M0 0 C-3 14 -1 30 2 46" stroke="#E6F8FF" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 4 C-1 16 0 28 2 42" stroke="#9FDCEB" stroke-width="3" fill="none" stroke-dasharray="5 6"><animate attributeName="stroke-dashoffset" values="0;-22" dur="1s" repeatCount="indefinite"/></path></g>`;
+  // fence along the front cliff
+  base+=`<g>${[...Array(14)].map((_,k)=>{ const x=110+k*24, y=372+k*12; return k%7===6?'':`<rect x="${x-1.6}" y="${y-12}" width="3.2" height="13" rx="1" fill="#A8774F"/>`; }).join('')}<path d="M110 362 L398 506" stroke="#C9A06E" stroke-width="2" fill="none"/></g>`;
+  // bridge
+  base+=`<g><polygon points="760,392 880,452 880,474 748,408" fill="${clay('#D9A878')}"/>${[...Array(9)].map((_,k)=>`<line x1="${758+k*14}" y1="${396+k*7}" x2="${752+k*14}" y2="${412+k*7}" stroke="#B98A62" stroke-width="2"/>`).join('')}<path d="M760 380 Q820 400 880 432" stroke="#B98A62" stroke-width="3" fill="none"/>${[0,1,2,3].map(k=>`<rect x="${760+k*38}" y="${378+k*19}" width="4" height="18" fill="#A8774F"/>`).join('')}</g>`;
+  // cobblestone paths + plaza
+  const road=PLOTS.map(([x,y])=>`M${C0[0]} ${C0[1]} L${x} ${y+16}`).join(' ')+` M${C0[0]+60} ${C0[1]+30} L760 400`;
+  base+=`<path d="${road}" stroke="#CDB991" stroke-width="40" stroke-linecap="round"/><path d="${road}" stroke="url(#cob)" stroke-width="34" stroke-linecap="round"/>`;
+  base+=`<ellipse cx="${C0[0]}" cy="${C0[1]}" rx="118" ry="60" fill="#CDB991"/><ellipse cx="${C0[0]}" cy="${C0[1]-2}" rx="114" ry="57" fill="url(#cob)"/>`;
+  // greenery (back half)
+  const beds=[[300,170],[580,170],[120,250],[760,250],[440,120],[330,420],[550,420],[300,250],[580,250]];
+  base+=beds.map(([x,y])=>bed(x,y,mood,r)).join('');
+  const back=[isoCypress(290,128,1,mood),isoTree(340,110,.95,mood,mood==='boom'?2:0),isoTree(540,110,.95,mood,0),isoCypress(592,128,1,mood),isoTree(160,190,1,mood,0),isoTree(722,190,1,mood,mood==='boom'?2:1),
+    isoBush(230,220,1,mood,'#FF9EBB'),isoBush(650,220,1,mood,'#FFD36E'),isoCypress(80,270,.9,mood),isoCypress(800,270,.9,mood)];
+  base+=back.join('');
+  // fountain with flower ring
+  base+=`<g transform="translate(${C0[0]} ${C0[1]})"><ellipse cx="0" cy="0" rx="62" ry="30" fill="${bust?'#B7C2A9':'#A8D985'}"/>
+     ${[...Array(16)].map((_,k)=>{const a=k/16*Math.PI*2, x=Math.cos(a)*54, y=Math.sin(a)*25; return bust?(k%3?'':wilted(x,y)): mood==='slow'&&k%2? sprout(x,y): mood==='recover'&&k%3? sprout(x,y): flower(x,y,FLC[k%6],3.6);}).join('')}
+     <ellipse cx="0" cy="4" rx="40" ry="17" fill="rgba(0,0,0,.12)"/><ellipse cx="0" cy="0" rx="38" ry="16" fill="${clay('#EFE8F4')}"/><ellipse cx="0" cy="-2" rx="31" ry="11" fill="#8FD8F2"/>
+     <rect x="-4" y="-26" width="8" height="24" rx="3.5" fill="${clay('#EFE8F4')}"/><ellipse cx="0" cy="-26" rx="15" ry="5" fill="${clay('#EFE8F4')}"/><ellipse cx="0" cy="-27" rx="10" ry="3" fill="#9FE0F5"/>
+     ${!bust?`<path d="M-2 -29 C-6 -42 -16 -40 -19 -30 M2 -29 C6 -42 16 -40 19 -30 M0 -29 V-42" stroke="#C6EEFA" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 4"><animate attributeName="stroke-dashoffset" values="0;-20" dur="1s" repeatCount="indefinite"/></path>`:''}</g>`;
+  base+=isoBench(C0[0]-96,C0[1]+18)+isoBench(C0[0]+96,C0[1]+18,1)+isoLamp(C0[0]-120,C0[1]-12,mood!=='bust')+isoLamp(C0[0]+120,C0[1]-12,mood!=='bust');
+  if(mood==='boom'||mood==='recover') base+=`<path d="M${C0[0]-120} ${C0[1]-52} Q${C0[0]} ${C0[1]-30} ${C0[0]+120} ${C0[1]-52}" stroke="#5E5A78" stroke-width="1.2" fill="none"/>${[...Array(11)].map((_,k)=>{const t=(k+.5)/11, x=C0[0]-120+240*t, y=C0[1]-52+44*t*(1-t); return `<path d="M${(x-4).toFixed(1)} ${y.toFixed(1)} L${(x+4).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y+8).toFixed(1)}Z" fill="${FLC[k%6]}"/>`}).join('')}`;
+  // walkers (more people when times are good)
+  const nW={boom:16,slow:8,recover:9,bust:3}[mood];
+  const routes=[`M${C0[0]-114} ${C0[1]} A114 57 0 1 1 ${C0[0]+114} ${C0[1]} A114 57 0 1 1 ${C0[0]-114} ${C0[1]}`, `M${C0[0]+114} ${C0[1]} A114 57 0 1 0 ${C0[0]-114} ${C0[1]} A114 57 0 1 0 ${C0[0]+114} ${C0[1]}`,
+    ...PLOTS.map(([x,y])=>`M${C0[0]} ${C0[1]} L${x} ${y+20} L${C0[0]} ${C0[1]}`), `M${C0[0]+60} ${C0[1]+30} L760 400 L${C0[0]+60} ${C0[1]+30}`];
+  let walkers=[...Array(nW)].map((_,k)=>`<g>${tinyPerson(0,0,.62,SHIRTS[k%6],HAIRS[k%4])}<animateMotion dur="${(k%2?24:18)+k*1.3}s" begin="${-k*3.1}s" repeatCount="indefinite" path="${routes[k%routes.length]}"/></g>`).join('');
+  // shops in depth order
+  const order=[0,2,1,3];
+  let shops='', fx='';
+  order.forEach(i=>{
+    const [x,y]=PLOTS[i], c=loc[i], lk=c==='locked';
+    const crowdN = lk||c==='cold' ? 0 : (c==='hot'?6:mood==='bust'?0:2) + (mood==='boom'?4:0);
+    let g=`<g transform="translate(${x} ${y}) scale(.9)">${terrace()}`;
+    if(c==='hot') g+=`<ellipse cx="0" cy="0" rx="120" ry="56" fill="url(#warm)"/>`;
+    g+=isoProps(i,c)+(i===2?isoPark(lk?'calm':c,mood):isoHouse(SHOP6[i],lk?'calm':c))+isoLamp(78,26,c==='hot');
+    const rr=rnd(i*7+3);
+    for(let k=0;k<crowdN;k++){ const t=k/(Math.max(crowdN,2)); g+=tinyPerson(-56+k*9+(rr()-.5)*6, 34+k*4.5+(rr()-.5)*4, .6, SHIRTS[(k+i)%6], HAIRS[k%4]); }
+    g+='</g>';
+    const desat = lk ? 'url(#gray)' : (c!=='hot' && sat<1 ? `url(#ds${Math.round(sat*100)})` : '');
+    shops+= desat ? `<g filter="${desat}" ${lk?'opacity=".55"':''}>${g}</g>` : g;
+    if(c==='cold') fx+=`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-40" rx="90" ry="60" fill="#5A6688" opacity=".12" filter="url(#bl)"/>${cloudC(-36,-150,.85,'#9AA3B8',0)}${rainLines(rnd(i+5),-50,-136,100,140,10,.5)}</g>`;
+    if(c==='hot' && mood!=='boom') fx+=`<g transform="translate(${x} ${y})">${sparkle(-50,-110,.7,2.2)}${sparkle(56,-80,.6,2.6)}</g>`;
+  });
+  const front=[isoTree(110,330,.95,mood,1),isoTree(770,330,.95,mood,0),isoBush(320,470,1,mood,'#B9A6FF'),isoBush(560,470,1,mood,'#FF9EBB'),isoCypress(250,456,.9,mood),isoCypress(632,456,.9,mood),rock(150,402,.8),rock(730,402,.8)];
+  let out = `<g filter="url(#ds${Math.round(sat*100)})">${base}</g>${walkers}${shops}<g filter="url(#ds${Math.round(sat*100)})">${front.join('')}</g>${fx}`;
+  // global mood layer
+  if(mood==='boom') out+=`${butterfly(330,200,'#FFB3CC',9)}${butterfly(560,190,'#C9B2FF',11)}${butterfly(420,400,'#FFD36E',10)}${butterfly(180,330,'#9FD4FF',12)}`;
+  if(mood==='slow') out+=[[150,170],[560,330],[700,140]].map(([x,y],k)=>`<ellipse cx="${x}" cy="${y}" rx="130" ry="44" fill="#34445F" opacity=".09" filter="url(#bl2)"><animate attributeName="cx" values="${x};${x+90};${x}" dur="${22+k*5}s" repeatCount="indefinite"/></ellipse>`).join('')+cloudC(40,40,.9,'#FFFFFF',20)+cloudC(720,30,1,'#F2F4F8',26);
+  if(mood==='recover') out+=`<g opacity=".6"><path d="M600 170 A230 230 0 0 1 900 120" stroke="#FF9EBB" stroke-width="9" fill="none"/><path d="M608 180 A220 220 0 0 1 900 131" stroke="#FFD36E" stroke-width="9" fill="none"/><path d="M616 190 A210 210 0 0 1 900 142" stroke="#B7E59B" stroke-width="9" fill="none"/><path d="M624 200 A200 200 0 0 1 900 153" stroke="#9FD4FF" stroke-width="9" fill="none"/></g>`+cloudC(40,40,.9,'#FFFFFF',22);
+  if(bust){
+    const hot=PLOTS.map((p,i)=>loc[i]==='hot'?p:null).filter(Boolean), mid='rm'+(++MID);
+    out+=`<mask id="${mid}"><rect width="${MAP_W}" height="${MAP_H}" fill="#fff"/>${hot.map(([x,y])=>`<ellipse cx="${x}" cy="${y-70}" rx="110" ry="140" fill="#000" filter="url(#bl2)"/>`).join('')}</mask>
+      <g mask="url(#${mid})"><rect width="${MAP_W}" height="${MAP_H}" fill="#3E4A6C" opacity=".16"/>${rainLines(r,0,0,MAP_W,MAP_H,60,.45)}</g>
+      ${cloudC(40,24,1.2,'#A3ABBE',24)+cloudC(360,4,1.4,'#ACB3C5',30)+cloudC(680,20,1.2,'#A3ABBE',22)}`;
+  }
+  if(st.evening) out+=`<rect width="${MAP_W}" height="${MAP_H}" fill="#FF9F6E" opacity=".07"/>`;
+  return `<svg width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}" style="position:absolute;left:0;top:0">${defs()}${MAPDEFS}${out}</svg>`;
+}
+const MAPDEFS=`<defs>
+  <pattern id="cob" width="20" height="12" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .5 -1 .5 0 0)">
+    <rect width="20" height="12" fill="#DCCBA8"/><rect x="1" y="1" width="8.5" height="4.6" rx="2.2" fill="#F1E6CF"/><rect x="10.5" y="1" width="8.5" height="4.6" rx="2.2" fill="#ECDFC4"/>
+    <rect x="-4" y="6.6" width="8.5" height="4.6" rx="2.2" fill="#EADDC1"/><rect x="5.5" y="6.6" width="8.5" height="4.6" rx="2.2" fill="#F4EAD6"/><rect x="15" y="6.6" width="8.5" height="4.6" rx="2.2" fill="#EADDC1"/></pattern>
+  <pattern id="grassP" width="40" height="24" patternUnits="userSpaceOnUse"><rect width="40" height="24" fill="#A9DC86"/><path d="M5 8 l2 -4 l2 4 M24 18 l2 -4 l2 4 M33 6 l2 -4 l2 4 M14 20 l2 -3 l2 3" stroke="#93CC70" stroke-width="1.4" fill="none"/><circle cx="18" cy="9" r="1.2" fill="#C2E8A2"/></pattern>
+  <radialGradient id="warm"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient>
+  ${[50,82,95,105].map(v=>`<filter id="ds${v}"><feColorMatrix type="saturate" values="${v/100}"/></filter>`).join('')}
+  <filter id="gray"><feColorMatrix type="saturate" values="0"/></filter>
+</defs>`;
+
+/* standalone small shop icon */
+function shopIcon(i,w=120,cond='calm',mood='boom'){
+  const art=shopArt(i,cond,mood)+(i!==2?'':'');
+  return `<svg width="${w}" height="${Math.round(w*190/200)}" viewBox="-100 -175 200 190">${defs()}${art}</svg>`;
+}
+
+/* ---------- industry worlds ---------- */
+function worldSVG(i,cond,mood){
+  const r=rnd(31+i);
+  const sky = cond==='hot'?['#8FD3FF','#FFF0C8']:cond==='cold'?['#9AA4BA','#D9DEE8']:['#B5DEFF','#EEF7FF'];
+  const n = (cond==='hot'?7:cond==='cold'?1:4) + (mood==='boom'&&cond!=='cold'?3:0);
+  let s=`<linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+    <rect width="560" height="400" fill="url(#wsky)"/>`;
+  if(cond==='hot') s+=`<circle cx="470" cy="70" r="70" fill="#FFF3B8" opacity=".6" filter="url(#bl)"/><circle cx="470" cy="70" r="34" fill="${clay('#FFD84D')}"/>${sparkle(400,110,1.2,1.8)}`;
+  if(cond==='calm') s+=`<circle cx="470" cy="70" r="28" fill="${clay('#FFE27A')}"/>`;
+  s+= cond==='cold' ? cloudC(40,60,1.6,'#8E97AE',20)+cloudC(300,40,1.9,'#9AA3B8',26) : cloudC(60,70,1.2,'#FFFFFF',22)+cloudC(260,50,1,'#FFFFFF',28);
+  const hill = cond==='cold'?'#A7BE9C':'#A9DB86', hill2 = cond==='cold'?'#97B28E':'#92CE74';
+  s+=`<path d="M0 230 C90 190 190 200 280 222 C380 186 470 196 560 220 V400 H0Z" fill="${clay(hill)}"/>
+      <path d="M0 270 C120 244 240 252 330 266 C420 248 500 252 560 262 V400 H0Z" fill="${clay(hill2)}"/>`;
+  const grass = cond==='cold'?'':[...Array(14)].map(()=>flower(20+r()*520, 300+r()*90, FLC[Math.floor(r()*6)],3.6)).join('');
+  let scene='';
+  if(i===0){ // Ice Cream world — food & treats
+    scene+=`<g transform="translate(90 268)"><rect x="-44" y="-56" width="88" height="56" rx="8" fill="${clay('#F28B82')}"/><path d="M-52 -54 L0 -92 L52 -54 Z" fill="${clay('#E06F67')}"/><rect x="-14" y="-34" width="28" height="34" rx="4" fill="#fff"/><path d="M-14 -34 L14 0 M14 -34 L-14 0" stroke="#F28B82" stroke-width="3"/></g>
+      <g transform="translate(160 300)"><ellipse cx="0" cy="2" rx="26" ry="6" fill="rgba(0,0,0,.14)"/><rect x="-24" y="-30" width="48" height="26" rx="12" fill="${clay('#FFFFFF')}"/><circle cx="-10" cy="-22" r="5" fill="#3B2F5C" opacity=".8"/><circle cx="10" cy="-14" r="4" fill="#3B2F5C" opacity=".8"/><circle cx="26" cy="-30" r="12" fill="${clay('#FFFFFF')}"/><ellipse cx="30" cy="-26" rx="6" ry="4" fill="#FFC2D4"/>${[-18,-6,10,18].map(a=>`<rect x="${a}" y="-6" width="5" height="10" rx="2" fill="#fff"/>`).join('')}</g>
+      <g transform="translate(300 330) scale(1.45)">${cottage(SHOPS[0],cond)}</g>
+      <g transform="translate(470 330)"><ellipse cx="0" cy="4" rx="60" ry="9" fill="rgba(0,0,0,.16)"/><rect x="-56" y="-60" width="100" height="56" rx="16" fill="${clay('#FFC2D4')}"/><rect x="34" y="-42" width="28" height="38" rx="8" fill="${clay('#FFB3CC')}"/><rect x="-44" y="-50" width="44" height="24" rx="6" fill="${cond==='cold'?'#CBD0DC':'#FFF0C6'}"/><circle cx="-34" cy="-2" r="11" fill="#5E5A78"/><circle cx="34" cy="-2" r="11" fill="#5E5A78"/><g transform="translate(-6 -64) scale(.7)">${TOPPER.cone()}</g></g>`;
+    for(let k=0;k<n;k++) scene+=person(236-k*14, 352+(k%2)*6, .9, SHIRTS[k%6], HAIRS[k%4]);
+  }
+  if(i===1){ // Restaurant world — eating out
+    scene+=`<g transform="translate(150 300) scale(1.25)">${cottage(SHOPS[1],cond)}</g><g transform="translate(400 296) scale(1.15)">${cottage({wall:'#FFF8EC',roof:'#E9B65E',awn:'#F5A742',door:'#C98A4B',top:'bowl'},cond)}</g>`;
+    const tables=[[90,360],[250,372],[360,368],[500,362]];
+    tables.forEach(([x,y],k)=>{ scene+=`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="4" rx="24" ry="6" fill="rgba(0,0,0,.14)"/><ellipse cx="0" cy="-14" rx="22" ry="7" fill="${clay('#FFFFFF')}"/><rect x="-2" y="-14" width="4" height="16" fill="#B9A9CC"/>${k<Math.ceil(n/2)?`<ellipse cx="-6" cy="-18" rx="7" ry="3" fill="${clay('#FFB38A')}"/><path d="M4 -22 q-2 -4 0 -8" stroke="#fff" stroke-width="2" fill="none"/>`:''}</g>`;
+      if(k*2<n) scene+=person(x-24,y+2,.85,SHIRTS[k%6],HAIRS[k%4]); if(k*2+1<n) scene+=person(x+24,y+2,.85,SHIRTS[(k+3)%6],HAIRS[(k+1)%4]); });
+    scene+=`<g transform="translate(300 352)">${person(0,0,1.25,'#FFFFFF','#2E2A3F')}<path d="M-9 -38 C-12 -50 12 -50 9 -38 Z" fill="#fff" stroke="#E3DCF5"/></g>`;
+    if(cond!=='cold') scene+=`<g><g transform="translate(0 0)"><ellipse cx="0" cy="2" rx="22" ry="5" fill="rgba(0,0,0,.14)"/><circle cx="-14" cy="-6" r="8" fill="#5E5A78"/><circle cx="14" cy="-6" r="8" fill="#5E5A78"/><rect x="-16" y="-26" width="30" height="14" rx="7" fill="${clay('#9FD4FF')}"/><rect x="6" y="-40" width="18" height="16" rx="4" fill="${clay('#FFD36E')}"/>${person(-4,-12,.9,'#FFB38A','#2E2A3F')}</g><animateMotion dur="9s" repeatCount="indefinite" path="M-40 392 L600 392"/></g>`;
+  }
+  if(i===2){ // Theme Park world — travel & fun
+    const spin=cond!=='cold'&&mood!=='bust';
+    scene+=`<g transform="translate(150 330) scale(1.55)">${ferris(cond,mood)}</g>`;
+    scene+=`<path id="coaster" d="M300 330 C320 200 360 170 390 250 C410 300 430 140 470 150 C510 160 520 300 560 300" stroke="${clay('#C9B2FF')}" stroke-width="8" fill="none"/>
+      ${[310,340,370,400,430,460,490,520].map(x=>`<line x1="${x}" y1="${x<400?330:320}" x2="${x}" y2="390" stroke="#C9B2FF" stroke-width="3" opacity=".6"/>`).join('')}
+      ${spin?`<g><rect x="-12" y="-10" width="24" height="12" rx="5" fill="${clay('#FF9EBB')}"/>${person(-4,-6,.55,'#FFD36E','#2E2A3F')}${person(6,-6,.55,'#9FD4FF','#6B4A2F')}<animateMotion dur="5s" repeatCount="indefinite" rotate="auto" path="M300 330 C320 200 360 170 390 250 C410 300 430 140 470 150 C510 160 520 300 560 300"/></g>`:''}
+      <g transform="translate(420 360)"><ellipse cx="0" cy="4" rx="46" ry="9" fill="rgba(0,0,0,.14)"/><rect x="-38" y="-30" width="76" height="30" rx="6" fill="${clay('#FFF3E0')}"/><path d="M-46 -30 L0 -70 L46 -30 Z" fill="${clay('#FF9EBB')}"/>${[...Array(5)].map((_,j)=>`<path d="M${-46+j*18.4} -30 L0 -70 L${-37+j*18.4} -30 Z" fill="#fff"/>`).join('')}<path d="M0 -70 V-84" stroke="#5E5A78" stroke-width="2"/><path d="M0 -84 L14 -80 L0 -76Z" fill="#FFD36E"/></g>
+      <g transform="translate(250 372)"><rect x="-18" y="-34" width="36" height="34" rx="6" fill="${clay('#9FD4FF')}"/><rect x="-12" y="-28" width="24" height="12" rx="3" fill="${cond==='cold'?'#CBD0DC':'#FFF0C6'}"/><text x="0" y="-38" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="11" font-weight="700" fill="#5E5A78">TICKETS</text></g>`;
+    for(let k=0;k<n;k++) scene+=person(270+k*14, 382+(k%2)*6, .85, SHIRTS[k%6], HAIRS[k%4]);
+    if(cond!=='cold') scene+=[[80,140,'#FF9EBB'],[520,110,'#9FD4FF'],[330,90,'#FFD36E']].map(([x,y,c])=>`<g><ellipse cx="${x}" cy="${y}" rx="12" ry="15" fill="${clay(c)}"/><path d="M${x} ${y+15} q4 10 0 22" stroke="#9A93B5" fill="none"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="4s" repeatCount="indefinite"/></g>`).join('');
+  }
+  if(i===3){ // Bicycle world — bikes & rides
+    scene+=`<path d="M0 352 C140 330 260 360 400 340 C470 330 520 336 560 330 V400 H0Z" fill="${clay(cond==='cold'?'#AFC2DA':'#9FDCEB')}"/>
+      <path id="bp" d="M-20 318 C120 290 260 320 400 300 C470 290 520 296 600 288" stroke="#F3E8D2" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <g transform="translate(420 268) scale(1.15)">${cottage(SHOPS[3],cond)}</g>
+      <g transform="translate(120 250)"><rect x="-4" y="-40" width="8" height="40" fill="#B9A9CC"/><rect x="-30" y="-56" width="60" height="18" rx="6" fill="${clay('#FFFFFF')}"/><text x="0" y="-43" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="11" font-weight="700" fill="#6FA8E8">BIKE PATH</text></g>`;
+    const rider=(c,k)=>`<g><g><circle cx="-12" cy="-8" r="9" fill="none" stroke="#5E5A78" stroke-width="3"/><circle cx="12" cy="-8" r="9" fill="none" stroke="#5E5A78" stroke-width="3"/><path d="M-12 -8 L-2 -22 L10 -22 L12 -8 M-2 -22 L2 -8" stroke="${c}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>${person(0,-16,.85,c,HAIRS[k%4])}</g><animateMotion dur="${7+k}s" begin="${-k*1.6}s" repeatCount="indefinite" path="M-20 318 C120 290 260 320 400 300 C470 290 520 296 600 288"/></g>`;
+    for(let k=0;k<n;k++) scene+=rider(SHIRTS[k%6],k);
+    if(cond==='cold') scene+=`<g transform="translate(300 312)"><ellipse cx="0" cy="0" rx="30" ry="6" fill="#AFC2DA"/></g>`;
+  }
+  s+=grass+scene;
+  if(cond==='cold') s+=`<rect width="560" height="400" fill="#4A5578" opacity=".12"/>${rainLines(r,0,0,560,400,46,.6)}`;
+  if(mood==='bust'&&cond!=='cold') s+=`<rect width="560" height="400" fill="#4A5578" opacity=".06"/>`;
+  return `<svg width="560" height="400" viewBox="0 0 560 400">${defs()}${s}</svg>`;
+}
+
+/* hardware board illustration for the invest step */
+function boardSVG(sel){
+  const tiles=[[110,92],[190,62],[150,140],[230,110]];
+  const body=`
+    <path d="M40 120 L170 46 L300 120 L170 194 Z" fill="${clay('#F7F3FF')}" filter="url(#sh)"/><path d="M40 120 L170 194 L170 206 L40 132 Z" fill="#E3DCF0"/><path d="M300 120 L170 194 L170 206 L300 132 Z" fill="#D6CEE8"/>
+    ${tiles.map(([x,y],i)=>`<path d="M${x-40} ${y+28} L${x} ${y+5} L${x+40} ${y+28} L${x} ${y+51} Z" fill="${avail(i)?COMPANIES[i].c:'#E3E1EA'}" opacity="${sel===i?.95:.45}"/>`).join('')}
+    ${tiles.map(([x,y],i)=>avail(i)?`<g transform="translate(${x} ${y+30}) scale(.22)">${shopArt(i,'calm','boom')}</g>`:'').join('')}
+    <g transform="translate(286 172)"><ellipse cx="0" cy="6" rx="20" ry="7" fill="${clay('#5E5A78')}"/><rect x="-3" y="-26" width="6" height="30" rx="3" fill="#5E5A78"/><circle cx="0" cy="-30" r="10" fill="${clay('#FF8FB1')}"/></g>
+    <g transform="translate(36 170) rotate(-12)"><rect x="-22" y="-14" width="44" height="28" rx="6" fill="${clay('#FFFFFF')}" filter="url(#sh)"/><rect x="-16" y="-8" width="14" height="14" rx="3" fill="${sel>=0?COMPANIES[sel].c:'#E3E1EA'}"/><path d="M2 -4 h14 M2 2 h10" stroke="#C9C4DA" stroke-width="3" stroke-linecap="round"/></g>`;
+  return `<svg width="330" height="210" viewBox="0 0 330 210">${defs()}${body}</svg>`;
+}
+
+/* =========================================================
+   LED — same S / R messages as before
+   ========================================================= */
+let lastLed=[null,null,null,null];
+function ledState(){
+  return COMPANIES.map((_,i)=>{
+    if(['moves','mine'].includes(S.screen) && S.res && S.res[i]){ const r=S.res[i]; return { r:true, f:r.floors, m:r.chg>=0?1:-1, ok:r.ok?1:0 }; }
+    if(S.screen==='invest') return { f:S.tgt[i], p:S.pred[i], a:S.cur===i?1:0 };
+    if(['town','world','review','parent'].includes(S.screen)) return { f:S.hold[i], p:0, a:0 };
+    return {f:0,p:0,a:0};
+  });
+}
+function syncLed(force){
+  const st = ledState();
+  st.forEach((q,i)=>{
+    const line = q.r ? `R,${i},${q.f},${q.m},${q.ok}` : `S,${i},${q.f},${q.p},${q.a}`;
+    if(force || lastLed[i]!==line){ lastLed[i]=line; send(line); }
+  });
+  drawPreview(st);
+}
+
+/* =========================================================
+   INPUT ROUTING (Arduino, keyboard and mouse all end here)
+   ========================================================= */
+function onTag(uid){
+  if(S.screen==='setup'){
+    if(S.uids.includes(uid)){ toast(`That card is already ${COMPANIES[S.uids.indexOf(uid)].name}`); return; }
+    const slot=S.uids.indexOf(null);
+    if(slot<0){ toast('All 4 cards are registered'); return; }
+    S.uids[slot]=uid; saveUids(); render(); return;
+  }
+  const i=S.uids.indexOf(uid);
+  if(i<0){ toast('Unknown card. Register it in ⚙ Card setup.'); return; }
+  onCompany(i);
+}
+function onCompany(i){
+  if(S.screen==='setup'){ onTag('SIM-'+(i+1)); return; }
+  if(!['town','world','invest','moves'].includes(S.screen)) return;
+  if(!avail(i)){ toast(`${COMPANIES[i].name} opens at a higher level`); return; }
+  if(S.screen==='invest'){ S.cur=i; S.field='floors'; render(); return; }
+  if(S.screen==='moves' && !S.animDone) return;
+  if(S.screen==='world'){ S.world=i; render(); return; }
+  zoomInto(i);
+}
+function zoomInto(i){
+  const z=document.querySelector('.town .zw');
+  S.ret=S.screen; S.world=i;
+  if(!z){ go('world'); return; }
+  const k=z.offsetWidth/880, [gx,gy]=PLOTS[i];
+  z.style.transformOrigin=`${gx*k}px ${(gy-60)*k}px`;
+  z.classList.add('zin');
+  S.entering=true;
+  setTimeout(()=>go('world'),650);
+}
+function leaveWorld(){ S.zoomBack=S.world; go(S.ret); }
+function onJoy(d){
+  if(S.screen==='invest'){
+    if(S.cur<0){ toast('Tag a company card first'); return; }
+    const i=S.cur;
+    if(d==='L') S.field='floors';
+    else if(d==='R') S.field='pred';
+    else if(S.field==='floors'){
+      if(d==='U'){
+        if(S.tgt[i]>=MAX_FLOORS) toast('5 floors is the top!');
+        else if(cashLeft()<fc(S.price[i])) toast('Not enough coins for another floor');
+        else S.tgt[i]++;
+      }
+      if(d==='D' && S.tgt[i]>0){ S.tgt[i]--; if(!S.tgt[i]) S.pred[i]=0; }
+    } else {
+      if(!S.tgt[i]) toast('Build at least 1 floor first');
+      else S.pred[i] = d==='U'?1:2;
+    }
+    render(); return;
+  }
+  const lr = (v,n)=> d==='L' ? (v+n-1)%n : d==='R' ? (v+1)%n : v;
+  if(['town','moves'].includes(S.screen) && (d==='L'||d==='R')){ const o=openIds(); const k=o.indexOf(S.focus); S.focus=o[lr(k<0?(d==='L'?0:o.length-1):k,o.length)]; render(); return; }
+  if(S.screen==='world' && (d==='L'||d==='R')){ const o=openIds(); S.world=o[lr(o.indexOf(S.world),o.length)]; render(); return; }
+  if(S.screen==='hello'){ S.avatar=lr(S.avatar,AVATARS.length); render(); return; }
+  if(S.screen==='know'){ S.know=lr(S.know,3); render(); return; }
+  if(S.screen==='quiz'){ if(!S.qShown){ S.qSel=lr(S.qSel,2); render(); } return; }
+  if(S.screen==='level'){ S.level=lr(S.level,3); render(); return; }
+  if(S.screen==='mine'){ S.reflect=lr(S.reflect,3); render(); return; }
+}
+function onSW(){
+  if(S.screen==='invest'){ S.field = S.field==='floors'?'pred':'floors'; render(); return; }
+  if(['town','moves'].includes(S.screen) && S.focus>=0){ if(S.screen==='town'||S.animDone){ zoomInto(S.focus); return; } }
+  onNext();
+}
+function readInputs(){ const n=document.getElementById('nick'); if(n) S.name=n.value; }
+function onNext(){
+  readInputs();
+  switch(S.screen){
+    case 'home':   S.qi=0; S.qShown=false; S.qScore=0; S.qSel=0; go('hello'); break;
+    case 'hello':  S.name=S.name.trim()||'Friend'; go('know'); break;
+    case 'know':   go('quiz'); break;
+    case 'quiz':
+      if(!S.qShown){ S.qShown=true; if(QUIZ[S.qi].opts[S.qSel]===QUIZ[S.qi].ans) S.qScore++; render(); }
+      else if(S.qi<QUIZ.length-1){ S.qi++; S.qSel=0; S.qShown=false; render(); }
+      else { const sc=S.know+S.qScore; S.rec=S.level=sc<=1?0:sc<=3?1:2; go('level'); }
+      break;
+    case 'level':  startGame(); break;
+    case 'setup':  go('home'); break;
+    case 'town':   go('invest'); break;
+    case 'world':  leaveWorld(); break;
+    case 'invest': {
+      const owned=openIds().filter(i=>S.tgt[i]>0);
+      if(!owned.length){ toast('Build at least one floor on your board'); return; }
+      const miss=owned.find(i=>!S.pred[i]);
+      if(miss!==undefined){ S.cur=miss; S.field='pred'; toast(`Up or down for ${COMPANIES[miss].name}?`); render(); return; }
+      startMoves(); break;
+    }
+    case 'moves':  if(!S.animDone){ toast('Watch the town first!'); return; } go('mine'); break;
+    case 'mine': {
+      const h=S.hist[S.hist.length-1]; h.plan=REFLECT[S.reflect]; S.plan=REFLECT[S.reflect];
+      if(S.round>=maxRound()) go('review');
+      else { S.round++; S.evening=false; S.res=null; S.surprise=null; S.reflect=0; S.focus=-1; go('town'); }
+      break;
+    }
+    case 'review': case 'parent': playAgain(); break;
+  }
+}
+function go(sc){
+  S.screen=sc;
+  if(sc==='invest'){ S.tgt=S.hold.slice(); S.pred=[0,0,0,0]; S.cur=S.hold.findIndex(f=>f>0); S.field='floors'; }
+  render();
+}
+function startGame(){
+  const L=L_();
+  Object.assign(S,{ start:L.coins, cash:L.coins, round:1, price:[100,100,100,100], ph:[[100],[100],[100],[100]], hold:[0,0,0,0],
+    evening:false, res:null, surprise:null, hist:[], plan:null, reflect:0, focus:-1, moodOverride:null, moodMenu:false });
+  send('C'); lastLed=[null,null,null,null];
+  go('town');
+}
+function playAgain(){ send('C'); lastLed=[null,null,null,null]; S.hold=[0,0,0,0]; S.res=null; S.evening=false; go('level'); }
+
+function startMoves(){
+  S.sold = S.tgt.reduce((s,f,i)=>s+Math.max(0,S.hold[i]-f),0);
+  S.cash -= tradeCost();
+  S.hold = S.tgt.slice();
+  S.before = S.price.slice();
+  S.w0 = wealth();
+  const chg=[0,0,0,0];
+  openIds().forEach(i=>{
+    const e=expected(i); let c=e+Math.round(Math.random()*4-2);
+    if(Math.sign(c)!==Math.sign(e)||c===0) c=e||1;
+    chg[i]=c;
+  });
+  S.surprise=null;
+  const sp=SURPRISES[L_().story[S.round-1]];
+  if(L_().help==='none' && sp && avail(sp.shop)){ chg[sp.shop]+=sp.eff; if(!chg[sp.shop]) chg[sp.shop]=sp.eff>0?1:-1; S.surprise=sp; }
+  S.chg=chg;
+  S.price = S.before.map((p,i)=> avail(i) ? Math.max(10,Math.round(p*(1+chg[i]/100))) : p);
+  openIds().forEach(i=>S.ph[i].push(S.price[i]));
+  const res={};
+  openIds().forEach(i=>{
+    const f=S.hold[i]; if(!f) return;
+    res[i]={ floors:f, pred:S.pred[i], chg:chg[i], v0:f*fc(S.before[i]), v1:f*fc(S.price[i]),
+             ok:(S.pred[i]===1&&chg[i]>0)||(S.pred[i]===2&&chg[i]<0) };
+  });
+  S.res=res; S.evening=true; S.animDone=false; S.focus=-1; S.t0=performance.now();
+  go('moves');
+  const tick=()=>{
+    if(S.screen!=='moves' || S.animDone) return;
+    const k=Math.min(1,Math.max(0,(performance.now()-S.t0-900)/1800)), e=1-Math.pow(1-k,3);
+    document.querySelectorAll('[data-price]').forEach(el=>{ const i=+el.dataset.price; el.textContent=Math.round(S.before[i]+(S.price[i]-S.before[i])*e); });
+    if(k<1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  clearTimeout(S.moveTimer); S.moveTimer=setTimeout(finishMoves,2800);
+}
+function finishMoves(){
+  if(S.animDone || !S.res) return;
+  S.animDone=true; clearTimeout(S.moveTimer);
+  const ids=heldIds();
+  S.hist.push({ round:S.round, mood:moodKey(), ids, ok:ids.filter(i=>S.res[i].ok).length, w0:S.w0, w1:wealth(), sold:S.sold, plan:'' });
+  if(S.screen==='moves') render();
+}
+
+/* keyboard simulation: 1-4 tag cards, arrows = joystick, Space = joystick press, Enter = button, Esc = back */
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'){ if(e.key==='Enter'){ e.preventDefault(); onNext(); } return; }
+  const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'};
+  if(m[e.key]){ e.preventDefault(); onJoy(m[e.key]); }
+  else if(e.key===' '){ e.preventDefault(); onSW(); }
+  else if(e.key==='Enter'){ e.preventDefault(); onNext(); }
+  else if(e.key==='Escape' && S.screen==='world') leaveWorld();
+  else if((e.key==='m'||e.key==='M') && !['moves','mine','home','hello','know','quiz','level','setup'].includes(S.screen)){ const ks=[null,...Object.keys(MOODS)]; setMood(ks[(ks.indexOf(S.moodOverride||null)+1)%ks.length]); }
+  else if('1234'.includes(e.key)) onCompany(+e.key-1);
+});
+
+/* =========================================================
+   UI HELPERS
+   ========================================================= */
+const chgTag = (p,extra='') => `<div class="chg ${p>0?'up':p<0?'down':'flat'} ${extra}">${arrow(p)} ${Math.abs(p)}%</div>`;
+const devPill  = () => `<div class="pill sm"><span class="dot ${connected?'on':''}"></span>${connected?'Arduino':'Keyboard'}</div>`;
+const moodPill = () => `<div class="moodwrap"><button class="pill sm mood m-${moodKey()}" onclick="S.moodMenu=!S.moodMenu;render()" title="Demo: change the market">${MOOD().icon} Market: ${MOOD().label} ▾</button>
+  ${S.moodMenu?`<div class="moodmenu"><div class="mini" style="padding:4px 8px">DEMO · MARKET MOOD</div>
+    <button class="${!S.moodOverride?'on':''}" onclick="setMood(null)">📖 Story (${MOODS[RD().mood].icon} ${MOODS[RD().mood].label})</button>
+    ${Object.keys(MOODS).map(k=>`<button class="${S.moodOverride===k?'on':''}" onclick="setMood('${k}')">${MOODS[k].icon} ${MOODS[k].label}</button>`).join('')}</div>`:''}</div>`;
+function setMood(k){
+  if(S.screen==='moves'||S.screen==='mine'){ toast('Change the market in the morning'); S.moodMenu=false; render(); return; }
+  S.moodOverride=k; S.moodMenu=false; render(); toast(k?`Demo: market set to ${MOODS[k].label}`:'Back to the story');
+}
+function indexPill(){
+  const prev = S.evening ? indexVal(S.before) : null, now=indexVal();
+  return `<div class="pill sm">📊 Index <b style="margin-left:4px">${S.evening&&!S.animDone?indexVal(S.before):now}</b>${prev!=null&&S.animDone?`&nbsp;<span class="${cls(now-prev)}">${arrow(now-prev)}${Math.abs(Math.round((now-prev)/prev*100))}%</span>`:''}</div>`;
+}
+const header = (title,ic='🏘️',extra='',idx=false) => `<div class="hd">${extra}<div class="pill title"><span class="ic">${ic}</span>${title}</div><div class="sp"></div>${devPill()}${idx?indexPill():''}${moodPill()}<div class="pill sm"><span class="star">★</span>Round ${S.round} / ${maxRound()}</div></div>`;
+const obHeader = (n,extra='') => `<div class="hd"><div class="pill title"><span class="ic">👋</span>Getting Started</div>${extra}<div class="sp"></div>${devPill()}
+  <div class="pill sm"><div class="steps">${[1,2,3,4].map(k=>`<i class="${k===n?'on':''}"></i>`).join('')}</div>Step ${n} of 4</div></div>`;
+const ctrls = list => `<div class="ctrl">${list.map(s=>`<span>${s}</span>`).join('')}</div>`;
+const nextBtn = (label,ok=true) => `<button class="btn ${ok?'':'off'}" onclick="onNext()">${label} <span class="key">BUTTON</span></button>`;
+const aiTag = t => `<span class="ai">✦ ${t}</span>`;
+const coinPill = v => `<div class="pill"><span class="coin"></span>${v}</div>`;
+function spark(p,w=200,h=46,col='#FF8FB1'){
+  if(p.length<2) return `<div class="mini" style="height:${h}px;display:flex;align-items:center">New this round</div>`;
+  const lo=Math.min(...p), hi=Math.max(...p), x=k=>6+k*(w-12)/(p.length-1), y=v=>h-8-(v-lo)*(h-16)/((hi-lo)||1);
+  return `<svg class="spark" width="${w}" height="${h}"><polyline points="${p.map((v,k)=>x(k)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${p.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="3.5" fill="${col}"/>`).join('')}</svg>`;
+}
+/* town(width, opts): the market map with clickable shops */
+function town(w,o={}){
+  const k=w/880, st=o.st||{mood:moodKey(),local:localNow(),evening:S.evening};
+  let s=`<div class="town" style="width:${w}px;height:${Math.round(MAP_H*k)}px"><div class="zw"><div class="tin" style="transform:scale(${k})">`;
+  if(o.morning) s+=`<div class="layer">${townMap(o.morning)}</div><div class="layer eve">${townMap(st)}</div>`;
+  else s+=`<div class="layer">${townMap(st)}</div>`;
+  COMPANIES.forEach((c,i)=>{
+    const [gx,gy]=PLOTS[i], lk=!o.all&&!avail(i);
+    const pr=!lk&&o.price?o.price(i):null, cg=!lk&&o.chg?o.chg(i):null;
+    s+=`<div class="plot ${o.click&&!lk?'click':''} ${S.focus===i&&o.click?'on':''}" style="left:${gx-100}px;top:${gy-176}px" ${o.click?`onclick="onCompany(${i})"`:''}>
+      <div class="hit"></div>
+      <div class="tags"><div class="nm" style="background:${lk?'#AFA9C2':`linear-gradient(${shade(c.c,1.18)},${shade(c.c,.86)})`}">${lk?'🔒 ':''}${c.name}</div>${pr!=null?`<div class="pr"><span class="coin"></span>${pr}</div>`:''}${cg!=null?chgTag(cg,o.late?'late':''):''}</div></div>`;
+  });
+  return s+'</div></div></div>';
+}
+function hintFor(i){
+  const L=L_(), e=RD().ev[i], m=MOOD();
+  if(L.help==='hint'){
+    const t=expected(i);
+    return t>=5?`Good signs! ${e.t} — and that helps ${COMPANIES[i].name}.`:t<=-5?`Careful! ${e.t}. That could be hard for ${COMPANIES[i].name}.`:`Mixed signs. The town mood and this news pull in different ways.`;
+  }
+  if(L.help==='ask') return `The town is “${m.label}”. Will people still spend on ${COMPANIES[i].ind.toLowerCase()}? And what does “${e.t}” change?`;
+  return 'Forest level: read the clues yourself. Watch out for surprises!';
+}
+
+/* =========================================================
+   SCREENS
+   ========================================================= */
+const SCREENS = {
+home(){
+  return `<button class="gear" title="Card setup" onclick="go('setup')">⚙</button>
+  <div class="row" style="align-items:center;height:560px;gap:26px">
+    <div style="width:330px">
+      <div class="logo"><span class="u">Up</span>-<span class="d">Down</span><br><span class="t">Town</span></div>
+      <p style="font-weight:800;font-size:19px;color:var(--sub);margin:18px 0 0;line-height:1.4">Visit the shops, read the town,<br>and build your investments on the board!</p>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:30px;width:280px">
+        <button class="btn" onclick="onNext()" style="width:100%">▶ Play <span class="key">BUTTON</span></button>
+        <button class="btn ghost" onclick="connect()" style="width:100%;font-size:20px">${connected?'🔌 Arduino connected ✓':'🔌 Connect Arduino'}</button>
+      </div>
+    </div>
+    <div style="position:relative">${town(540,{all:true, st:{mood:'boom',local:['hot','calm','hot','calm'],evening:false}})}
+      <div style="position:absolute;left:-40px;bottom:-34px">${momo(120)}</div></div>
+  </div>
+  <p class="lead" style="position:absolute;left:0;right:0;bottom:22px;font-size:14px">No Arduino? Keyboard: 1–4 tag cards · arrows = joystick · Space = joystick press · Enter = button · Esc = back</p>`;
+},
+setup(){
+  const nxt=S.uids.indexOf(null);
+  return `<div class="hd"><div class="pill title"><span class="ic">🏷</span>Card Setup</div><span class="tag">For grown-ups</span><div class="sp"></div>${devPill()}</div>
+  <h1 style="margin-top:22px">Register the company cards</h1>
+  <p class="lead">${nxt<0?'All cards are ready!':`Tag the <b>${COMPANIES[nxt].name}</b> card on the reader.`}</p>
+  <div class="row center" style="margin-top:24px">
+    ${COMPANIES.map((c,i)=>`<div class="card slot ${i===nxt?'sel':''}">${shopIcon(i,150)}<div class="shopname">${c.name}</div>
+      <div class="uid">${S.uids[i]?'✓ '+esc(S.uids[i]):'waiting…'}</div></div>`).join('')}
+  </div>
+  <div class="hint">${ctrls(['🏷 Tag cards in order','Saved in this browser'])}<div class="sp"></div>
+    <button class="btn ghost" onclick="S.uids=[null,null,null,null];try{localStorage.removeItem(UID_KEY);localStorage.removeItem('momoUids')}catch(e){};render()">Reset</button>
+    ${nextBtn('Done')}</div>`;
+},
+hello(){
+  return `${obHeader(1)}
+  <div class="row" style="margin-top:20px;align-items:center">${momo(130)}
+    <div class="bubble tail" style="flex:1;font-size:21px">Hi! I'm <b>Momo</b>, your town guide.<br>What should I call you?</div></div>
+  <div class="row" style="margin-top:22px">
+    <div class="card" style="flex:1;padding:26px">
+      <div class="f" style="font-size:22px">Your name</div>
+      <input id="nick" style="margin-top:12px" maxlength="12" placeholder="Type your nickname" value="${esc(S.name)}" autocomplete="off">
+      <div class="f" style="font-size:20px;margin-top:22px">Pick a color</div>
+      <div class="row" style="gap:14px;margin-top:12px">${AVATARS.map((c,i)=>`<div class="sw ${S.avatar===i?'on':''}" style="background:${c}" onclick="readInputs();S.avatar=${i};render()"></div>`).join('')}</div>
+    </div>
+    <div class="card" style="width:300px;background:linear-gradient(#FFF9E6,#FFEFC2);padding:22px;text-align:center">
+      <div class="f" style="font-size:20px">🎫 Town pass</div>
+      <div class="center" style="margin:14px auto 8px;width:116px;height:116px;border-radius:50%;background:${AVATARS[S.avatar]}">${momo(88)}</div>
+      <div class="f" style="font-size:26px">${nm()}</div>
+      <div class="lead">Up-Down Town resident</div>
+    </div>
+  </div>
+  <div class="hint">${ctrls(['⌨️ Type your name','🕹 ◀ ▶ color'])}<div class="sp"></div>${nextBtn('Next')}</div>`;
+},
+know(){
+  return `${obHeader(2)}
+  <div class="row" style="margin-top:20px;align-items:center">${momo(110)}
+    <div class="bubble tail" style="flex:1;font-size:20px">Have you heard of <b>investing</b>?<br><span style="font-size:16px;color:var(--sub)">It means putting your coins into a business so it can grow. There's no wrong answer!</span></div></div>
+  <div class="row" style="margin-top:22px">
+    ${KNOW.map((k,i)=>`<div class="card obcard choice ${S.know===i?'sel':''}" onclick="S.know=${i};render()">
+      <div class="obtile" style="background:${k.tile}">${k.icon}</div>
+      <div class="f" style="font-size:24px;margin-top:6px">${k.t}</div><div class="lead" style="margin:0">${k.s}</div></div>`).join('')}
+  </div>
+  <div class="hint">${ctrls(['🕹 ◀ ▶ choose'])}<div class="sp"></div>${nextBtn('Next')}</div>`;
+},
+quiz(){
+  const Q=QUIZ[S.qi], right=Q.opts[S.qSel]===Q.ans;
+  return `${obHeader(3,`<div class="pill sm" style="background:var(--cream)">Warm-up ${S.qi+1} of ${QUIZ.length}</div>`)}
+  <div class="card" style="margin-top:20px;padding:16px 24px;display:flex;align-items:center;gap:18px">
+    <div style="font-size:50px">${Q.icon}</div><div class="f" style="font-size:26px">${Q.q}</div></div>
+  <div class="row" style="margin-top:20px">
+    ${Q.opts.map((c,k)=>{
+      let sc = S.qSel===k?'sel':'';
+      if(S.qShown) sc = c===Q.ans ? 'sel-up' : (S.qSel===k?'sel-down':'');
+      return `<div class="card obcard choice ${sc}" style="height:310px;justify-content:flex-end;padding-bottom:22px" onclick="if(!S.qShown){S.qSel=${k};render()}">
+        ${shopIcon(c,190)}<div class="f" style="font-size:28px">${COMPANIES[c].name}</div>
+        ${S.qShown&&c===Q.ans?'<span class="tag" style="background:var(--greenT);position:absolute;top:16px">✓ Busier</span>':''}</div>`;}).join('')}
+  </div>
+  <div class="hint">${S.qShown?`<div class="bubble" style="font-size:16px">${right?'🎉 Great thinking!':'Good try! The green one got busier.'}</div>`:ctrls(['Just for fun, not a test!','🕹 ◀ ▶ choose'])}
+    <div class="sp"></div>${nextBtn(S.qShown?(S.qi<QUIZ.length-1?'Next one':'Find my level'):'Check')}</div>`;
+},
+level(){
+  return `${obHeader(4)}
+  <h1 style="margin-top:12px;font-size:34px">${S.level===S.rec?`You're a ${L_().name} investor, ${nm()}!`:`Choose your level, ${nm()}!`}</h1>
+  <p class="lead">Your level decides your coins, shops, rounds, and how much help Momo gives.</p>
+  <div class="row" style="margin-top:22px">
+    ${LEVELS.map((L,i)=>`<div class="card obcard choice ${S.level===i?'sel':''}" style="height:340px;padding:22px 16px" onclick="S.level=${i};render()">
+      ${S.rec===i?`<span class="tag" style="position:absolute;top:-14px;background:var(--yellow)">Momo's pick</span>`:''}
+      <div class="obtile" style="background:${L.tile};width:84px;height:84px;font-size:46px">${L.icon}</div>
+      <div class="f" style="font-size:28px">${L.name}</div>
+      <div style="width:100%;padding:10px 14px;border-radius:18px;text-align:left;font-weight:800;line-height:1.75;font-size:15px;background:#fff;border:3px solid var(--line)">
+        <div style="display:flex;gap:6px;align-items:center"><span class="coin" style="width:18px;height:18px"></span> ${L.coins} coins</div>
+        <div>🏪 ${L.shops} industries open</div>
+        <div>🔁 ${L.rounds} rounds</div>
+        <div style="color:var(--sub);line-height:1.35;margin-top:4px">${L.perk}</div></div></div>`).join('')}
+  </div>
+  <div class="hint">${ctrls(['🕹 ◀ ▶ choose'])}<div class="sp"></div>${nextBtn(`Start with ${L_().coins} coins`)}</div>`;
+},
+town(){
+  return `${header('Up-Down Town','🌅','',true)}
+  <div style="margin-top:12px">${town(872,{click:true, price:i=>S.price[i]})}</div>
+  <div class="hint"><div class="row" style="gap:10px;align-items:center">${momo(66)}<div class="bubble tail" style="font-size:15px;max-width:520px">
+     <b>${MOOD().icon} ${MOOD().label}.</b> ${MOOD().desc} ${S.round===1?'Tap a shop to visit its world and look for clues!':'Visit the worlds to see what is going on today.'}</div></div>
+    <div class="sp"></div>${nextBtn('Build on my board')}</div>`;
+},
+world(){
+  const i=S.world, c=COMPANIES[i], e=RD().ev[i], ev=S.evening, cond=localNow()[i];
+  const condTxt={hot:['☀️','Business is booming here'],calm:['⛅','Business is steady here'],cold:['🌧️','Business is slow here']}[cond];
+  let side='';
+  if(!ev){
+    side=`<div class="card evc"><div class="mini">TODAY IN THIS WORLD</div><div class="row" style="gap:12px;align-items:center;margin-top:6px"><div class="evi">${e.icon}</div><div class="f" style="font-size:20px;line-height:1.2">${e.t}</div></div></div>
+      <div class="card evc"><div class="mini">THE WHOLE TOWN</div><div class="row" style="gap:12px;align-items:center;margin-top:6px"><div class="evi">${MOOD().icon}</div><div><div class="f" style="font-size:19px">${MOOD().label}</div><div style="font-weight:700;font-size:13px;color:var(--sub)">${MOOD().desc}</div></div></div></div>
+      <div class="card evc"><div class="row" style="justify-content:space-between;align-items:center"><div class="mini">PRICE</div><div class="f" style="font-size:22px"><span class="coin" style="vertical-align:-3px"></span> ${S.price[i]}</div></div>${spark(S.ph[i],250,44,c.c)}</div>
+      <div class="card evc" style="background:linear-gradient(#FFF9E6,#FFEFC2);display:flex;gap:10px;align-items:center">${momo(48)}<div style="font-weight:700;font-size:13.5px;line-height:1.35">${hintFor(i)}</div></div>`;
+  } else {
+    const mp=marketPart(i), sp=S.surprise&&S.surprise.shop===i?S.surprise:null;
+    side=`<div class="card evc" style="background:${S.chg[i]>=0?'linear-gradient(#F2FFF7,#DDF7E8)':'linear-gradient(#FFF6F9,#FFE6EE)'}"><div class="mini">WHAT HAPPENED</div>
+        <div class="f" style="font-size:26px;margin-top:4px">${S.before[i]} → ${S.price[i]} <span class="${cls(S.chg[i])}">${sgn(S.chg[i])}%</span></div></div>
+      <div class="card evc"><div class="mini">WHY?</div>
+        <div class="why"><span class="evi sm">${MOOD().icon}</span><div style="flex:1">Town mood: ${MOOD().label}</div><b class="${cls(mp)}">${mp?sgn(mp)+'%':'0%'}</b></div>
+        <div class="why"><span class="evi sm">${e.icon}</span><div style="flex:1">${e.t}</div><b class="${cls(e.eff)}">${sgn(e.eff)}%</b></div>
+        ${sp?`<div class="why"><span class="evi sm">⚡</span><div style="flex:1">Surprise! ${sp.t}</div><b class="${cls(sp.eff)}">${sgn(sp.eff)}%</b></div>`:''}
+        <div style="font-weight:700;font-size:13.5px;color:var(--sub);margin-top:8px">${sp?sp.why:e.why} ${Math.abs(mp)>=5?(mp<0?'And the whole town was saving money.':'And the whole town was spending more.'):''}</div></div>
+      <div class="card evc"><div class="row" style="justify-content:space-between;align-items:center"><div class="mini">PRICE SO FAR</div></div>${spark(S.ph[i],250,44,c.c)}</div>`;
+  }
+  return `${header(`${c.name} World`,'🔍',`<button class="backbtn" onclick="leaveWorld()" title="Back to town">←</button>`)}
+  <div class="row worldin ${S.entering?'portal':''}" style="margin-top:12px;gap:16px;align-items:flex-start">
+    <div class="scene">${worldSVG(i,cond,moodKey())}
+      <div class="scap"><span class="tag" style="background:#fff">${c.ind}</span><span class="tag" style="background:#fff">${condTxt[0]} ${condTxt[1]}</span>${ev?'<span class="tag" style="background:#FFE3C2">🌇 Evening</span>':''}</div></div>
+    <div class="side" style="flex:1;display:flex;flex-direction:column;gap:10px">${side}</div>
+  </div>
+  <div class="hint">${ctrls(['🏷 tag another card = visit that world','🕹 ◀ ▶ next world'])}<div class="sp"></div>${nextBtn('Back to town')}</div>`;
+},
+invest(){
+  const i=S.cur, open=openIds(), ready=open.some(j=>S.tgt[j]>0) && open.every(j=>!S.tgt[j]||S.pred[j]);
+  const pips=(n)=>`<div class="pips">${[...Array(MAX_FLOORS)].map((_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>`;
+  const tile=j=>{ const lk=!avail(j), t=S.tgt[j], p=S.pred[j], d=t-S.hold[j];
+    return `<div class="btile ${j===i?'cur':''} ${lk?'lk':''}" style="--c:${COMPANIES[j].c}" ${lk?'':`onclick="onCompany(${j})"`}>
+      <div class="bt-ic">${shopIcon(j,58)}</div>
+      <div style="flex:1;min-width:0"><div class="f" style="font-size:17px">${lk?'🔒 ':''}${COMPANIES[j].name}</div>
+      ${lk?'<div class="mini">Opens at a higher level</div>':`${pips(t)}<div class="mini">${d>0?`buy ${d}`:d<0?`sell ${-d}`:t?'keep':'no floors'}</div>`}</div>
+      ${lk?'':`<div class="bt-p ${p===1?'u':p===2?'d':''}">${p===1?'▲':p===2?'▼':t?'?':''}</div>`}</div>`; };
+  let step;
+  if(i<0){
+    step=`<div class="center" style="flex-direction:column;height:100%;gap:14px;text-align:center">
+      <div class="tagani"><div class="rd"></div><div class="cd"></div></div>
+      <div class="f" style="font-size:30px">Tag a shop card</div>
+      <div style="font-weight:700;color:var(--sub);font-size:16px">Put the card of the shop you want<br>to invest in on the reader.</div>
+      <div class="mini">(or tap a shop on the left)</div></div>`;
+  } else {
+    const c=COMPANIES[i], t=S.tgt[i], h=S.hold[i], d=t-h, f=fc(S.price[i]), p=S.pred[i];
+    const s2=S.field==='floors', s3=S.field==='pred';
+    step=`<div class="row" style="align-items:center;gap:12px">${shopIcon(i,64)}<div style="flex:1"><div class="f" style="font-size:26px">${c.name}</div><div class="mini">${c.ind} · 1 floor = <b style="color:var(--ink)">${f} coins</b></div></div>${h?`<span class="tag">You own ${h}</span>`:''}</div>
+      <div class="stepbox ${s2?'on':''}" onclick="S.field='floors';render()">
+        <div class="sb-h"><span class="sb-n">${t?'✓':'2'}</span>How many floors?<span class="sp"></span><span class="joy">🕹 ▲ ▼</span></div>
+        <div class="row center" style="gap:18px;margin-top:8px">
+          <button class="bigb" onclick="event.stopPropagation();S.field='floors';onJoy('D')">−</button>
+          <div style="text-align:center;min-width:120px"><div class="f" style="font-size:46px;line-height:1">${t}</div>${pips(t)}</div>
+          <button class="bigb" onclick="event.stopPropagation();S.field='floors';onJoy('U')">+</button>
+        </div>
+        <div class="mini" style="text-align:center;margin-top:6px">${d>0?`Buy ${d} floor${d>1?'s':''} · <span class="down">−${d*f} coins</span>`:d<0?`Sell ${-d} floor${d<-1?'s':''} · <span class="up">+${-d*f} coins</span>`:h?'No change':'Stack floors on your board'}</div>
+      </div>
+      <div class="stepbox ${s3?'on':''} ${t?'':'dis'}" onclick="if(${t}){S.field='pred';render()}">
+        <div class="sb-h"><span class="sb-n">${p?'✓':'3'}</span>Will the price go up or down?<span class="sp"></span><span class="joy">🕹 ▶ then ▲ ▼</span></div>
+        <div class="row" style="gap:12px;margin-top:10px">
+          <button class="predb u ${p===1?'on':''}" onclick="event.stopPropagation();S.field='pred';onJoy('U')"><span class="arw u">▲</span>Up</button>
+          <button class="predb d ${p===2?'on':''}" onclick="event.stopPropagation();S.field='pred';onJoy('D')"><span class="arw d">▼</span>Down</button>
+        </div>
+      </div>
+      <div class="nextup ${t&&p?'ok':''}">${t&&p?'✓ Done! Tag another card, or press the BUTTON to finish.':t?'Now choose up or down.':'Use the joystick ▲ to add a floor.'}</div>`;
+  }
+  return `${header('Invest on your board','🧱')}
+  <div class="row" style="margin-top:14px;gap:16px;align-items:stretch;height:452px">
+    <div class="card" style="width:330px;padding:14px">
+      <div class="row" style="justify-content:space-between;align-items:center"><div class="mini">YOUR SHOPS</div>${coinPill(cashLeft())}</div>
+      <div class="board2">${[0,1,2,3].map(tile).join('')}</div>
+      <div class="mini" style="margin-top:10px;line-height:1.4">The floors you choose grow on your real board.</div>
+    </div>
+    <div class="card" style="flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:12px">${step}</div>
+  </div>
+  <div class="hint">${ctrls(['🏷 tag = pick shop','🕹 ▲▼ change','🕹 ◀▶ step'])}<div class="sp"></div>${nextBtn('Finish',ready)}</div>`;
+},
+
+moves(){
+  const a=S.animDone, morning={mood:moodKey(), local:COMPANIES.map((_,i)=>!avail(i)?'locked':condOf(expected(i))), evening:false};
+  return `${header('Evening','🌇','',true)}
+  <div style="margin-top:12px">${town(872,{click:a, morning, price:i=>`<span data-price="${i}">${a?S.price[i]:S.before[i]}</span>`, chg:i=>S.chg[i], late:!a})}</div>
+  <div class="hint">${ctrls([a?'👆 Tap a shop to see why it moved':'Watch the town change…', S.surprise?'⚡ Surprise! '+S.surprise.t:'💡 Your board lights up too!'])}<div class="sp"></div>${nextBtn(a?'My round':'Watching…',a)}</div>`;
+},
+mine(){
+  const ids=heldIds(), v0=sum(ids,i=>S.res[i].v0), v1=sum(ids,i=>S.res[i].v1), d=v1-v0, last=S.round>=maxRound();
+  let wi='';
+  if(ids.length>=2){ const w=ids.reduce((m,i)=>S.chg[i]<S.chg[m]?i:m, ids[0]), all=Math.round(v0*(1+S.chg[w]/100));
+    wi=`If all ${v0} coins were in ${COMPANIES[w].name}: <b>${v0} → ${all}</b>. Your mix: <b>${v0} → ${v1}</b>.`; }
+  else if(ids.length===1){ const o=openIds(), avg=sum(o,i=>S.chg[i])/o.length; wi=`Spread across all ${o.length} industries: <b>${v0} → ${Math.round(v0*(1+avg/100))}</b>. All in ${COMPANIES[ids[0]].name}: <b>${v0} → ${v1}</b>.`; }
+  const ok=ids.filter(i=>S.res[i].ok).length;
+  const ics=['🧺','🔍','🏪'];
+  return `${header('My Round','🧾')}
+  <div class="row" style="margin-top:16px;gap:16px;align-items:stretch">
+    <div class="card" style="flex:1;padding:18px 22px;background:${d>=0?'linear-gradient(#F2FFF7,#DDF7E8)':'linear-gradient(#FFF6F9,#FFE6EE)'}">
+      <div class="mini">MY BUILDINGS</div>
+      <div class="row" style="align-items:baseline;gap:12px"><div class="f" style="font-size:34px">${v0} → ${v1}</div><div class="f ${cls(d)}" style="font-size:30px">${sgn(d)}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${ids.map(i=>`<span class="tag" style="background:#fff">${COMPANIES[i].name} ×${S.res[i].floors} <span class="${cls(S.chg[i])}">${arrow(S.chg[i])}${Math.abs(S.chg[i])}%</span> ${S.res[i].ok?'✓':'✗'}</span>`).join('')}</div>
+      <div style="font-weight:700;font-size:14px;color:var(--sub);margin-top:10px">🎯 Predictions ${ok}/${ids.length} · 💡 ${wi}</div>
+    </div>
+    <div class="card" style="width:230px;padding:16px;text-align:center"><div class="mini">TOTAL VALUE</div><div class="f" style="font-size:40px">${wealth()}</div><div class="mini">coins in pocket ${S.cash}</div></div>
+  </div>
+  <div class="row" style="margin-top:16px;align-items:center">${momo(92)}
+    <div class="bubble tail" style="flex:1;font-size:17px">${aiTag('Momo Coach · scripted')}<div style="margin-top:4px">${last?'What would you try next time you play?':'The town keeps changing. What will you try next round?'}</div></div></div>
+  <div class="row" style="margin-top:14px">${REFLECT.map((t,i)=>`<div class="card choice reflect rf${i} ${S.reflect===i?'sel':''}" style="height:100px" onclick="S.reflect=${i};render()"><div style="font-size:28px">${ics[i]}</div><div class="f" style="font-size:18px;line-height:1.15">${t}</div></div>`).join('')}</div>
+  <div class="hint">${ctrls(['🕹 ◀ ▶ choose'])}<div class="sp"></div>${nextBtn(last?'See my story':'Next morning')}</div>`;
+},
+review(){
+  const pts=[S.start, ...S.hist.map(h=>h.w1)], fin=wealth(), d=fin-S.start;
+  return `${header('My Up-Down Story','📖')}
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1;padding:16px 20px"><div class="f" style="font-size:20px">My town over time</div>${chart(pts)}</div>
+    <div class="card" style="width:260px;padding:18px;background:linear-gradient(#FFF9E6,#FFEFC2);text-align:center">
+      ${momo(76)}
+      <div class="mini" style="margin-top:4px">STARTED WITH</div><div class="f" style="font-size:22px">${S.start} coins</div>
+      <div class="mini" style="margin-top:6px">MY TOWN IS NOW WORTH</div><div class="f" style="font-size:42px">${fin}</div>
+      <div class="f ${cls(d)}" style="font-size:20px">${sgn(d)} coins</div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px;gap:10px">${S.hist.map(h=>{ const dd=h.w1-h.w0; return `<div class="card tl">
+      <div class="mini">ROUND ${h.round}</div><div style="font-size:24px;line-height:1.3">${MOODS[h.mood].icon}</div>
+      <div class="f ${cls(dd)}" style="font-size:19px">${sgn(dd)}</div>
+      <div class="mini" style="line-height:1.25;font-size:12px">${MOODS[h.mood].label}</div></div>`; }).join('')}</div>
+  <div class="hint">${ctrls(["Buildings are counted at today's prices"])}<div class="sp"></div>
+    <button class="btn ghost" onclick="go('parent')">For grown-ups</button>${nextBtn('Play again')}</div>`;
+},
+parent(){
+  const H=S.hist, n=H.length, fin=wealth();
+  const avgShops = n ? sum(H,h=>h.ids.length)/n : 0;
+  const hits=sum(H,h=>h.ok), tries=sum(H,h=>h.ids.length);
+  const cnt=[0,0,0,0]; H.forEach(h=>h.ids.forEach(i=>cnt[i]++)); const most=cnt.indexOf(Math.max(...cnt));
+  const bust=H.find(h=>h.mood==='bust');
+  const sellRounds=H.filter(h=>h.sold>0).length;
+  const pc={}; H.forEach(h=>{ if(h.plan) pc[h.plan]=(pc[h.plan]||0)+1; }); const topPlan=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];
+  const who=nm();
+  const insights=[
+    avgShops>=2 ? `${who} usually shared coins across ${avgShops.toFixed(1)} industries per round.` : `${who} mostly put coins into one industry at a time.`,
+    `Most picked: ${COMPANIES[most].name} (${cnt[most]} of ${n} rounds).`,
+    bust ? `In “Hard times” ${who}'s buildings went ${sgn(bust.w1-bust.w0)} coins.` : '',
+    sellRounds ? `${who} sold floors in ${sellRounds} round${sellRounds===1?'':'s'}.` : `${who} never sold a floor and always held on.`,
+    topPlan ? `Most chosen plan: “${topPlan}”.` : '',
+  ].filter(Boolean);
+  const starters=[
+    `Why did you like ${COMPANIES[most].name} so much?`,
+    'When the whole town had hard times, which shops still did okay? Why?',
+    'What clues in the shop worlds helped you the most?',
+    avgShops<2 ? 'What could happen if all your coins are in one industry?' : 'Why is it safer to share your coins across industries?',
+  ];
+  return `${header('For Grown-ups','👪')}
+  <div class="row" style="margin-top:16px;gap:12px">${[
+      ['Level',`${L_().icon} ${L_().name}`],['Coins',`${S.start} → ${fin}`],
+      ['Industries per round',`${avgShops.toFixed(1)} on average`],['Predictions',`${hits} / ${tries} right`]]
+    .map(([k,v])=>`<div class="card stat"><div class="mini">${k.toUpperCase()}</div><div class="f" style="font-size:22px;margin-top:4px">${v}</div></div>`).join('')}</div>
+  <div class="row" style="margin-top:14px;align-items:stretch">
+    <div class="card" style="flex:1;padding:18px 22px"><div class="f" style="font-size:21px">What we noticed ${aiTag('AI summary · scripted')}</div>
+      <ul class="ul">${insights.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+    <div class="card" style="flex:1;padding:18px 22px;background:linear-gradient(#FFF9E6,#FFEFC2)"><div class="f" style="font-size:21px">Talk about it together</div>
+      <ul class="ul">${starters.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+  </div>
+  <div class="hint">${ctrls([`${who} played ${n} round${n===1?'':'s'}`])}<div class="sp"></div>
+    <button class="btn ghost" onclick="go('review')">Back</button>${nextBtn('Play again')}</div>`;
+},
+};
+function chart(p){
+  const W=540,H=210,pl=44,pr=24,pt=28,pb=28;
+  const lo=Math.floor(Math.min(...p)*0.95), hi=Math.ceil(Math.max(...p)*1.05);
+  const x=k=>pl+(p.length===1?0:k*(W-pl-pr)/(p.length-1)), y=v=>pt+(hi-v)*(H-pt-pb)/((hi-lo)||1);
+  const path=p.map((v,k)=>`${k?'L':'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const ff='font-family="Nunito, system-ui, sans-serif"';
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="margin-top:6px;display:block">
+    <line x1="${pl}" x2="${W-pr}" y1="${y(p[0])}" y2="${y(p[0])}" stroke="#D6D0EA" stroke-dasharray="6 6" stroke-width="2"/>
+    <path d="${path} L${x(p.length-1)} ${H-pb} L${x(0)} ${H-pb} Z" fill="#FFB3CF" opacity=".18"/>
+    <path d="${path}" fill="none" stroke="#FF7FA8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${p.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="7" fill="${k===0?'#C9C4DA':v>=p[k-1]?'#2FBF77':'#FF5C8A'}" stroke="#fff" stroke-width="2.5"/>
+      <text x="${x(k)}" y="${y(v)-13}" text-anchor="middle" font-size="14" font-weight="800" fill="#3B2F5C" ${ff}>${v}</text>
+      <text x="${x(k)}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="800" fill="#6E6790" ${ff}>${k?'Round '+k:'Start'}</text>`).join('')}
+  </svg>`;
+}
+const momo = (w=84) => `<svg width="${w}" height="${Math.round(w*0.92)}" viewBox="0 0 120 110">
+  <path d="M26 92 C8 92 4 72 17 64 C11 47 28 37 40 44 C44 27 68 23 76 40 C90 31 107 44 100 60 C114 64 113 92 95 92 Z" fill="#fff" stroke="#CFE3F5" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="47" cy="66" r="5.5" fill="#3B2F5C"/><circle cx="75" cy="66" r="5.5" fill="#3B2F5C"/><circle cx="49" cy="64" r="1.8" fill="#fff"/><circle cx="77" cy="64" r="1.8" fill="#fff"/>
+  <ellipse cx="37" cy="76" rx="6.5" ry="3.8" fill="#FFBFD2"/><ellipse cx="85" cy="76" rx="6.5" ry="3.8" fill="#FFBFD2"/>
+  <path d="M55 75 q6 6 12 0" stroke="#3B2F5C" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <path d="M56 37 C57 17 92 12 101 31 C88 33 70 36 56 37 Z" fill="#FFC93C" stroke="#E8A912" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M95 30 C105 27 115 31 117 38 C108 39 100 37 94 35 Z" fill="#FFB400" stroke="#E8A912" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="78" cy="17" r="3.5" fill="#FFB400"/></svg>`;
+
+function render(){
+  document.getElementById('app').innerHTML = SCREENS[S.screen]();
+  S.entering=false;
+  if(S.zoomBack>=0){
+    const z=document.querySelector('.town .zw');
+    if(z){ const k=z.offsetWidth/880, [gx,gy]=PLOTS[S.zoomBack]; z.style.transformOrigin=`${gx*k}px ${(gy-60)*k}px`; z.classList.add('zout'); }
+    S.zoomBack=-1;
+  }
+  syncLed();
+}
+let tt;
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2200); }
+function fit(){ const k=Math.min(innerWidth/1000, innerHeight/720); document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize',fit); fit(); render();
+
+</script>
+</body>
+</html>

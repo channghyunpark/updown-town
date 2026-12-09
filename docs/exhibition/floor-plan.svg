@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="820" viewBox="0 0 920 820" role="img" aria-label="iPad와 일렬 네 건물을 사용하는 1미터 정사각형 평면도">
+<style>text{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;fill:#202020}.label{font-size:21px;font-weight:700}.small{font-size:17px;fill:#666}.dim{fill:none;stroke:#315bb5;stroke-width:2}</style><rect width="920" height="820" fill="white"/>
+<text x="38" y="42" class="label">TOP VIEW · 1,000 × 1,000 mm</text><text x="38" y="72" class="small">전체 영역 안에 포디움 2개 · 정면 접근</text>
+<path d="M150 118V88M750 118V88M150 100H750M138 130H92M138 730H92M106 130V730" class="dim"/>
+<rect x="394" y="82" width="112" height="29" fill="white"/><text x="450" y="105" text-anchor="middle" class="label">1,000</text><text transform="translate(94 430) rotate(-90)" text-anchor="middle" class="label" style="paint-order:stroke;stroke:#fff;stroke-width:12">1,000</text>
+<rect x="150" y="130" width="600" height="600" fill="#fff" stroke="#315bb5" stroke-width="3" stroke-dasharray="9 7"/>
+<rect x="165" y="145" width="270" height="270" fill="#f6f8fc" stroke="#315bb5" stroke-width="2.5"/><rect x="465" y="145" width="270" height="270" fill="#f6f8fc" stroke="#315bb5" stroke-width="2.5"/>
+<text x="300" y="178" text-anchor="middle" class="label">A · iPad</text><text x="600" y="178" text-anchor="middle" class="label">B · 내 투자</text>
+<rect x="228" y="239" width="145" height="85" rx="7" fill="white" stroke="#315bb5" stroke-width="2"/><rect x="210" y="222" width="181" height="57" rx="8" fill="white" stroke="#315bb5" stroke-width="3"/>
+<text x="300" y="257" text-anchor="middle" class="small">시장 맵 · 터치</text><text x="300" y="370" text-anchor="middle" class="small">키보드 없는 체험</text>
+<rect x="626" y="170" width="87" height="60" fill="white" stroke="#315bb5" stroke-width="1.5"/><text x="669" y="209" text-anchor="middle" font-size="15">여분 층 모듈</text>
+<rect x="486" y="268" width="228" height="72" rx="5" fill="white" stroke="#315bb5" stroke-width="3"/>
+<path d="M543 268V340M600 268V340M657 268V340" class="dim"/>
+<text x="514" y="312" text-anchor="middle" class="label">1</text><text x="571" y="312" text-anchor="middle" class="label">2</text><text x="628" y="312" text-anchor="middle" class="label">3</text><text x="685" y="312" text-anchor="middle" class="label">4</text>
+<text x="600" y="370" text-anchor="middle" class="small">380 × 120 mm · 1 × 4</text>
+<path d="M165 434H435M465 434H735" class="dim"/><text x="300" y="462" text-anchor="middle" class="small">450</text><text x="600" y="462" text-anchor="middle" class="small">450</text>
+<path d="M450 131V113H552M450 145V204H415M450 204H723V258" fill="none" stroke="#9aa6bf" stroke-width="4" stroke-dasharray="7 5"/>
+<text x="565" y="118" class="small">후면 전원 유입 가정</text>
+<path d="M338 408C333 485 375 506 421 534M600 408C601 486 524 519 485 534" fill="none" stroke="#9aa6bf" stroke-width="2" stroke-dasharray="7 5"/>
+<ellipse cx="450" cy="580" rx="85" ry="65" fill="#eef2fa"/><circle cx="450" cy="553" r="20" fill="#315bb5"/><path d="M415 609V599C415 571 485 571 485 599V609Z" fill="#315bb5"/>
+<text x="450" y="667" text-anchor="middle" class="label">체험자 1명</text><text x="450" y="698" text-anchor="middle" class="small">iPad 관찰 ↔ 손으로 쌓기</text>
+<path d="M764 415H806M764 730H806M792 415V730" class="dim"/><text x="814" y="559" font-size="20" font-weight="700">525</text><text x="814" y="587" class="small">여유 가안</text>
+<path d="M450 785V726M438 741L450 726L462 741" class="dim"/><text x="478" y="773" class="small">정면 접근 및 퇴장</text><text x="38" y="808" class="small">단위 mm · 치수 우선 / 축척 미지정 · 대기·진행자 위치는 별도 협의</text></svg>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="990" viewBox="70 115 1480 990" role="img" aria-labelledby="themed-layout-title themed-layout-desc" class="themed-layout">
+<title id="themed-layout-title">Up-down Town 전시 입체 배치도</title><desc id="themed-layout-desc">전체 1미터 정사각형에 iPad용 포디움과 일렬 네 개 투자 모듈용 포디움 두 개. 각 포디움은 폭 450 깊이 450 높이 850밀리미터 가안. 관람객용 키보드는 없음.</desc>
+<defs><marker id="themed-layout-dim" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M2 1L10 6L2 11" fill="none" stroke="#9A8CAD" stroke-width="1.6" /></marker></defs>
+<style>.themed-layout text{font-family:'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif}</style>
+<polygon points="650.00,620.00 1170.00,810.00 670.00,1020.00 150.00,830.00" fill="#EAF4EE" stroke="#A5C5B2" stroke-width="2.8" stroke-linejoin="round" />
+<ellipse cx="630" cy="790" rx="200" ry="54" fill="#4F3E69" opacity=".055" /><ellipse cx="910" cy="885" rx="190" ry="52" fill="#4F3E69" opacity=".055" /><polygon points="425.50,724.50 659.50,810.00 659.50,402.00 425.50,316.50" fill="#FFFCF8" stroke="#A296B5" stroke-width="2.8" stroke-linejoin="round" />
+<polygon points="884.50,715.50 659.50,810.00 659.50,402.00 884.50,307.50" fill="#F1EAF9" stroke="#A296B5" stroke-width="2.8" stroke-linejoin="round" />
+<polygon points="650.50,222.00 884.50,307.50 659.50,402.00 425.50,316.50" fill="#FFF8EC" stroke="#A296B5" stroke-width="2.8" stroke-linejoin="round" />
+<polygon points="582.70,295.40 697.10,337.20 697.10,332.88 582.70,291.08" fill="#F8F4FE" stroke="#9A8CAD" stroke-width="2.1" stroke-linejoin="round" />
+<polygon points="757.10,312.00 697.10,337.20 697.10,332.88 757.10,307.68" fill="#D9C7F3" stroke="#9A8CAD" stroke-width="2.1" stroke-linejoin="round" />
+<polygon points="642.70,265.88 757.10,307.68 697.10,332.88 582.70,291.08" fill="#F1EAF9" stroke="#9A8CAD" stroke-width="2.1" stroke-linejoin="round" />
+<polygon points="675.66,292.06 688.14,296.62 688.14,262.06 675.66,257.50" fill="#F8F4FE" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="701.14,291.16 688.14,296.62 688.14,262.06 701.14,256.60" fill="#D9C7F3" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="688.66,252.04 701.14,256.60 688.14,262.06 675.66,257.50" fill="#F1EAF9" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<g transform="matrix(.52 .19 0 .48 642.4 151.39999999999998)" fill="none" stroke="#3B2F5C" stroke-width="2.8">
+<rect width="260" height="190" rx="15" fill="#3B2F5C" stroke="#3B2F5C" /><rect x="12" y="12" width="236" height="166" rx="8" stroke-width="1.6" fill="#C9E9F6" stroke="#766A8A" /><circle cx="6" cy="95" r="2" fill="#D9C7F3" /><rect x="23" y="24" width="214" height="23" rx="5" fill="#FFFCF8" stroke="none" /><path d="M25 132L70 106L134 139L203 98L235 117M36 160L115 115L196 160M47 99L73 78L100 99V124H47ZM44 99L73 74L103 99M161 94L183 76L206 94V116H161Z" stroke="#7A93A1" /><circle cx="126" cy="89" r="13" fill="#FFF8EC" /><path d="M126 76V102M113 89H139" stroke="#7A93A1" /></g>
+<polygon points="685.50,819.50 919.50,905.00 919.50,497.00 685.50,411.50" fill="#FFFCF8" stroke="#A296B5" stroke-width="2.8" stroke-linejoin="round" />
+<polygon points="1144.50,810.50 919.50,905.00 919.50,497.00 1144.50,402.50" fill="#F1EAF9" stroke="#A296B5" stroke-width="2.8" stroke-linejoin="round" />
+<polygon points="910.50,317.00 1144.50,402.50 919.50,497.00 685.50,411.50" fill="#FFF8EC" stroke="#A296B5" stroke-width="2.8" stroke-linejoin="round" />
+<polygon points="766.20,391.90 963.80,464.10 963.80,449.70 766.20,377.50" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="2.5" stroke-linejoin="round" />
+<polygon points="1023.80,438.90 963.80,464.10 963.80,449.70 1023.80,424.50" fill="#E4D8EF" stroke="#9A8CAD" stroke-width="2.5" stroke-linejoin="round" />
+<polygon points="826.20,352.30 1023.80,424.50 963.80,449.70 766.20,377.50" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="2.5" stroke-linejoin="round" />
+<polygon points="823.90,356.87 865.50,372.07 825.50,388.87 783.90,373.67" fill="#FFD8E4" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="793.58,372.80 825.82,384.58 825.82,350.02 793.58,338.24" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="856.82,371.56 825.82,384.58 825.82,350.02 856.82,337.00" fill="#F1EAF9" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="824.58,325.22 856.82,337.00 825.82,350.02 793.58,338.24" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="824.58,325.22 840.70,321.51 809.70,334.53 793.58,338.24" fill="#FFAEC7" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="840.70,321.51 856.82,337.00 825.82,350.02 809.70,334.53" fill="#FF8FB1" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="793.58,338.24 809.70,334.53 825.82,350.02" fill="#FF9FBC" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="805.83,377.28 813.89,380.22 813.89,368.22 805.83,365.28" fill="#FFE6B3" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="849.07,365.21 838.22,369.77 838.22,362.57 849.07,358.01" fill="#FFF1C9" stroke="#9A8CAD" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="793.58,361.28 825.82,373.06 856.82,360.04" fill="none" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="793.58,349.76 825.82,361.54 856.82,348.52" fill="none" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="791.7" y="396.33000000000004" font-size="12" font-weight="600" text-anchor="middle" fill="#3B2F5C">1</text>
+<polygon points="870.70,373.97 912.30,389.17 872.30,405.97 830.70,390.77" fill="#E9F5EE" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="840.38,389.90 872.62,401.68 872.62,378.64 840.38,366.86" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="903.62,388.66 872.62,401.68 872.62,378.64 903.62,365.62" fill="#F1EAF9" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="871.38,353.84 903.62,365.62 872.62,378.64 840.38,366.86" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="871.38,353.84 887.50,350.13 856.50,363.15 840.38,366.86" fill="#D1EBDC" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="887.50,350.13 903.62,365.62 872.62,378.64 856.50,363.15" fill="#BFE3CF" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="840.38,366.86 856.50,363.15 872.62,378.64" fill="#C8E7D6" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="852.63,394.38 860.69,397.32 860.69,385.32 852.63,382.38" fill="#FFE6B3" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="895.87,382.31 885.02,386.87 885.02,379.67 895.87,375.12" fill="#FFF1C9" stroke="#9A8CAD" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="840.38,378.38 872.62,390.16 903.62,377.14" fill="none" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="838.5" y="413.43000000000006" font-size="12" font-weight="600" text-anchor="middle" fill="#3B2F5C">2</text>
+<polygon points="917.50,391.07 959.10,406.27 919.10,423.07 877.50,407.87" fill="#ECF7FC" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="887.18,407.00 919.42,418.78 919.42,407.26 887.18,395.48" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="950.42,405.76 919.42,418.78 919.42,407.26 950.42,394.24" fill="#F1EAF9" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="918.18,382.46 950.42,394.24 919.42,407.26 887.18,395.48" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="918.18,382.46 934.30,378.75 903.30,391.77 887.18,395.48" fill="#D8EFF9" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="934.30,378.75 950.42,394.24 919.42,407.26 903.30,391.77" fill="#C9E9F6" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="887.18,395.48 903.30,391.77 919.42,407.26" fill="#D1ECF7" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="899.43,411.48 907.49,414.42 907.49,402.42 899.43,399.48" fill="#FFE6B3" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="942.67,399.42 931.82,403.97 931.82,396.77 942.67,392.22" fill="#FFF1C9" stroke="#9A8CAD" stroke-width="1.4" stroke-linejoin="round" />
+<text x="885.3" y="430.5300000000001" font-size="12" font-weight="600" text-anchor="middle" fill="#3B2F5C">3</text>
+<polygon points="964.30,408.17 1005.90,423.37 965.90,440.17 924.30,424.97" fill="#F2EBFB" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="933.98,424.10 966.22,435.88 966.22,401.32 933.98,389.54" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="997.22,422.86 966.22,435.88 966.22,401.32 997.22,388.30" fill="#F1EAF9" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="964.98,376.52 997.22,388.30 966.22,401.32 933.98,389.54" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="964.98,376.52 981.10,372.81 950.10,385.83 933.98,389.54" fill="#E4D7F6" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="981.10,372.81 997.22,388.30 966.22,401.32 950.10,385.83" fill="#D9C7F3" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="933.98,389.54 950.10,385.83 966.22,401.32" fill="#DECFF5" stroke="#9A8CAD" stroke-width="2" stroke-linejoin="round" />
+<polygon points="946.23,428.58 954.29,431.52 954.29,419.52 946.23,416.58" fill="#FFE6B3" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="989.47,416.52 978.62,421.07 978.62,413.87 989.47,409.32" fill="#FFF1C9" stroke="#9A8CAD" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="933.98,412.58 966.22,424.36 997.22,411.34" fill="none" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="933.98,401.06 966.22,412.84 997.22,399.82" fill="none" stroke="#9A8CAD" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="932.0999999999999" y="447.6300000000001" font-size="12" font-weight="600" text-anchor="middle" fill="#3B2F5C">4</text>
+<polygon points="980.38,397.51 1055.78,425.06 1055.78,420.26 980.38,392.71" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="1.8" stroke-linejoin="round" />
+<polygon points="1105.78,404.06 1055.78,425.06 1055.78,420.26 1105.78,399.26" fill="#E4D8EF" stroke="#9A8CAD" stroke-width="1.8" stroke-linejoin="round" />
+<polygon points="1030.38,371.71 1105.78,399.26 1055.78,420.26 980.38,392.71" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="1.8" stroke-linejoin="round" />
+<polygon points="997.04,388.98 1028.24,400.38 1028.24,389.34 997.04,377.94" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="1.6" stroke-linejoin="round" />
+<polygon points="1060.24,386.94 1028.24,400.38 1028.24,389.34 1060.24,375.90" fill="#E4D8EF" stroke="#9A8CAD" stroke-width="1.6" stroke-linejoin="round" />
+<polygon points="1029.04,364.50 1060.24,375.90 1028.24,389.34 997.04,377.94" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="1.6" stroke-linejoin="round" />
+<polygon points="1029.16,366.42 1054.12,375.54 1028.12,386.46 1003.16,377.34" fill="#EEE6F7" stroke="#9A8CAD" stroke-width="1.1" stroke-linejoin="round" />
+<polygon points="1031.88,401.71 1063.08,413.11 1063.08,402.07 1031.88,390.67" fill="#FFFCF8" stroke="#9A8CAD" stroke-width="1.6" stroke-linejoin="round" />
+<polygon points="1095.08,399.67 1063.08,413.11 1063.08,402.07 1095.08,388.63" fill="#E4D8EF" stroke="#9A8CAD" stroke-width="1.6" stroke-linejoin="round" />
+<polygon points="1063.88,377.23 1095.08,388.63 1063.08,402.07 1031.88,390.67" fill="#FFF8EC" stroke="#9A8CAD" stroke-width="1.6" stroke-linejoin="round" />
+<polygon points="1064.00,379.15 1088.96,388.27 1062.96,399.19 1038.00,390.07" fill="#EEE6F7" stroke="#9A8CAD" stroke-width="1.1" stroke-linejoin="round" />
+<polyline points="650.20,166.25 453.00,140.00 392.00,140.00" fill="none" stroke="#3B2F5C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="650.2" cy="166.25" r="5" fill="#3B2F5C" />
+<text x="117" y="145" font-size="23" font-weight="700" text-anchor="start" fill="#3B2F5C">1. iPad + 거치대</text>
+<text x="117" y="176" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">시장 맵 · 뉴스 · 결과 / 터치 조작</text>
+<polyline points="912.50,392.47 1102.00,245.00 1198.00,245.00" fill="none" stroke="#3B2F5C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="912.5" cy="392.47" r="5" fill="#3B2F5C" />
+<text x="1217" y="251" font-size="23" font-weight="700" text-anchor="start" fill="#3B2F5C">2. 일렬 4개 투자 모듈</text>
+<text x="1217" y="282" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">380 × 120 mm 베이스 / 가안</text>
+<polyline points="1076.00,394.53 1157.00,433.00 1235.00,433.00" fill="none" stroke="#3B2F5C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1076.0" cy="394.53000000000003" r="5" fill="#3B2F5C" />
+<text x="1251" y="439" font-size="23" font-weight="700" text-anchor="start" fill="#3B2F5C">3. 여분 층 모듈</text>
+<text x="1251" y="470" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">분리·쌓기용 보관 트레이</text>
+<text x="1251" y="501" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">각 건물의 층 수 = 보유량</text>
+<polyline points="493.10,490.00 373.00,480.00 345.00,480.00" fill="none" stroke="#3B2F5C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="493.1" cy="490.00000000000006" r="5" fill="#3B2F5C" />
+<text x="100" y="480" font-size="23" font-weight="700" text-anchor="start" fill="#3B2F5C">4. iPad용 포디움</text>
+<text x="100" y="511" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">450 × 450 × 850 mm</text>
+<text x="100" y="542" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">W × D × H / 가안</text>
+<polyline points="1027.00,663.05 1124.00,702.00 1234.00,702.00" fill="none" stroke="#3B2F5C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1027.0" cy="663.0500000000001" r="5" fill="#3B2F5C" />
+<text x="1251" y="709" font-size="23" font-weight="700" text-anchor="start" fill="#3B2F5C">5. 보드용 포디움</text>
+<text x="1251" y="740" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">450 × 450 × 850 mm</text>
+<text x="1251" y="771" font-size="21" font-weight="500" text-anchor="start" fill="#3B2F5C">중계 호스트 · 전원 내부 수납</text>
+<polyline points="150.00,830.00 122.00,885.00" fill="none" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="670.00,1020.00 642.00,1075.00" fill="none" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="122.00,885.00 642.00,1075.00" fill="none" stroke="#9A8CAD" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#themed-layout-dim)" marker-end="url(#themed-layout-dim)" />
+<text x="337" y="1020" font-size="31" font-weight="750" text-anchor="start" fill="#3B2F5C">1.0 M</text>
+<polyline points="670.00,1020.00 705.00,1085.00" fill="none" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1170.00,810.00 1205.00,875.00" fill="none" stroke="#9A8CAD" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="705.00,1085.00 1205.00,875.00" fill="none" stroke="#9A8CAD" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#themed-layout-dim)" marker-end="url(#themed-layout-dim)" />
+<text x="1004" y="1030" font-size="31" font-weight="750" text-anchor="start" fill="#3B2F5C">1.0 M</text>
+<text x="790" y="916" font-size="18" font-weight="500" text-anchor="start" fill="#82788F" transform="rotate(-23 790 916)">정면 / 체험자 접근</text>
+</svg>

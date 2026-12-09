@@ -1,0 +1,138 @@
+{
+  "purpose": "Up Down Town UX writing reference research",
+  "checked_date": "2026-11-16",
+  "records": [
+    {
+      "id": "R1",
+      "service": "Toca Boca World",
+      "evidence_type": "official promotional image and product description",
+      "sources": [
+        "https://www.tocaboca.com/toca-boca-world"
+      ],
+      "assets": [
+        {
+          "file": "toca-world-official-map.png",
+          "url": "https://www.datocms-assets.com/113033/1709024971-pic1.png?auto=format&fit=crop&w=1440",
+          "context": "Official promotional image containing a gameplay map; slogan is not an in-app button.",
+          "sha256": "6fa7656de7fbf447cabdb830eb4143dcaef4e12b3afe7ec8d8d653c4458df106"
+        }
+      ],
+      "use_for": [
+        "map exploration",
+        "child agency"
+      ],
+      "limits": "No claim that promotional slogan is UI copy or that economic rules can be changed by players.",
+      "checked_date": "2026-11-16"
+    },
+    {
+      "id": "R2",
+      "service": "Scratch",
+      "evidence_type": "official Korean localization strings and learning philosophy",
+      "sources": [
+        "https://scratch.mit.edu/help/parents/",
+        "https://raw.githubusercontent.com/scratchfoundation/scratch-l10n/master/editor/interface/ko.json",
+        "https://www.scratchfoundation.org/learn/learning-library/scratch-creative-learning-philosophy"
+      ],
+      "assets": [],
+      "use_for": [
+        "object plus action labels",
+        "iteration and reflection"
+      ],
+      "limits": "Public localization resource, not a live audit of every deployed screen.",
+      "checked_date": "2026-11-16"
+    },
+    {
+      "id": "R3",
+      "service": "Seesaw",
+      "evidence_type": "official help text and student-view screenshot",
+      "sources": [
+        "https://help.seesaw.me/hc/en-us/articles/360035817912-How-to-use-Drafts",
+        "https://help.seesaw.me/hc/en-us/articles/115001096743-How-do-students-and-teachers-add-posts-to-Seesaw",
+        "https://help.seesaw.me/hc/en-us/articles/115003713306-What-is-Seesaw"
+      ],
+      "assets": [
+        {
+          "file": "seesaw-draft-feedback.png",
+          "url": "https://help.seesaw.me/hc/article_attachments/29503581780109",
+          "context": "Student view with Draft, instructions and contextual teacher feedback.",
+          "sha256": "99946c355413ae4ebbcbc6ffc247b796f7cb050aa56d3487cde30ff16f4de7e2"
+        }
+      ],
+      "use_for": [
+        "expression options",
+        "saved versus unfinished state",
+        "contextual feedback"
+      ],
+      "limits": "Seesaw draft recovery and audio recording must not be promised for Up Down Town, which currently keeps unsaved drafts only in memory and transcribes voice.",
+      "checked_date": "2026-11-16"
+    },
+    {
+      "id": "R4",
+      "service": "Prodigy Math / English",
+      "evidence_type": "official product documentation; historical research/design report",
+      "sources": [
+        "https://www.prodigygame.com/main-en/teachers",
+        "https://marketing.prodigygame.com/Implementing_a%20_Research_Based%20_Design.pdf#page=10"
+      ],
+      "assets": [],
+      "use_for": [
+        "optional hints",
+        "text-to-speech",
+        "contextual help"
+      ],
+      "limits": "No current in-app hint button wording transcribed. Report dated January 2022. Do not import correctness-gated progress.",
+      "checked_date": "2026-11-16"
+    },
+    {
+      "id": "R5",
+      "service": "Khan Academy Kids",
+      "evidence_type": "reading-mode labels documented by official help; supplementary screenshots",
+      "sources": [
+        "https://en.khanacademy.org/kids",
+        "https://khankids.zendesk.com/hc/en-us/articles/4409036780955-Learn-more-about-the-books-in-the-Khan-Academy-Kids-app"
+      ],
+      "assets": [
+        {
+          "file": "khan-kids-story-page.png",
+          "url": "https://khankids.zendesk.com/hc/article_attachments/4409150283675",
+          "context": "Story page with playback and navigation icons, not the reading-choice menu. Narrative body is not used as UX copy.",
+          "sha256": "297cc0d2c8130eb05c3aee3c8804b81c36e87b0e7e9a05b88253acc4defc7a97"
+        },
+        {
+          "file": "khan-kids-books-teacher-view.png",
+          "url": "https://khankids.zendesk.com/hc/article_attachments/4409150171163",
+          "context": "Teacher library view; supplementary context, not a child-facing reading-choice screen.",
+          "sha256": "3a18c7e130a01ce079a49b1ac0f8679847342e59487d0f6da644bfdc98d04d49"
+        }
+      ],
+      "use_for": [
+        "distinguishing listening from independent reading"
+      ],
+      "limits": "Official target ages 2-8, below most of Up Down Town target. Mode labels verified in help text rather than shown in these images.",
+      "checked_date": "2026-11-16"
+    },
+    {
+      "id": "R6",
+      "service": "Todo Math / 토도수학",
+      "evidence_type": "official Korean curriculum and historical help screenshot",
+      "sources": [
+        "https://todoschool.com/kr/math/curriculum",
+        "https://todomath.zendesk.com/hc/ko/articles/360022342434-%EA%B5%AC%EB%8F%85%EC%9D%84-%ED%95%98%EB%A9%B4-%EB%AC%B4%EC%97%87%EC%9D%B4-%EB%8B%AC%EB%9D%BC%EC%A7%80%EB%82%98%EC%9A%94"
+      ],
+      "assets": [
+        {
+          "file": "todo-math-daily-adventure.png",
+          "url": "https://todomath.zendesk.com/hc/article_attachments/360034248653",
+          "context": "Daily adventure tutorial screenshot in a help article dated 2024-11-15.",
+          "sha256": "730b2956b62a9f8a0aea7d0e6eee474e24a27c3edd3e93d8386e7156251f6d11"
+        }
+      ],
+      "use_for": [
+        "short activity names",
+        "visual cues supporting brief text"
+      ],
+      "limits": "Preschool through grade 2 curriculum; do not treat old screenshot as a latest-version audit or borrow payment/collection pressure.",
+      "checked_date": "2026-11-16"
+    }
+  ]
+}
