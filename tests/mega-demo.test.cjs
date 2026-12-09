@@ -3,6 +3,40 @@ const assert = require('node:assert/strict');
 const { EventEmitter, once } = require('node:events');
 const { io } = require('socket.io-client');
 
+test('the demo serves its current HTML, browser scripts and voice status without a build', async () => {
+  const { createDemoServer } = await import('../server/mega-demo.mjs');
+  const { server, relay } = createDemoServer({ board: { async close() {} } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await fetch(base);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('content-type'), /text\/html/);
+    assert.match(await page.text(), /\/demo-client\.js/);
+    const head = await fetch(`${base}/Up-Down-Town_Fidelity-03.html`, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+    for (const [path, content] of [
+      ['/demo-client.js', /window\.momoDemo/],
+      ['/demo-mic.js', /MediaRecorder/],
+      ['/mega-demo/socket.io/socket.io.js', /Socket\.IO/],
+    ]) {
+      const script = await fetch(base + path);
+      assert.equal(script.status, 200, path);
+      assert.match(script.headers.get('content-type'), /javascript/, path);
+      assert.match(await script.text(), content, path);
+    }
+    assert.match(await (await fetch(`${base}/mic`)).text(), /Mac microphone/);
+    assert.deepEqual(await (await fetch(`${base}/health`)).json(), {
+      demo: 'Fidelity 03', available: true, geminiConfigured: false,
+    });
+    assert.equal((await (await fetch(`${base}/api/ai/status`)).json()).configured, false);
+  } finally {
+    await relay.close();
+  }
+});
+
 test('Mega adapter handles split serial lines and writes wake plus validated commands at 115200', async () => {
   const { createMegaSerial } = await import('../server/mega-serial.mjs');
   let opened;

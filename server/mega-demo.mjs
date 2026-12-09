@@ -31,9 +31,9 @@ export function createDemoServer({ apiKey, model, ttsModel, board } = {}) {
       if (path === '/mic' || path === '/demo-mic.js') {
         if (!localAddress(request.socket.remoteAddress)) return send(403, 'Open http://localhost on the Mac, not on the iPad.');
         if (path === '/mic') return send(200, micPage, 'text/html; charset=utf-8');
-        return send(200, await readFile(new URL('prototypes/mega-demo/mic.js', project)), 'text/javascript; charset=utf-8');
+        return send(200, await readFile(new URL('client/mic.js', project)), 'text/javascript; charset=utf-8');
       }
-      if (path === '/demo-client.js') return send(200, await readFile(new URL('prototypes/mega-demo/client.js', project)), 'text/javascript; charset=utf-8');
+      if (path === '/demo-client.js') return send(200, await readFile(new URL('client/client.js', project)), 'text/javascript; charset=utf-8');
       if (path === '/health') return send(200, JSON.stringify({ demo: 'Fidelity 03', available: true, geminiConfigured: Boolean(apiKey) }), 'application/json');
       return send(404, 'Not found');
     } catch { return send(500, 'Could not load the demo file.'); }
