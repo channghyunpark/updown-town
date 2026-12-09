@@ -11,6 +11,8 @@
 저장소를 clone하고 프로젝트 폴더에서 실행합니다. Node.js 22 이상이 필요하며, nvm을 사용한다면 `nvm use`로 버전을 맞출 수 있습니다.
 
 ```bash
+git clone https://github.com/channghyunpark/updown-town.git
+cd updown-town
 npm ci
 npm run demo
 ```
