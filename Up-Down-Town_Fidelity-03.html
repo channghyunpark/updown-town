@@ -590,9 +590,8 @@ body:has(#stage[data-sc=level]){background:linear-gradient(150deg,#c7e7fc 0%,#e2
 
 /* Town characters share one layer across weather changes. */
 .town-characters{position:absolute;inset:0;pointer-events:none}
-.town-stride{animation:town-stride .58s ease-in-out infinite;animation-delay:var(--stride-offset,0s)}
-@keyframes town-stride{50%{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.town-stride{animation:none}}
+.town-body,.town-facing{transform-box:view-box;transform-origin:0 0}
+.town-shadow{pointer-events:none}
 /* quiz: picture fills the card */
 .qrow{justify-content:center;gap:22px} .qrow .obcard{max-width:360px}
 .obcard.qshop{padding:0!important;overflow:hidden;position:relative}
@@ -1182,6 +1181,512 @@ canvas.rainfx{position:absolute;left:0;top:0;width:880px;height:500px;pointer-ev
   .mp-plan .pl-ok{position:static;white-space:nowrap}
 }
 </style>
+<style id="ux-onboarding">
+/* A field guide: a clear invitation, a single choice, then a town pass. */
+.ux-ob-eyebrow{display:block;color:var(--ux-green,#236451);font:900 11px/1.4 var(--fb);letter-spacing:.13em;text-transform:uppercase}
+.ux-ob-help{color:var(--ux-muted,#60756d);font:800 13px/1.5 var(--fb)}
+#stage[data-sc=home] .ux-home{grid-template-columns:minmax(270px,.85fr) minmax(0,1.6fr);gap:clamp(28px,4vw,62px);min-height:calc(100dvh - 180px);padding-block:32px;max-width:1180px;margin:auto;align-items:center}
+.ux-home .f-kicker{font-size:10px;letter-spacing:.13em;line-height:1.6}
+.ux-home h1{font-size:clamp(62px,6.7vw,92px);line-height:.94;letter-spacing:-.045em;color:var(--ux-ink,#203e3a);margin:22px 0}
+.ux-home h1 em{color:var(--ux-green,#236451)}
+.ux-home .intro{font-size:17px;line-height:1.65;color:var(--ux-muted,#60756d);font-weight:700;margin-bottom:26px}
+.ux-home .f-actions{gap:10px;max-width:290px}
+.ux-home .f-actions .btn{font-size:22px;min-height:58px}
+.ux-home .f-actions .voice-home{background:transparent;border:0;box-shadow:none;font-size:14px;color:var(--ux-green,#236451);height:44px;min-height:44px}
+.ux-home .f-actions .voice-home:hover{background:#e4eee3}
+.ux-home-note{color:var(--ux-muted,#60756d);font-size:12px;line-height:1.6;margin:9px 0 0}
+.ux-home-note b{color:var(--ux-green,#236451)}
+.ux-home .ux-home-tools{margin-top:24px;padding-top:16px;border-top:1px solid var(--ux-line,#dce6dc);max-width:290px;gap:14px}
+.ux-home-tools>button:not(.sndbtn){border:0;background:transparent;padding:5px 0;min-height:32px;font-size:11px;color:var(--ux-muted,#60756d)}
+.ux-home-tools .sndbtn{margin-left:auto;background:transparent;box-shadow:none;border:0}
+.ux-home-world{min-width:0}
+.ux-home .f-poster{padding:9px;border-radius:26px;border-color:#d2dfd0;background:var(--ux-paper,#fffef9);box-shadow:0 14px 38px #284d3520}
+.ux-home .f-poster .town{border-radius:19px}
+.ux-home .f-stamp{left:24px;top:24px;display:flex;gap:7px;align-items:center;font-size:9px;letter-spacing:.06em;border-color:#d6e4d2;padding:8px 10px;border-radius:8px;background:#fffef2;color:var(--ux-green,#236451)}
+.ux-live-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#6b9e6f;box-shadow:0 0 0 3px #6b9e6f1c}
+.ux-home .f-caption{align-items:center;gap:8px;padding:13px 9px 5px;font-size:10px;font-weight:700;color:var(--ux-muted,#60756d)}
+.ux-home .f-caption strong{font-weight:900;color:var(--ux-ink,#203e3a)}
+.ux-home .ux-home-journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:25px 2px 0}
+.ux-home-journey li{display:flex;gap:9px;align-items:flex-start;background:transparent;border:0;border-radius:0;padding:0;white-space:normal;color:var(--ux-ink,#203e3a)}
+.ux-home-journey li>span{font:700 12px/1 var(--fd);display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:50%;background:#e1ebdf;border:1px solid #d3e0ce;color:#4d7259}
+.ux-home-journey strong{display:block;font:600 17px/1.2 var(--fd);margin:2px 0 5px}
+.ux-home-journey small{display:block;font:700 11px/1.5 var(--fb);color:var(--ux-muted,#60756d)}
+.ux-welcome{width:100%;max-width:930px;margin:clamp(26px,5vh,54px) auto 32px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);align-items:center;gap:clamp(32px,6vw,88px)}
+.ux-welcome-form h1{font-size:clamp(35px,4.2vw,54px);line-height:1.07;text-align:left;color:var(--ux-ink,#203e3a);letter-spacing:-.025em;margin:12px 0 16px}
+.ux-welcome-form>p{color:var(--ux-muted,#60756d);font-size:17px;line-height:1.6;margin:0 0 30px}
+.ux-welcome-form label{display:flex;align-items:center;justify-content:space-between;font:900 14px/1.4 var(--fb);color:var(--ux-ink,#203e3a);margin-bottom:9px}
+.ux-welcome-form label span{font-size:11px;font-weight:700;color:var(--ux-muted,#60756d)}
+.ux-welcome #nick{height:60px;border:1.5px solid #b9cdbb;border-radius:14px;background:var(--ux-paper,#fffef9);color:var(--ux-ink,#203e3a);font-size:18px;box-shadow:0 2px 0 #e4eadd;transition:border-color .15s,box-shadow .15s}
+.ux-welcome #nick:focus{border-color:var(--ux-green,#236451);box-shadow:0 0 0 4px #23645112}
+.ux-welcome #nick::placeholder{color:#8a9b8b;font-weight:700}
+.ux-welcome-form>#ux-name-help{font-size:12px;line-height:1.55;margin:12px 0 0}
+.ux-town-pass{width:100%;max-width:320px;justify-self:center;border:1px solid #d6ddc7;border-radius:24px;background:radial-gradient(circle at 50% 24%,#fffbdd,transparent 62%),#fffef5;padding:22px 24px 0;text-align:center;box-shadow:0 12px 30px #38583612;transform:rotate(2deg);overflow:hidden}
+.ux-pass-top{display:flex;justify-content:space-between;color:#7c886e;font:900 8px/1.4 var(--fb);letter-spacing:.15em;border-bottom:1px solid #dce2cb;padding-bottom:14px}
+.ux-pass-avatar{width:170px;height:170px;border-radius:50%;background:#f0f2d8;margin:22px auto 16px;display:grid;place-items:center}
+.ux-town-pass>.ux-ob-eyebrow{font-size:9px;letter-spacing:.11em}
+.ux-town-pass>strong{display:block;font:600 28px/1.3 var(--fd);color:var(--ux-ink,#203e3a);margin-top:6px;overflow-wrap:anywhere}
+.ux-town-pass>p{color:#7c886e;font-size:11px;line-height:1.5;margin:6px 0 22px}
+.ux-pass-guide{display:flex;gap:10px;align-items:center;justify-content:center;padding:13px 10px;margin:0 -24px;border-top:1px dashed #c9d5bc;background:#eaf0df;font:700 11px var(--fb);color:var(--ux-muted,#60756d)}
+.ux-pass-guide b{color:var(--ux-ink,#203e3a)}
+.ux-quiz{width:100%;max-width:900px;margin:30px auto 0}
+.ux-quiz-heading{max-width:800px;margin:0 auto 22px;text-align:center}
+.ux-quiz-heading h1{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--ux-ink,#203e3a);font-size:clamp(24px,3vw,35px);line-height:1.22;letter-spacing:-.015em;margin:12px 0 9px}
+.ux-quiz-heading h1>span{font-size:38px;flex:none}
+.ux-quiz-heading p{font:700 13px/1.5 var(--fb);color:var(--ux-muted,#60756d);margin:0}
+.ux-quiz .qrow{gap:20px;margin:0 auto}
+#stage[data-sc=quiz] .ux-quiz .qrow .obcard{height:clamp(190px,25vw,286px)!important;max-width:380px!important;justify-content:center;padding:22px 24px;color:var(--ux-ink,#203e3a);font:inherit;gap:12px;border:2px solid #dbe5d6;border-radius:21px;background:var(--ux-paper,#fffef9);box-shadow:0 4px 0 #dfe6d7,0 8px 20px #36593e08;transition:border-color .15s,transform .15s}
+.ux-quiz .qrow .obcard:not(:disabled):hover{border-color:#a2bca1;transform:translateY(-3px)}
+.ux-quiz .qrow .obcard.sel{border-color:var(--ux-green,#236451);box-shadow:0 0 0 2px var(--ux-green,#236451),0 6px 18px #23645112;background:#f0f6e9}
+.ux-quiz .qrow .obcard.sel::after{display:none}
+.ux-quiz .qrow .obcard:disabled{cursor:default}
+.ux-quiz .qrow .obcard.sel-up{box-shadow:0 0 0 2px #55936d!important;border-color:#55936d!important}
+.ux-quiz .qrow .obcard.sel-up::before,.ux-quiz .qrow .obcard.sel-up::after,.ux-quiz .qrow .obcard.sel-down::after{display:none}
+.ux-quiz .qrow .obcard.sel-down{box-shadow:none!important;border-color:#dbe5d6!important;opacity:.7}
+.ux-choice-marker{position:absolute;left:15px;top:15px;display:grid;place-items:center;z-index:3;width:28px;height:28px;border-radius:50%;background:#fffef9;color:#6f826f;border:1px solid #dae3d4;font:900 11px var(--fb)}
+.sel .ux-choice-marker,.sel-up .ux-choice-marker{color:white;background:var(--ux-green,#236451);border-color:var(--ux-green,#236451)}
+.ux-answer-icon{font-size:54px;line-height:1.1}
+.ux-answer-symbols{font-size:25px;letter-spacing:3px;line-height:1.4}
+.ux-answer-label{font:600 22px/1.25 var(--fd);max-width:240px}
+.ux-quiz .qname{font-size:20px!important;padding:8px 18px!important;bottom:16px!important;color:var(--ux-ink,#203e3a)!important}
+.ux-quiz .qfeed{max-width:780px!important;border-radius:13px;box-shadow:none;background:transparent;font-size:13px!important;font-weight:700;line-height:1.6;padding:14px 18px!important;margin-top:16px;color:var(--ux-muted,#60756d);min-height:48px}
+.ux-quiz .qfeed.ok{background:#e9f2e4;color:#315e42}
+.ux-quiz .qfeed.no{background:#f5efdc;color:#74613a}
+.ux-quiz .qfeed b{font-weight:900}
+.ux-quiz-fact{display:flex;gap:10px;max-width:730px;margin:9px auto 0;padding:8px 16px;color:#7a8066}
+.ux-quiz-fact>span{font-size:20px;line-height:1.4;color:#b9a154}
+.ux-quiz-fact p{margin:0;font:700 11px/1.65 var(--fb)}
+.ux-quiz-fact b{display:block;color:#6b765b;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.ux-ob-actions .btn:disabled{background:#e5e9db!important;color:#8a9583!important;box-shadow:none!important;transform:none;cursor:default;opacity:1}
+.ux-level{max-width:1000px;margin-top:26px}
+.ux-level .lvres{background:var(--ux-paper,#fffef9);border:1px solid var(--ux-line,#dce6dc);border-radius:28px;padding:clamp(22px,3vw,38px);gap:clamp(24px,4vw,46px);--level-hero-size:clamp(150px,20vw,228px)}
+.ux-level .lv-burst{background:radial-gradient(circle,#f8edb5 0 48%,transparent 49%),repeating-conic-gradient(#edf0d8 0 12deg,#f7f7e7 12deg 24deg);box-shadow:none}
+.ux-level .lv-title{font-size:clamp(29px,3.5vw,42px);line-height:1.16;margin:10px 0;color:var(--ux-ink,#203e3a)}
+.ux-level .lv-rank-name{padding:0;border:0;box-shadow:none;background:none;color:var(--ux-green,#236451)}
+.ux-level-intro{font:700 13px/1.6 var(--fb);color:var(--ux-muted,#60756d);margin:0 0 18px}
+.ux-level .lv-stats{gap:12px;justify-content:flex-start}
+.ux-level .lv-stats>span{display:flex;align-items:flex-start;flex-direction:column;gap:3px;background:#f2f5e9;border:1px solid #e3e9d9;border-radius:12px;padding:10px 15px;box-shadow:none}
+.ux-level .lv-stats b{font:600 25px/1.1 var(--fd);color:var(--ux-ink,#203e3a)}
+.ux-level .lv-stats small{font:800 9px/1.4 var(--fb);color:var(--ux-muted,#60756d)}
+.ux-level .lv-perk{font-size:12px;color:var(--ux-muted,#60756d);margin-top:15px;gap:8px}
+.ux-level .xpline{margin-top:15px}
+.ux-level .xpline>.ux-ob-help{font-size:10px;display:block;margin-bottom:5px}
+.ux-level-journey{margin-top:26px;padding:0 16px;text-align:center}
+.ux-level .lvpath{margin-top:15px;max-width:750px;--level-tile:84px;--tile-height:76px}
+.ux-level .lp-ic{border-radius:18px;box-shadow:none;border-color:#e0e8d8;background:#fffef9}
+.ux-level .lp.next .lp-ic{background:#edf1e7}
+.ux-level .lp.now .lp-ic{border-color:#d2ac45;box-shadow:0 0 0 2px #f4e3a4;background:#fff9dd}
+.ux-level .lp+.lp::before{height:2px;background:#dce5d6}
+.ux-level .lp-n{font-size:16px;color:var(--ux-ink,#203e3a);margin-top:6px}
+.ux-level .lp-x{font-size:10px;color:var(--ux-muted,#60756d);margin-top:2px}
+@media(max-width:900px){
+  #stage[data-sc=home] .ux-home{grid-template-columns:minmax(245px,.8fr) minmax(0,1.2fr);gap:24px;padding-block:20px}
+  .ux-home h1{font-size:66px}
+  .ux-home .f-caption{flex-direction:column;align-items:flex-start;gap:4px}
+  .ux-home .ux-home-journey{gap:9px}
+  .ux-home-journey li{flex-direction:column;gap:6px}
+  .ux-welcome{max-width:820px;gap:36px}
+}
+@media(max-width:760px){
+  #stage[data-sc=home] .ux-home{grid-template-columns:1fr;gap:28px;padding-block:14px 22px;max-width:620px;min-height:0}
+  .ux-home-copy{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:22px}
+  .ux-home-copy>.f-kicker{grid-column:1/-1}
+  .ux-home h1{font-size:clamp(54px,8vw,72px);grid-column:1;margin:16px 0}
+  .ux-home .intro{grid-column:1;margin:0;font-size:14px}
+  .ux-home .f-actions{grid-column:2;grid-row:2/4;align-self:center;min-width:180px}
+  .ux-home-note{grid-column:1/-1;font-size:10px;margin-top:16px}
+  .ux-home .ux-home-tools{grid-column:1/-1;max-width:none;width:100%;margin-top:14px;padding-top:10px}
+  .ux-home .f-stamp{font-size:8px;left:18px;top:18px}
+  .ux-home .f-caption{flex-direction:row;align-items:center;font-size:9px}
+  .ux-home .ux-home-journey{margin-top:18px;gap:15px}
+  .ux-home-journey li{flex-direction:row;gap:8px}
+  .ux-home-journey strong{font-size:16px}
+  .ux-home-journey small{font-size:10px}
+  .ux-welcome{max-width:660px;gap:26px;grid-template-columns:minmax(0,1fr) minmax(200px,.8fr);margin:28px auto}
+  .ux-welcome-form h1{font-size:36px}
+  .ux-welcome-form>p{font-size:14px;margin-bottom:24px}
+  .ux-town-pass{padding:18px 16px 0}
+  .ux-pass-avatar{width:140px;height:140px;margin:18px auto 14px}
+  .ux-pass-avatar img{width:128px;height:128px}
+  .ux-town-pass>strong{font-size:24px}
+  .ux-pass-guide{margin-inline:-16px}
+  .ux-quiz{margin-top:24px}
+  .ux-quiz-heading{margin-bottom:20px}
+  .ux-quiz-heading h1{font-size:27px}
+  .ux-quiz .qrow{gap:14px}
+  .ux-answer-label{font-size:20px}
+  .ux-level .lvres{flex-direction:row;align-items:center;--level-hero-size:155px;gap:24px}
+  .ux-level .lv-info{text-align:left}
+  .ux-level .lv-title{text-align:left;font-size:31px}
+  .ux-level .lv-stats,.ux-level .lv-perk{justify-content:flex-start}
+  .ux-level .lv-stats{gap:7px}
+  .ux-level .lv-stats>span{padding:8px 10px}
+  .ux-level .lv-stats b{font-size:22px}
+}
+@media(max-width:540px){
+  .ux-home-copy{display:block}
+  .ux-home h1{font-size:70px;margin:18px 0}
+  .ux-home .intro{font-size:15px}
+  .ux-home .f-actions{margin-top:22px;max-width:none}
+  .ux-home .f-actions .btn{min-height:58px}
+  .ux-home .ux-home-tools{margin-top:12px}
+  .ux-home .f-caption{flex-direction:column;align-items:flex-start;font-size:9px}
+  .ux-home .ux-home-journey{gap:9px}
+  .ux-home-journey li{flex-direction:column;gap:6px}
+  .ux-home-journey strong{font-size:16px}
+  .ux-home-journey small{font-size:10px}
+  .ux-welcome{grid-template-columns:1fr;gap:25px;margin-top:26px}
+  .ux-welcome-form h1{font-size:40px}
+  .ux-welcome-form>p{font-size:15px}
+  .ux-town-pass{max-width:none;padding:16px 18px 0;transform:none;display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 14px;text-align:left}
+  .ux-pass-top{grid-column:1/-1;margin-bottom:16px}
+  .ux-pass-avatar{grid-column:1;grid-row:2/5;width:76px;height:76px;margin:0 0 16px}
+  .ux-pass-avatar img{width:72px;height:72px}
+  .ux-town-pass>.ux-ob-eyebrow{grid-column:2;font-size:8px;margin-top:3px}
+  .ux-town-pass>strong{grid-column:2;font-size:24px;margin:0;align-self:center}
+  .ux-town-pass>p{grid-column:2;font-size:10px;margin:3px 0 16px}
+  .ux-pass-guide{grid-column:1/-1;margin-inline:-18px;padding-block:8px;justify-content:flex-start;padding-left:20px}
+  .ux-pass-guide img{width:30px;height:30px}
+  .ux-ob-actions>.ux-ob-help{display:none}
+  .ux-quiz-heading h1{font-size:25px;gap:9px;flex-direction:column}
+  .ux-quiz-heading h1>span{font-size:32px}
+  .ux-quiz-heading p{font-size:12px}
+  .ux-quiz .qrow{gap:12px}
+  #stage[data-sc=quiz] .ux-quiz .qrow .obcard{height:220px!important;border-radius:17px;padding:24px 10px;gap:12px}
+  .ux-answer-icon{font-size:40px}
+  .ux-answer-symbols{font-size:20px;letter-spacing:0}
+  .ux-answer-label{font-size:18px;line-height:1.3}
+  .ux-choice-marker{left:10px;top:10px;width:24px;height:24px;font-size:10px}
+  .ux-quiz .qname{font-size:16px!important;padding:7px 12px!important;max-width:calc(100% - 14px);white-space:normal;line-height:1.15;width:max-content;bottom:12px!important}
+  .ux-quiz .qfeed{font-size:12px!important;padding:12px!important}
+  .ux-quiz-fact{padding:6px 8px}
+  .ux-level .lvres{flex-direction:column;align-items:stretch;gap:20px;padding:22px;--level-hero-size:156px}
+  .ux-level .lv-hero{align-self:center}
+  .ux-level .lv-info{text-align:center}
+  .ux-level .lv-title{text-align:center;font-size:31px}
+  .ux-level .lv-stats,.ux-level .lv-perk{justify-content:center}
+  .ux-level .lv-stats{gap:7px}
+  .ux-level .lv-stats>span{align-items:center;flex:1;padding:10px 6px}
+  .ux-level .lv-stats small{font-size:8px}
+  .ux-level .lvpath{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;--level-tile:68px;--tile-height:62px}
+  .ux-level .lp-n{font-size:12px}
+  .ux-level .lp-x{font-size:8px}
+  .ux-level .lp-ic{border-radius:14px}
+  .ux-level .lp+.lp::before{display:none}
+  .ux-level-journey{padding:0}
+}
+</style>
+<style id="ux-results">
+.ux-result-intro{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:28px 0 24px;color:var(--ux-ink,#203e3a)}
+.ux-result-intro h1{font:600 clamp(30px,3.1vw,42px)/1.12 var(--fd);text-align:left;letter-spacing:-.035em;margin:7px 0 9px;color:var(--ux-ink,#203e3a)}
+.ux-result-intro p{font-size:15px;line-height:1.55;color:var(--ux-muted,#60756d);margin:0;max-width:650px}
+.ux-result-intro>img{flex:none;object-fit:contain}
+.ux-eyebrow{display:block;font:900 10px/1.4 var(--fb);letter-spacing:.13em;text-transform:uppercase;color:var(--ux-green,#236451)}
+.ux-results-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;align-items:start}
+.ux-result-main{display:grid;gap:14px;min-width:0}
+.ux-result-card{border:1px solid var(--ux-line,#dce6dc);border-radius:24px;background:var(--ux-paper,#fffef9);padding:24px;color:var(--ux-ink,#203e3a);box-shadow:0 5px 18px #24453906;min-width:0}
+.ux-result-card h2{font:600 23px/1.2 var(--fd);text-align:left;letter-spacing:-.02em;color:var(--ux-ink,#203e3a);margin:0}
+.ux-result-cardtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ux-result-cardtop h2{font-size:18px}
+.ux-result-cardtop>span{font-size:12px;color:var(--ux-muted,#60756d)}
+.ux-wealth-card{background:linear-gradient(135deg,#edf6ea,#fffdf0);border-color:#c7ddc7}
+.ux-change-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;background:#fffdf9;border:1px solid #dce6dc;font-size:12px;font-weight:900;white-space:nowrap}
+.ux-result-total{display:flex;gap:22px;align-items:center;margin:24px 0 20px}
+.ux-result-total>span:first-child{font:500 clamp(25px,3vw,36px)/1 var(--fd);color:#7c8a7f}
+.ux-result-total strong{font:600 clamp(42px,5vw,64px)/1 var(--fd);letter-spacing:-.035em;color:var(--ux-ink,#203e3a)}
+.ux-result-total small{display:block;font:800 11px/1.5 var(--fb);color:var(--ux-muted,#60756d);margin-top:7px;letter-spacing:0}
+.ux-result-arrow{font:500 25px var(--fb);color:#93a58c}
+.ux-result-balances{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d2dfcd;padding-top:17px;gap:14px}
+.ux-result-balances span{display:flex;justify-content:space-between;gap:7px;align-items:center}
+.ux-result-balances span+span{border-left:1px solid #d2dfcd;padding-left:16px}
+.ux-result-balances small{font-size:11px;color:var(--ux-muted,#60756d);line-height:1.4;max-width:110px}
+.ux-result-balances b{font:600 21px var(--fd)}
+.ux-shop-details{padding:0;overflow:hidden}
+.ux-shop-details>summary{cursor:pointer;padding:18px 20px;min-height:58px;font:600 18px/1.3 var(--fd)}
+.ux-shop-details>summary>span{display:inline-block;font:800 11px/1.4 var(--fb);color:var(--ux-muted,#60756d);margin-left:10px}
+.ux-result-shops{padding:0 16px 16px;gap:8px;overflow:visible}
+.ux-result-shops .mp-shop{padding:9px 10px 9px 5px;border:1px solid #e6e9e0;border-left-width:3px;border-radius:13px;background:#fff;gap:8px;flex-wrap:wrap}
+.ux-result-shops .mp-shop.up{border-left-color:var(--upC)}
+.ux-result-shops .mp-shop.down{border-left-color:var(--dnC)}
+.ux-result-shops .mp-shop.guess{border-left-color:#b9a6d5;background:#fcfbff}
+.ux-result-shops .mp-sn b{font-size:16px;color:var(--ux-ink,#203e3a)}
+.ux-result-shops .mp-sn span{font-size:11px;color:var(--ux-muted,#60756d)}
+.ux-result-shops .mp-g{font-size:18px}
+.ux-result-shops .rf-guess{font-size:10px;padding:4px 7px;box-shadow:none}
+.ux-result-shops .mp-none{font-size:13px;color:var(--ux-muted,#60756d);line-height:1.5;padding:0 4px 6px}
+.ux-result-shops .mp-gt{font-size:11px;margin:0 3px 3px;color:#77608d}
+.ux-result-growth{display:flex;gap:15px;align-items:center;padding:16px 20px;box-shadow:none}
+.ux-result-growth>img{flex:none}
+.ux-result-growth>div{min-width:0;flex:1}
+.ux-growth-title{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:8px}
+.ux-growth-title>span{color:var(--ux-green,#236451);font-weight:900;white-space:nowrap}
+.ux-result-growth .xpbar{width:100%!important;height:8px;box-shadow:none;background:#e9eee3;border:0}
+.ux-result-growth .xpnum{display:none}
+.ux-result-growth p{font-size:11px;line-height:1.5;margin:6px 0 0;color:var(--ux-muted,#60756d)}
+.ux-next-plan>h2{font-size:27px;margin:8px 0 9px;max-width:330px}
+.ux-next-plan>p{font-size:13px;line-height:1.55;color:var(--ux-muted,#60756d);margin:0 0 20px}
+.ux-plan-options{display:grid;gap:10px;flex:none}
+.ux-plan-options .ux-plan-option{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;gap:12px;align-items:center;flex:none;padding:14px 12px;border:1.5px solid #dfe5da;border-radius:15px;min-height:90px;background:#fff;box-shadow:none;transition:border-color .15s,background .15s,transform .15s}
+.ux-plan-options .ux-plan-option:hover{border-color:#82a48c;background:#f6faf2;transform:translateY(-1px)}
+.ux-plan-options .ux-plan-option.pick{border-color:#39775c;background:#f0f7e9;box-shadow:0 0 0 1px #39775c}
+.ux-plan-icon{display:grid;place-items:center;width:38px;height:42px;background:#f5f3e9;border-radius:12px;font-size:25px}
+.ux-plan-copy{display:grid;gap:4px}
+.ux-plan-copy strong{font:600 18px/1.2 var(--fd);color:var(--ux-ink,#203e3a)}
+.ux-plan-copy>span{font:700 11.5px/1.45 var(--fb);color:var(--ux-muted,#60756d)}
+.ux-plan-check{color:#9cae9b;font-size:20px}
+.pick>.ux-plan-check{color:#2b7053;font-weight:900}
+.ux-learning-note{margin-top:18px;border-top:1px solid var(--ux-line,#dce6dc);padding-top:12px}
+.ux-learning-note summary{font-size:12px;font-weight:900;color:var(--ux-green,#236451);cursor:pointer;min-height:36px;align-content:center}
+.ux-learning-note p{font-size:12px;line-height:1.65;color:var(--ux-muted,#60756d);margin:5px 0 0}
+.ux-text-button{min-height:44px;border:0;background:none;color:var(--ux-green,#236451);font:900 13px/1.3 var(--fb);cursor:pointer;padding:9px 0;text-align:left;white-space:normal}
+.ux-text-button:hover{text-decoration:underline;text-underline-offset:4px}
+.ux-action-context{font-size:13px;line-height:1.4;color:var(--ux-muted,#60756d);margin-right:auto}
+.ux-result-actions .ux-text-button{padding:10px 12px;color:var(--ux-muted,#60756d);white-space:nowrap}
+.ux-result-actions .btn,.ux-story-actions .btn,.ux-parent-actions .btn{font-size:17px}
+.ux-standalone-plans{max-width:760px;margin:auto;width:100%}
+.ux-story-grid{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.7fr);gap:20px}
+.ux-story-total{background:linear-gradient(145deg,#f6f6e7,#edf5e8)}
+.ux-story-number{font:600 clamp(48px,6vw,72px)/1.1 var(--fd);letter-spacing:-.05em;margin:16px 0}
+.ux-story-number small{display:block;font:800 12px var(--fb);letter-spacing:0;color:var(--ux-muted,#60756d);margin-top:4px}
+.ux-story-total>p{font-size:12px;line-height:1.65;color:var(--ux-muted,#60756d);margin:18px 0}
+.ux-story-level{display:flex;align-items:center;gap:12px;border-top:1px solid #d9e2cf;padding-top:17px}
+.ux-story-level>div{min-width:0;flex:1}
+.ux-story-level strong{font:600 17px var(--fd);display:block;margin-bottom:7px}
+.ux-story-level .xpbar{max-width:100%;height:7px;border:0;box-shadow:none}
+.ux-story-level .xpnum{font-size:10px;margin-top:4px}
+.ux-story-chart{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ux-story-chart>svg{flex:1;width:100%;max-height:275px;min-height:160px}
+.ux-story-chart svg path[stroke="#FF7FA8"]{stroke:var(--ux-green,#236451)}
+.ux-story-chart svg path[fill="#FFB3CF"]{fill:#aac69b;opacity:.2}
+.ux-story-chart svg text{fill:var(--ux-muted,#60756d)}
+.ux-story-facts{display:flex;flex-wrap:wrap;gap:10px 22px;padding-top:14px;border-top:1px solid var(--ux-line,#dce6dc);font-size:12px;color:var(--ux-muted,#60756d)}
+.ux-story-facts b{font:600 22px var(--fd);color:var(--ux-ink,#203e3a);margin-right:4px}
+.ux-story-days{margin-top:27px}
+.ux-section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
+.ux-section-heading h2{font:600 21px var(--fd);letter-spacing:-.02em;color:var(--ux-ink,#203e3a)}
+.ux-section-heading>span{font-size:12px;color:var(--ux-muted,#60756d)}
+.ux-round-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.ux-round-timeline li{padding:17px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.ux-day-weather{font-size:24px;line-height:1.3;margin-top:2px}
+.ux-round-timeline strong{font:600 17px/1.2 var(--fd)}
+.ux-day-change{font:600 20px var(--fd)}
+.ux-round-timeline small{font-size:11px;color:var(--ux-muted,#60756d);line-height:1.4}
+.ux-story-family{margin-right:auto;display:grid;gap:2px}
+.ux-story-family .ux-eyebrow{font-size:9px}
+.ux-story-family .ux-text-button{padding:4px 0;min-height:34px}
+.ux-report-open>span{font-size:18px}
+.ux-parent-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ux-parent-stats .ux-result-card{padding:19px}
+.ux-parent-stats strong{display:block;font:600 23px/1.25 var(--fd);margin-top:9px}
+.ux-parent-stats .ux-eyebrow{font-size:9px}
+.ux-parent-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ux-parent-grid h2{font-size:27px;margin:9px 0 6px}
+.ux-parent-caption{font-size:12px;line-height:1.6;color:var(--ux-muted,#60756d);margin:0 0 18px}
+.ux-parent-grid ul,.ux-parent-grid ol{margin:0;padding-left:19px;color:#405c50;font-size:14px;line-height:1.75}
+.ux-parent-grid li+li{margin-top:12px}
+.ux-parent-conversation{background:#f9f6e8;border-color:#e7dfc6}
+dialog.rptm{inset:0;margin:auto;width:min(1040px,calc(100% - 36px));height:min(88dvh,900px);max-width:none;max-height:calc(100dvh - 36px);padding:0;border:1px solid #d4dfd2;border-radius:24px;background:var(--ux-paper,#fffef9);color:var(--ux-ink,#203e3a);box-shadow:0 24px 100px #183b3c45;overflow:hidden}
+dialog.rptm:not([open]){display:none}
+dialog.rptm[open]{display:block}
+dialog.rptm::backdrop{background:#183d3466;backdrop-filter:blur(5px)}
+dialog.rptm .rptm-card{width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none;background:var(--ux-paper,#fffef9)}
+dialog.rptm .rptm-hd{padding:19px 22px;border-color:var(--ux-line,#dce6dc);gap:10px;flex-wrap:wrap}
+dialog.rptm h2{font:600 24px/1.2 var(--fd);text-align:left;margin:5px 0 0;color:var(--ux-ink,#203e3a)}
+dialog.rptm .rpt-k{color:var(--ux-green,#236451);font-size:9px}
+dialog.rptm .rptb{border:1px solid #d5e1d4;border-radius:11px;box-shadow:none;font-size:13px;min-height:44px;padding:8px 12px;color:var(--ux-green,#236451);background:#f6faf2}
+dialog.rptm .rptm-x{width:44px;height:44px;color:var(--ux-ink,#203e3a)}
+@media(max-width:900px){.ux-results-grid{grid-template-columns:1fr 1fr;gap:14px}.ux-result-card{padding:20px}.ux-plan-options .ux-plan-option{grid-template-columns:32px minmax(0,1fr) 18px;gap:9px;padding:13px 10px}.ux-plan-icon{width:32px;font-size:23px}.ux-plan-copy strong{font-size:17px}.ux-result-balances{gap:10px}.ux-result-balances span{flex-direction:column;align-items:flex-start;gap:4px}.ux-result-balances small{max-width:none}.ux-parent-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ux-story-actions{flex-wrap:wrap}.ux-story-family{flex-basis:100%}}
+@media(max-width:680px){.ux-result-intro{margin:22px 0 18px;gap:14px}.ux-result-intro h1{font-size:31px}.ux-result-intro p{font-size:13px}.ux-result-intro>img{width:54px;height:54px}.ux-results-grid,.ux-story-grid,.ux-parent-grid{grid-template-columns:1fr}.ux-result-card{border-radius:20px;padding:19px}.ux-result-total{gap:22px;margin:21px 0}.ux-result-total strong{font-size:56px}.ux-result-total>span:first-child{font-size:30px}.ux-result-balances span{flex-direction:row;align-items:center}.ux-result-balances small{max-width:100px}.ux-result-growth{padding:15px 18px}.ux-next-plan>h2{font-size:26px}.ux-plan-options .ux-plan-option{grid-template-columns:38px minmax(0,1fr) 20px;min-height:86px;padding:14px 12px}.ux-plan-icon{width:38px}.ux-plan-copy strong{font-size:18px}.ux-result-actions .ux-action-context{flex-basis:100%;font-size:12px}.ux-result-actions .ux-text-button{padding-left:0;margin-right:auto}.ux-result-actions .btn{flex:0 1 auto!important}.ux-story-number{font-size:64px}.ux-story-total{display:block}.ux-story-total>p{margin:14px 0}.ux-story-chart>svg{min-height:180px}.ux-section-heading{align-items:flex-start;flex-direction:column;gap:6px}.ux-section-heading h2{font-size:20px}.ux-round-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.ux-round-timeline li{padding:15px}.ux-story-actions .btn{flex:1}.ux-parent-grid h2{font-size:25px}.ux-parent-stats .ux-result-card{padding:16px}.ux-parent-stats strong{font-size:20px}.ux-parent-actions .ux-action-context{display:none}dialog.rptm{width:calc(100% - 20px);max-height:calc(100dvh - 20px);height:calc(100dvh - 20px);border-radius:18px}dialog.rptm .rptm-hd{padding:14px;gap:8px}dialog.rptm h2{font-size:19px}dialog.rptm .rptm-hd>div:first-child{flex:1 0 calc(100% - 60px)}dialog.rptm .rptm-hd>.sp{display:none}dialog.rptm .rptm-x{position:absolute!important;right:12px;top:12px}dialog.rptm .rptb{font-size:12px;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.ux-plan-options .ux-plan-option{transition:none}.ux-plan-options .ux-plan-option:hover{transform:none}}
+</style>
+<style id="ux-foundation">
+/* The field guide: a single reading order, quiet surfaces, and one clear next step. */
+:root{
+  --ux-ink:#203e3a;--ux-muted:#60756d;--ux-green:#236451;--ux-line:#dce6dc;
+  --ux-paper:#fffef9;--ux-gold:#f4c552;--ux-soft:#f0f5ed;--ux-shadow:0 8px 28px #2345360a;
+  --ink:var(--ux-ink);--sub:var(--ux-muted);--line:var(--ux-line);--tile:#f0f4ee;--lav:#edf4ed;
+  --shadow:var(--ux-shadow);--yellow:var(--ux-gold);
+}
+html,body{background:#f4f6ed;color:var(--ux-ink);font-weight:700}
+body{background:radial-gradient(ellipse at 8% 5%,#e2eee4,transparent 48%),radial-gradient(ellipse at 100% 100%,#f6edcf,transparent 42%),#f4f6ed}
+body::before{opacity:.12}
+body #stage[data-sc]{position:fixed;inset:0;left:0;top:0;width:100%;height:100%;height:100dvh;transform:none!important;overflow:auto;overscroll-behavior:contain;scrollbar-color:#bdcebd transparent}
+body #stage[data-sc] #app{position:relative;inset:auto;display:flex;flex-direction:column;width:100%;max-width:1280px;min-height:100%;height:auto;margin:0 auto;padding:24px 28px calc(var(--demo-dock-height) + 28px);gap:0}
+body #stage[data-sc=home] #app{padding:28px 36px calc(var(--demo-dock-height) + 28px)}
+button,input,a,summary{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #337c64;outline-offset:4px}
+.card{background:var(--ux-paper);border:1px solid var(--ux-line);box-shadow:var(--ux-shadow);border-radius:24px}
+body #stage .btn{height:auto;min-height:52px;max-width:100%;padding:13px 22px;border:1px solid #e1b446;border-radius:16px;background:var(--ux-gold);color:#45350f;box-shadow:0 3px 0 #d9ad3d;font:500 20px/1.2 var(--fd);white-space:normal;gap:12px;transition:background .15s,transform .15s,box-shadow .15s}
+body #stage .btn:hover{background:#ffda72;box-shadow:0 4px 0 #d9ad3d}
+body #stage .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9ad3d}
+body #stage .btn.ghost{border-color:#d5e1d5;background:var(--ux-paper);color:var(--ux-green);box-shadow:0 2px 0 #dce5d8;font-size:17px}
+body #stage .btn.ghost:hover{background:#edf5ec}
+body #stage .btn:disabled{opacity:.48;cursor:default;transform:none;box-shadow:none}
+.pill{box-shadow:none;border:1px solid var(--ux-line);background:#fffdf8}
+.mini,.lead{color:var(--ux-muted)}
+.game-hd{height:auto;min-height:57px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-bottom:17px;border-bottom:1px solid var(--ux-line)}
+.ux-context{margin-right:auto;min-width:150px}
+.ux-brandline{display:block;color:#6a8070;font:900 9px/1.3 var(--fb);letter-spacing:.18em;margin:0 0 4px 2px}
+.game-hd .title{height:auto;padding:0;gap:7px;border:0;background:none;box-shadow:none;color:var(--ux-ink);font:500 20px/1.2 var(--fd);white-space:normal}
+.game-hd .title .ic{height:27px;width:27px;border-radius:9px;background:#e8f0e2;font-size:16px}
+.game-hd .title .ic .shopimg{width:27px;height:27px}
+.game-metrics{gap:16px;align-items:center}
+.game-hd .game-metrics .pill.sm{padding:0;height:auto;border:0;background:none;box-shadow:none}
+.game-metrics .ux-round{font:800 11px/1.3 var(--fb);color:var(--ux-muted);display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.ux-round b{font:600 18px/1.1 var(--fd);color:var(--ux-ink)}
+.ux-round b span{font:700 13px var(--fb);color:var(--ux-muted)}
+.game-hd .game-metrics .coinp{padding:8px 13px;border:1px solid #e5dec5;background:#fffbec;border-radius:14px;gap:9px}
+.coinp .cp-c{gap:3px}.coinp .cp-c small{font:800 9px/1 var(--fb);letter-spacing:.04em;color:#897745}.coinp .cp-c b{font:600 21px/1 var(--fd);color:#53431b}
+.coinp .cp-c.cp-total b{font:500 17px/1 var(--fd);color:#6c745e}.coinp .cp-sep{height:25px;background:#e6dfcb;margin:0 4px}
+.game-hd .xpp{font:700 13px var(--fb);gap:6px;color:var(--ux-muted)}
+.game-hd .xpp b{font-size:15px;color:var(--ux-ink)}.game-hd .xpring{width:30px;height:30px}.game-hd .xpring>span{width:25px;height:25px}
+.game-help{margin-left:4px;gap:8px}.game-help .voice-open{border:1px solid #d6e2d5;background:var(--ux-paper);height:42px;font:800 13px var(--fb);color:var(--ux-green);padding:0 13px;box-shadow:none}
+.sndbtn{width:42px!important;height:42px!important;min-height:42px!important;min-width:42px!important;padding:0!important;justify-content:center;border-radius:13px!important;box-shadow:none!important}
+.ux-journey{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:18px 0 0}
+.ux-journey ol{list-style:none;display:flex;align-items:center;gap:0;margin:0;padding:0}
+.ux-journey li{display:flex;align-items:center;gap:7px;color:#7b8b7f;font:800 12px/1.25 var(--fb)}
+.ux-journey li+li::before{content:'';height:1px;width:28px;margin:0 12px;background:#d7e1d3}
+.ux-step-number{display:grid;place-items:center;width:24px;height:24px;border:1px solid #d8e2d4;border-radius:8px;font:900 10px var(--fb);background:#f8faf4}
+.ux-journey .is-current{color:var(--ux-green)}.is-current .ux-step-number{background:var(--ux-green);border-color:var(--ux-green);color:white}
+.is-done .ux-step-number{background:#e4eddf;border-color:#d3e0cb;color:var(--ux-green)}
+.ux-day-label{font:800 10px var(--fb);letter-spacing:.07em;text-transform:uppercase;color:#7d8c79;white-space:nowrap}
+.ux-pagehead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 19px}
+.ux-eyebrow{display:block;margin:0 0 6px;font:900 10px/1.3 var(--fb);letter-spacing:.13em;text-transform:uppercase;color:#66816f}
+.ux-pagehead h1{font:500 clamp(27px,3vw,36px)/1.15 var(--fd);letter-spacing:-.025em;text-align:left;color:var(--ux-ink);margin:0;outline:none}
+.ux-description{margin:8px 0 0;color:var(--ux-muted);font:700 14px/1.5 var(--fb);max-width:690px}
+.ux-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ux-section-heading h2{margin:0;color:var(--ux-ink);font:500 23px/1.2 var(--fd)}
+.ux-count{display:grid;place-items:center;min-width:27px;height:27px;border-radius:9px;background:#edf3e8;font:900 12px var(--fb);color:#65805d;padding:0 7px;white-space:nowrap}
+.ux-plan-reminder{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #e7dec0;background:#fff9e7;border-radius:13px;margin:-6px 0 16px;font:700 13px/1.4 var(--fb);color:#7b6942}
+.ux-plan-reminder>span:first-child{color:#b88a23;font-size:20px}.ux-plan-reminder strong{color:#514d31}
+.fd-town{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;margin:0;align-items:start}
+.fd-map{min-width:0;padding:8px;background:var(--ux-paper);border:1px solid var(--ux-line);border-radius:25px;box-shadow:var(--ux-shadow);overflow:hidden}
+.ux-map-label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 9px 12px;color:var(--ux-muted);font:800 11px/1.3 var(--fb)}
+.ux-map-label>span:first-child{display:flex;align-items:center;gap:7px;color:#466c53}.ux-map-label>span:last-child{font-weight:700;color:#8a9b8a}
+.ux-live-dot{width:6px;height:6px;border-radius:50%;background:#75a273;box-shadow:0 0 0 3px #edf3e7}
+.fd-map .town{width:100%!important;max-width:none;border:0;border-radius:18px;box-shadow:none}.fd-map .town .coachlayer{display:none}
+.fd-desk{display:grid;gap:14px;padding:8px 0 0;min-width:0}.fd-desk .ux-eyebrow{font-size:9px;margin-bottom:4px}
+.fd-shop-list{display:grid;grid-template-columns:1fr;gap:9px}
+.fd-shop{display:grid;grid-template-columns:46px minmax(0,1fr) 15px;gap:10px;align-items:center;min-height:77px;padding:10px;border:1px solid #dce5d7;background:#fffefb;border-radius:16px;box-shadow:0 2px 0 #e7ebdf;color:var(--ux-ink);transition:border-color .15s,background .15s,transform .15s}
+.fd-shop:hover{background:#f0f7e9;border-color:#9abb9c;transform:translateY(-2px)}
+.fd-shop .shopimg{border-radius:12px}.fd-shop strong{font:500 18px/1.2 var(--fd);color:var(--ux-ink)}.fd-shop small{font:700 11px/1.3 var(--fb);color:#7a8977;margin-top:4px}
+.ux-shop-arrow{color:#80977b;font-size:17px}.ux-shop-state{display:block;font:800 10px/1.4 var(--fb);color:var(--ux-green);margin-top:4px}
+.fd-townnote{padding:13px 14px;border:1px solid #dce7d7;border-radius:16px;background:#eaf1e4}.fd-townnote strong{font:500 18px var(--fd);color:#385c40}.fd-townnote p{font:700 12px/1.5 var(--fb);color:#64795f;margin-top:6px}
+.fd-saved{padding:13px 14px;border:1px solid #e7dec1;border-radius:16px;background:#fffbec;color:#756746;font:700 12px/1.5 var(--fb)}
+.fd-saved summary{cursor:pointer;min-height:26px;align-content:center}.fd-saved ul{max-height:150px;margin:9px 0 0;padding-left:17px}.fd-empty{color:#7b806a}
+body #stage[data-sc] :is(.hint,.game-actions){position:static;left:auto;right:auto;bottom:auto;display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 0;padding:15px 17px;border:1px solid var(--ux-line);border-radius:20px;background:var(--ux-paper);box-shadow:var(--ux-shadow);z-index:17}
+body #stage[data-sc] :is(.fd-town-actions,.fd-worldfoot,.fd-evening-actions,.ux-review-actions){position:sticky;bottom:calc(var(--demo-dock-height) + 10px);box-shadow:0 8px 24px #27452e0d;flex-wrap:nowrap}
+.fd-town-actions .ux-action-summary{margin-right:auto;min-width:0}.ux-action-summary .ux-eyebrow{margin-bottom:4px;font-size:9px}
+.fd-town-actions .tsum{display:block!important;margin:0;padding:0;max-width:100%;border-radius:0;background:none;box-shadow:none;font:700 12px/1.4 var(--fb);color:#6b806a}
+.ux-action-note{flex:1;margin:0;font:700 12px/1.5 var(--fb);color:#82917f;text-align:center}
+.ux-review-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}.fd-rpanel{margin:0;padding:24px;border-radius:23px;box-shadow:var(--ux-shadow)}
+.ux-choice-list{list-style:none!important;margin:17px 0 0!important;padding:0!important;max-height:none!important;overflow:visible!important}
+.ux-choice-list li{display:flex;align-items:center;gap:13px;padding:16px 0!important;border-top:1px solid var(--ux-line)}.ux-choice-list .shopimg{border-radius:12px}
+.ux-choice-info{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.ux-choice-info strong{font:500 20px var(--fd)}.ux-choice-info>span{font:700 12px var(--fb);color:var(--ux-muted)}
+.ux-prediction{font:800 12px var(--fb);white-space:nowrap;padding:7px 11px;border-radius:9px;background:#f1f5ef}.ux-prediction.is-missing{color:#92722e;background:#fff5d6}
+.ux-text-button{min-height:44px;min-width:44px;padding:7px;background:none;border:0;color:var(--ux-green);font:900 12px var(--fb);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ux-review-aside{display:grid;gap:15px}.ux-wallet-card{border:1px solid #d2e1cf;background:#edf4e7;border-radius:23px;padding:23px}.ux-wallet-card p{font:700 12px/1.5 var(--fb);color:#6d8065;margin:16px 0 0}
+.ux-wallet-equation{display:flex;align-items:center;gap:17px;margin-top:19px}.ux-wallet-equation>div{flex:1}.ux-wallet-equation small{display:block;font:800 10px var(--fb);color:#72836b;margin-bottom:6px}.ux-wallet-equation strong{font:500 33px/1.1 var(--fd);color:var(--ux-green)}.ux-wallet-equation>span{color:#9aae8c;font-size:24px}
+.ux-inline-notice{padding:12px 14px;border-radius:12px;background:#fff5d8;color:#866923;font:700 13px/1.5 var(--fb)}
+.ux-observe-empty{text-align:center;padding:30px 20px}.ux-observe-empty>span{font-size:38px}.ux-observe-empty h3{font:500 25px var(--fd);margin:14px 0 8px}.ux-observe-empty p{max-width:350px;margin:auto;font-size:14px}
+body #stage[data-sc=world] .worldin.wfull{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.9fr);align-items:start;gap:22px;height:auto;margin:0;padding:0;overflow:visible}
+body #stage[data-sc=world] .worldin .scene{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1.22;border:6px solid var(--ux-paper);border-radius:25px;overflow:hidden;box-shadow:var(--ux-shadow)}
+.worldin .scene.dim{filter:none}.worldin .scene .cluel{display:none!important}
+.ux-scene-caption{position:absolute;inset:auto 15px 15px;background:#fffef4eF;border:1px solid #ffffff90;border-radius:15px;padding:13px 16px;backdrop-filter:blur(12px);color:#416341}
+.ux-scene-caption>span{display:block;font:900 9px var(--fb);letter-spacing:.12em;margin-bottom:5px;color:#7c8c6f}.ux-scene-caption strong{font:500 19px var(--fd)}
+body #stage[data-sc=world] .worldin :is(.paper.floatp,.ivpanel.winv,.aiq,.pp-open){position:relative;inset:auto;grid-column:2;grid-row:1;width:100%;min-width:0;max-height:none;margin:0;transform:none;rotate:none;order:0;box-shadow:var(--ux-shadow)!important;animation:none!important}
+body #stage[data-sc=world] .worldin.has-clue :is(.paper.floatp,.pp-open){display:none}
+.paper.floatp{padding:21px 22px 22px;border:1px solid #e4dfc9;border-radius:20px;background:#fffdf3;gap:0}.paper::before{display:none}
+.pp-mast{font-size:25px;padding:0 30px 9px 0;border-bottom:3px double #bcb89e;color:#46513a}
+.pp-sub{font-size:9px;color:#92917a;border-color:#dedcc8;padding-top:7px;gap:7px;flex-wrap:wrap}.pp-head{font-size:26px;line-height:1.16;margin-top:17px;color:#3f4934}.pp-ic{font-size:28px}.pp-lead{color:#8b886c;font-size:12px;margin-top:8px}
+.pp-cols{border-color:#e5e1c9;margin-top:15px;padding-top:13px;gap:16px}.pp-k{font-size:9px;color:#938c6c}.pp-v{font:500 21px var(--fd);color:#576341;margin-top:5px}.pp-t{font:700 12px/1.5 var(--fb);color:#7d8067;margin-top:5px}
+.fd-save{margin-top:13px;min-height:42px;font-size:12px;border-color:#d9ddc6;background:#fcfcf3;color:#648053;border-radius:11px;box-shadow:none}.fd-save[aria-pressed=true]{background:#e5eed9;border-color:#b5c9a5;color:#3d6535}
+.ux-clue-stack{margin:19px 0 0;padding-top:15px;border-top:1px solid #e5e1c9}.ux-clue-stack .ux-eyebrow{font-size:9px;color:#8b896f}
+.fd-clue{display:flex;align-items:center;gap:10px;text-align:left;min-height:51px;border-color:#e3e0cd;border-radius:11px;background:#fffef8;font:700 12px/1.35 var(--fb);color:#5b6d50;padding:10px 11px;margin-top:7px}.fd-clue>span:nth-child(2){flex:1}.ux-clue-number{color:#9ca889;font:900 10px var(--fb)}
+.fd-cluelist{font-size:12px;color:#7c8068;margin-top:9px}.fd-cluelist summary{min-height:40px!important}.fd-cluelist>div{padding:0 0 8px;line-height:1.5}
+.pp-x{width:36px;height:36px;background:#f0f2e7;color:#7b896a;border-radius:10px;font-size:16px}.paper .pp-x{right:14px;top:15px}.pp-open{padding:24px;min-height:100px;border:1px dashed #bdcdb4;border-radius:20px;background:#fffdf4;color:var(--ux-green);font:500 22px var(--fd)}
+.ivpanel.winv{padding:22px!important;border-radius:22px;border:1px solid var(--ux-line);gap:12px;background:var(--ux-paper)}
+.iv-head{padding-right:28px;gap:12px}.iv-head .shopimg{border-radius:14px}.iv-head .ux-eyebrow{font-size:9px;margin-bottom:4px}.ivpanel .iv-head .iv-shop-name{font:500 25px/1.15 var(--fd)!important}.iv-head .mini{font:700 12px var(--fb);margin-top:5px}
+.ux-invest-balance{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#edf4e7;border:1px solid #dce7d3;border-radius:13px;font:800 12px var(--fb);color:#648056}.ux-invest-balance strong{font:500 25px var(--fd);color:var(--ux-green)}
+.ivnews{margin:0!important;padding:9px 11px!important;border:1px solid var(--ux-line)!important;border-radius:11px!important;background:#fafbf3!important;font-size:11px!important;box-shadow:none!important}.ivnews b{font-weight:800}
+.lotb{margin:0!important;padding:10px 12px!important;border:1px dashed #d5deca;border-radius:12px;background:#fbfcf6}.lotb-t{font:800 10px var(--fb);text-transform:uppercase;letter-spacing:.07em;color:#8a977e}.lotb-s{font:700 11px/1.5 var(--fb);color:#7d8d72;margin-top:4px}.lotauto{background:#edf1e6;color:#7a8a68;font-size:9px}
+.iv2{padding:14px;background:#f3f6ed;border:1px solid #e4e9d9;border-radius:15px}.iv2.go{border-color:#c9d9b8;background:#eff5e6}.iv2-t{font:800 13px var(--fb);color:#425e3f;gap:8px}.ux-control-number{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#e1ead5;font:900 11px var(--fb);color:#688554}.iv2-row{margin-top:13px;gap:12px}
+.ux-control-help{margin:8px 0 0;color:#7d8c73;font:700 11px/1.5 var(--fb)}.ux-clear-help{text-align:center;font-size:10px}.iv2 .xpchip{font-size:9px;padding:4px 6px;background:#f8efcc;color:#947a30;white-space:nowrap}
+.ivpanel .simf{display:flex;flex-direction:row;gap:6px;padding:0;border:0}.ivpanel .simf::before{display:none}.ivpanel .simf button{min-width:44px;min-height:44px;width:44px;height:44px;border:1px solid #d2dfc7;border-radius:11px;font:500 25px var(--fd);background:#fffef9;color:#4b7542;box-shadow:0 2px 0 #dfe8d4}.ivpanel .simf button:disabled{opacity:.4;box-shadow:none}
+.ivpanel .predb{min-height:52px;height:52px;font:500 19px var(--fd);border-radius:12px;gap:7px;border-width:2px}.predb.u{background:#fff0eb;color:#be5d4c}.predb.d{background:#eaf1fd;color:#4974ac}.predb.u.on{border-color:#d0715b;box-shadow:0 0 0 2px #f8ddd3}.predb.d.on{border-color:#6b8ebf;box-shadow:0 0 0 2px #dbe5f6}
+.ux-other-shops{padding-top:8px;border-top:1px solid var(--ux-line)}.ux-other-shops .ux-eyebrow{font-size:9px}.wshops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.wsh{min-width:0;min-height:67px;padding:7px 3px;display:flex;flex-direction:column;gap:4px;border:1px solid var(--ux-line);border-radius:11px;background:#fffef9;color:#78906d}.wsh.on{background:#edf4e5;border-color:#9fb68f}.wsh .shopimg{width:28px;height:28px}.wsh .wsh-n{font:800 9px var(--fb);white-space:normal}.wsh small{font:700 9px var(--fb);color:#8c9b80}
+.aiq.hintcard{padding:24px;border:1px solid var(--ux-line);border-radius:21px;background:var(--ux-paper);min-height:280px}.aiq-q{font:500 23px/1.3 var(--fd)!important;color:var(--ux-ink)}.hc-tag{background:#edf4e7;color:#638055}.aiq-fb{font:700 14px/1.6 var(--fb);flex-direction:column;align-items:stretch;gap:16px;padding:16px;background:#f0f5e9!important}.aiq-next{min-height:44px;background:var(--ux-green);color:white;font-size:13px}
+.fd-worldfoot .ctrl,.fd-worldfoot .sp{display:none!important}
+.fd-evening{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start;gap:20px;margin:0}.fd-evening>.town{width:100%!important;max-width:none;border:6px solid var(--ux-paper);border-radius:25px;box-shadow:var(--ux-shadow)}
+.fd-evening .mapbubble{display:none}.fd-evening :is(.scroll,.sc-show){position:relative;inset:auto;width:100%;margin:0;transform:none;filter:none;max-height:none;overflow:visible}.fd-evening .rod{display:none}.fd-evening .sheet{max-height:none;animation:none;background:var(--ux-paper);border:1px solid var(--ux-line);border-radius:21px;padding:18px}.fd-evening .sc-mast{font-size:22px!important}.fd-evening .sc-sub{font-size:10px;line-height:1.6;margin-top:5px}.fd-evening .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:13px 0}.fd-evening .sr-ic{display:none}.fd-evening .sr-main{display:contents}.fd-evening .sr-name{grid-column:1;grid-row:1;font-size:16px!important}.fd-evening .sr-chg{grid-column:2;grid-row:1;font-size:20px!important}.fd-evening .sr-why{grid-column:1/-1;font-size:11px;line-height:1.5}.fd-evening .sc-hide{min-height:44px;border-radius:10px;border:1px solid var(--ux-line);background:#f5f8ef;color:#6e8464;margin-top:9px;font:800 12px var(--fb)}
+body #stage[data-sc] .fd-evening-actions{margin-left:auto;align-self:stretch;justify-content:flex-end}.fd-evening-actions>[role=status]{padding:12px;color:var(--ux-muted);font:700 14px var(--fb)}
+.rfwrap{height:auto;min-height:400px}.rfr{overflow:visible}.rfo{border-radius:13px;border-color:var(--ux-line);background:var(--ux-paper)}.rfo.on{border-color:#a3bc8c;background:#f1f6e7}
+#toast{position:fixed;top:auto;bottom:calc(var(--demo-dock-height) + 90px);left:50%;max-width:min(90vw,560px);padding:13px 19px;border-radius:13px;background:#294f41;font:800 13px/1.5 var(--fb);box-shadow:0 8px 25px #203e3a22;z-index:55;text-align:center}
+#mega-demo-status{left:16px;right:16px;bottom:max(9px,env(safe-area-inset-bottom));width:fit-content;max-width:calc(100% - 32px);padding:5px 7px 5px 12px;border-color:#d6e0d0;border-radius:13px;background:#f9fbf3f5;font:800 10px/1.4 var(--fb);color:#7d9076;box-shadow:0 3px 15px #27452e08;backdrop-filter:blur(16px)}
+#mega-demo-status #mega-demo-usb,#mega-demo-status #f-tools{font:800 10px var(--fb);min-height:36px;min-width:44px;padding:7px 10px;border-radius:9px;color:#68815b;background:#f0f5e8;border-color:#dce5d2}
+#town-voice{border-radius:25px;color:var(--ux-ink)}#town-voice .voice-heading h2{font-weight:500}#town-voice button{border-radius:12px}.f-voice-samples button{border:1px solid var(--ux-line)}
+@media(min-width:1500px){body #stage[data-sc] #app{padding-top:34px}.ux-pagehead{margin-top:30px;margin-bottom:24px}}
+@media(max-width:1050px){
+  body #stage[data-sc] #app{padding:20px 22px calc(var(--demo-dock-height) + 25px)}
+  .game-hd{gap:12px}.game-metrics{gap:12px}.game-help{gap:6px;margin-left:0}.game-hd .game-help .voice-open{font-size:12px;padding-inline:10px}
+  .fd-town{grid-template-columns:minmax(0,1fr) 218px;gap:16px}.fd-shop{grid-template-columns:38px minmax(0,1fr) 12px;gap:8px;min-height:70px}.fd-shop .shopimg{width:38px;height:38px}.fd-shop strong{font-size:16px}
+  .ux-review-grid{grid-template-columns:minmax(0,1fr) 295px}.ux-review-actions .ux-action-note{display:none}
+  body #stage[data-sc=world] .worldin.wfull{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:16px}
+  .ux-day-label{display:none}.ux-pagehead h1{font-size:30px}.ux-pagehead{margin-top:20px}
+  .fd-evening{grid-template-columns:minmax(0,1fr) 285px;gap:16px}
+}
+@media(max-width:760px),(orientation:portrait) and (pointer:coarse){
+  .fd-town{grid-template-columns:minmax(0,1fr);gap:17px}.fd-desk{padding:0;grid-template-columns:minmax(0,1fr)}.fd-shop-list{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-shop{min-height:77px;grid-template-columns:42px minmax(0,1fr) 14px}.fd-shop .shopimg{width:42px;height:42px}.fd-shop strong{font-size:17px}
+  .fd-townnote{padding:13px 16px}.fd-townnote .ux-eyebrow{margin-bottom:5px}.fd-townnote p{margin:5px 0 0}.fd-map .town{max-width:none}
+  .ux-review-grid{grid-template-columns:1fr}.ux-review-aside{grid-template-columns:1fr 1fr;align-items:start}
+  body #stage[data-sc=world] .worldin.wfull{grid-template-columns:minmax(0,1fr)}
+  body #stage[data-sc=world] .worldin .scene{aspect-ratio:2.1}
+  body #stage[data-sc=world] .worldin :is(.paper.floatp,.ivpanel.winv,.aiq,.pp-open){grid-column:1;grid-row:auto}
+  .paper.floatp{padding:22px}.fd-evening{grid-template-columns:1fr}.fd-evening .scroll{max-height:none;overflow:visible}
+  .rfwrap{flex-direction:column}.rfwrap>.rfl{width:100%}
+}
+@media(max-width:600px){
+  body #stage[data-sc] #app,body #stage[data-sc=home] #app{padding:16px 16px calc(var(--demo-dock-height) + 20px)}
+  .game-hd{gap:13px 10px;padding-bottom:15px}.ux-context{flex:1;min-width:0}.game-hd .title{font-size:18px}.ux-brandline{font-size:8px}.game-help{order:1;margin-left:auto}.game-help .voice-open{height:38px;font-size:11px;min-height:38px!important;min-width:auto!important;padding-inline:10px}.sndbtn{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}.game-metrics{order:2;width:100%;gap:13px}.game-hd .game-metrics .coinp{padding:7px 11px;margin-left:auto}.game-hd .xpp{gap:4px}.game-hd .xpring{width:26px;height:26px}.game-hd .xpring>span{width:22px;height:22px}.game-hd .xpp b{font-size:13px}.game-hd .xpp small{font-size:9px}.coinp .cp-c b{font-size:19px}.coinp .cp-c.cp-total b{font-size:16px}
+  .ux-journey{margin-top:16px}.ux-journey ol{justify-content:space-between;width:100%}.ux-journey li{font-size:9px;gap:5px;flex:1;line-height:1.4}.ux-journey li+li::before{width:9px;margin:0 8px 0 1px}.ux-step-number{width:21px;height:21px;flex:none;font-size:9px;border-radius:7px}
+  .ux-pagehead{margin:20px 0 16px}.ux-pagehead h1{font-size:29px}.ux-description{font-size:12px;line-height:1.6;margin-top:8px}.ux-eyebrow{font-size:9px}
+  .fd-map{padding:6px;border-radius:20px}.ux-map-label{font-size:9px;padding:6px 6px 11px}.fd-map .town{border-radius:14px}
+  .fd-shop{grid-template-columns:34px minmax(0,1fr);gap:7px;padding:10px 9px;border-radius:13px;min-height:72px}.fd-shop .shopimg{width:34px;height:34px}.fd-shop strong{font-size:16px}.fd-shop small{font-size:9px}.ux-shop-arrow{display:none}.ux-shop-state{font-size:9px}.ux-section-heading h2{font-size:22px}
+  body #stage[data-sc] :is(.hint,.game-actions){padding:11px;border-radius:17px;gap:8px;margin-top:16px}
+  body #stage[data-sc] :is(.fd-town-actions,.fd-worldfoot,.fd-evening-actions,.ux-review-actions){bottom:calc(var(--demo-dock-height) + 8px)}
+  body #stage .btn{min-height:49px;padding:12px 15px;font-size:17px;border-radius:13px;gap:9px}body #stage .btn.ghost{font-size:14px;padding-inline:12px}
+  .fd-town-actions .ux-action-summary{display:none}.fd-town-actions .btn{width:100%}.ux-action-note{display:none}.fd-worldfoot{justify-content:space-between}.fd-worldfoot .btn{flex:1;min-width:0}
+  .ux-review-aside{grid-template-columns:1fr}.fd-rpanel{padding:18px}.ux-choice-list li{gap:10px;flex-wrap:wrap}.ux-choice-info{min-width:150px}.ux-choice-info strong{font-size:19px}.ux-choice-list .shopimg{width:38px;height:38px}.ux-prediction{margin-left:48px}.ux-text-button{margin-left:auto}.ux-wallet-equation strong{font-size:32px}
+  body #stage[data-sc=world] .worldin .scene{aspect-ratio:2.1;border-width:4px;border-radius:19px}.ux-scene-caption{inset:auto 9px 9px;padding:9px 12px;border-radius:11px}.ux-scene-caption>span{font-size:8px;margin-bottom:4px}.ux-scene-caption strong{font-size:15px}
+  .paper.floatp{padding:19px;border-radius:18px}.pp-mast{font-size:24px}.pp-head{font-size:25px}.pp-sub{font-size:8px}.fd-clue{font-size:12px}.ivpanel.winv{padding:17px!important;border-radius:18px}.iv2 .xpchip{font-size:8px}.iv2-t{font-size:12px;gap:6px}.ivpanel .simf button{width:44px;min-width:44px}.iv-head .iv-shop-name{font-size:24px!important}
+  #mega-demo-status{left:10px;right:10px;bottom:max(7px,env(safe-area-inset-bottom));max-width:calc(100% - 20px);font-size:9px;padding:6px 7px 6px 10px;gap:6px}#mega-demo-status #mega-demo-usb,#mega-demo-status #f-tools{min-height:36px;font-size:9px;padding:6px 9px}
+  .ux-plan-reminder{font-size:12px;margin-top:0}.fd-evening .sheet{padding:16px}.ux-review-actions .btn{flex:1}
+}
+/* Keep the decision controls in the reading flow, above the next action. */
+body #stage[data-sc] :is(.fd-town-actions,.fd-worldfoot,.fd-evening-actions,.ux-review-actions){position:static;bottom:auto}
+body #stage[data-sc] h1[tabindex="-1"]:focus{outline:none}
+.game-hd{padding-bottom:12px}.ux-journey{margin-top:14px}.ux-pagehead{margin-top:18px;margin-bottom:17px}
+body #stage[data-sc=world] .ux-pagehead h1{font-size:32px}
+.ux-other-shops{padding-top:0}.ux-other-shops summary{min-height:44px;align-content:center;font:800 11px var(--fb);color:#728567;cursor:pointer;line-height:44px}
+.ivnews{min-height:44px}.fd-save{min-height:44px}
+body #stage .sndbtn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+body #stage .game-help .voice-open{min-height:44px!important}
+body #stage .pp-x{min-width:44px;min-height:44px}.ux-home-tools>button:not(.sndbtn){min-height:44px}.ux-story-family .ux-text-button{min-height:44px}
+#mega-demo-status #mega-demo-usb,#mega-demo-status #f-tools{min-height:44px}
+.worldin .scene.dim>.ux-scene-caption{filter:none}.worldin .scene.dim>.wimg{filter:brightness(.96) saturate(.9)}
+@media(min-width:1051px) and (min-height:640px){
+  body #stage[data-sc=town] .fd-map>.town{max-width:max(600px,calc((100dvh - var(--demo-dock-height) - 330px)*1.76));margin:auto}
+  body #stage[data-sc=town] .fd-town{align-items:start}
+}
+@media(max-width:600px){
+  .fd-desk>.ux-section-heading,.fd-rpanel>.ux-section-heading{flex-direction:row;align-items:center}
+  .ux-pagehead{margin-top:18px;margin-bottom:16px}body #stage[data-sc=world] .ux-pagehead h1{font-size:28px}
+  body #stage[data-sc=world] .worldin .scene{aspect-ratio:2.6}.ux-scene-caption{padding:8px 10px}.ux-scene-caption>span{display:none}.ux-scene-caption strong{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portal .scene,.portal .side,.zw.zin,.zw.zout,.wimg img,.anim *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body class="proto-off">
 <div id="stage">
@@ -1190,7 +1695,7 @@ canvas.rainfx{position:absolute;left:0;top:0;width:880px;height:500px;pointer-ev
     <div role="status"><strong id="board-voice-phase"></strong><p id="board-voice-text"></p></div>
     <button id="board-voice-close" type="button" aria-label="Close Momo’s captions">✕</button>
   </aside>
-  <div id="app"></div><div id="toast"></div>
+  <div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
 </div>
 <dialog id="town-voice" aria-labelledby="voice-heading" lang="en-US">
   <div class="voice-heading"><h2 id="voice-heading"><span data-momo-icon aria-hidden="true"></span>Ask Momo</h2><button type="button" id="voice-close" aria-label="Close conversation">✕</button></div>
@@ -1368,11 +1873,11 @@ function saveUids(){ try{ localStorage.setItem(UID_KEY,JSON.stringify(S.uids)); 
 const S = {
   xp:loadGrow().xp, stage:loadGrow().stage, xpGain:0, levelUp:null,
   screen:'home', uids:loadUids(),
-  name:'', avatar:0, know:1, qi:0, qSel:0, qShown:false, qScore:0, level:0, rec:0,
+  name:'', avatar:0, know:1, qi:0, qSel:null, qShown:false, qScore:0, level:0, rec:0,
   start:100, cash:100, round:1, price:[100,100,100,100], ph:[[100],[100],[100],[100]], hold:[0,0,0,0],
   tgt:[0,0,0,0], pred:[0,0,0,0], cur:-1, field:'floors', focus:-1,
   evening:false, chg:null, before:null, res:null, animDone:false, w0:0, sold:0, surprise:null,
-  world:-1, ret:'town', zoomBack:-1, avatarShop:-1, reflect:0, plan:null, hist:[],
+  world:-1, ret:'town', zoomBack:-1, avatarShop:-1, reflect:null, plan:null, hist:[],
 };
 const L_ = () => LEVELS[S.level];
 const maxRound = () => L_().rounds;
@@ -1668,55 +2173,205 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" aria-hi
 const townSprite = (variant,size) => `<use href="#town-avatar-${variant}" x="${-size/2}" y="${-size}" width="${size}" height="${size}"/>`;
 const residentVariant = index => 1+index%3;
 
-// Each path follows a stone walkway and doubles back at the end.
+// Sample the stone walkways once, so every resident moves by distance rather than
+// a fixed animation duration. Gentle curves keep the corners of the paths soft.
 function townWalkPath(...points){
   const [x,y]=points[0];
-  return {x,y,path:'M'+points.concat(points.slice(0,-1).reverse()).map(point=>point.join(' ')).join(' L'),
-    face:points[1][0]<x?-1:1};
+  const samples=[{x,y,s:0}];
+  let length=0;
+  for(let i=0;i<points.length-1;i++){
+    const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
+    const steps=Math.max(12,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/2));
+    for(let j=1;j<=steps;j++){
+      const t=j/steps,t2=t*t,t3=t2*t;
+      const at=k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3);
+      const px=at(0),py=at(1),last=samples[samples.length-1];
+      length+=Math.hypot(px-last.x,py-last.y);
+      samples.push({x:px,y:py,s:length});
+    }
+  }
+  return {x,y,samples,length};
+}
+function townWalkPoint(route,distance,lane=0){
+  const a=route.samples;
+  let lo=0,hi=a.length-1;
+  while(lo+1<hi){const m=(lo+hi)>>1;if(a[m].s<distance)lo=m;else hi=m;}
+  const p=a[lo],q=a[hi],span=q.s-p.s,t=Math.max(0,Math.min(1,span?(distance-p.s)/span:0));
+  const dx=q.x-p.x,dy=q.y-p.y,n=Math.hypot(dx,dy)||1;
+  return {x:p.x+dx*t-dy/n*lane,y:p.y+dy*t+dx/n*lane,dx:dx/n,dy:dy/n};
 }
 const TOWN_WALK_PATHS=[
-  townWalkPath([344,252],[368,231],[406,225]),
-  townWalkPath([491,229],[516,246],[524,265]),
-  townWalkPath([322,272],[292,284],[272,291]),
-  townWalkPath([244,306],[200,314]),
-  townWalkPath([520,302],[600,326],[700,352],[770,380],[792,394]),
-  townWalkPath([556,264],[614,282]),
-  townWalkPath([436,222],[440,190]),
-  townWalkPath([330,384],[352,397]),
-  townWalkPath([500,378],[534,396]),
+  townWalkPath([337,258],[359,242],[385,232],[410,225]),
+  townWalkPath([486,229],[511,245],[530,263],[551,275]),
+  townWalkPath([327,276],[296,289],[265,301],[235,312],[203,319]),
+  townWalkPath([180,327],[203,332],[227,326],[249,315]),
+  townWalkPath([528,306],[587,324],[644,341],[698,359],[752,382],[786,399]),
+  townWalkPath([552,269],[578,279],[606,289],[625,300]),
+  townWalkPath([416,235],[430,219],[439,204]),
+  townWalkPath([330,383],[351,394],[371,401]),
+  townWalkPath([498,378],[519,391],[527,396]),
+  townWalkPath([314,282],[334,272],[351,258],[366,246]),
+  townWalkPath([470,230],[490,240],[509,254],[523,272]),
 ];
-const PLAZA_WALK=townWalkPath([382,286],[412,298],[454,299],[488,291],[512,279]);
+// The player's routes share a starting point outside the fountain. A new shop
+// destination is reached along these paths, without jumping across the map.
+const PLAZA_WALK=townWalkPath([490,288],[511,275],[519,259],[502,243]);
 const SHOP_WALKS=[
-  townWalkPath([425,211],[409,225],[384,232]),
-  townWalkPath([604,283],[576,276],[551,265]),
-  townWalkPath([237,306],[271,294],[303,281]),
-  townWalkPath([526,394],[512,384],[499,377]),
+  townWalkPath([490,288],[510,276],[517,255],[493,238],[468,226],[440,219],[410,226],[386,238]),
+  townWalkPath([490,288],[520,280],[550,269],[579,280],[606,291]),
+  townWalkPath([490,288],[512,271],[500,247],[467,229],[426,225],[388,233],[350,255],[318,277],[280,296],[244,310]),
+  townWalkPath([490,288],[525,307],[547,334],[554,359],[545,382],[526,394]),
 ];
-function townWalker(route,variant,size,motion,seconds,offset=0){
-  const player=variant===0, attrs=`dur="${seconds.toFixed(1)}s" begin="${offset.toFixed(1)}s" repeatCount="indefinite"`;
-  return `<g class="${player?'town-player':'town-resident'}" data-variant="${variant}" ${motion?'':`transform="translate(${route.x} ${route.y})"`}>
-    <ellipse cy="1" rx="${size*.37}" ry="${size*.115}" fill="#302a3e" opacity=".3"/>${player?`<ellipse cy="1" rx="${size*.4}" ry="${size*.13}" fill="none" stroke="#647ade" stroke-width="2"/>`:''}
-    <g class="${motion?'town-stride':''}" style="--stride-offset:${(offset%1).toFixed(2)}s"><g transform="scale(${route.face} 1)">
-      ${townSprite(variant,size)}
-      ${motion?`<animateTransform attributeName="transform" type="scale" values="${route.face} 1;${-route.face} 1;${route.face} 1" keyTimes="0;.5;1" calcMode="discrete" ${attrs}/>`:''}
-    </g></g>
-    ${player?`<g><path d="M-4 8 L0 3 L4 8 Z" fill="#293b7d"/><rect x="-25" y="7" width="50" height="22" rx="11" fill="#293b7d" stroke="#fff" stroke-width="1.5"/><text x="0" y="22.5" fill="#fff" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="15" font-weight="900">You</text></g>`:''}
-    ${motion?`<animateMotion ${attrs} path="${route.path}"/>`:''}
+function townWalker(route,variant,size,motion,speed,index,scene){
+  const player=variant===0,id=player?'player':`resident-${index}`;
+  const state=TownMotion.actor(scene,id,{route,size,speed,motion,player,index});
+  return `<g class="${player?'town-player':'town-resident'}" data-variant="${variant}" data-walker-id="${id}" transform="translate(${state.x.toFixed(2)} ${state.y.toFixed(2)})">
+    <ellipse class="town-shadow" cy="1" rx="${size*.34}" ry="${size*.1}" fill="#354032" opacity=".2"/>
+    <g class="town-depth"><g class="town-body"><g class="town-facing" transform="scale(${state.face.toFixed(3)} 1)">${townSprite(variant,size)}</g></g>
+    ${player?`<g class="town-player-label"><path d="M-4 8 L0 3 L4 8 Z" fill="#293b7d"/><rect x="-23" y="7" width="46" height="21" rx="10.5" fill="#293b7d" stroke="#fff" stroke-width="1.5"/><text x="0" y="22" fill="#fff" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="14" font-weight="900">You</text></g>`:''}</g>
   </g>`;
 }
 function townCharacters(st,preview){
-  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const crowd={boom:16,recover:12,slow:8,bust:4}[st.mood];
-  const pace={boom:.85,recover:1,slow:1.25,bust:1.6}[st.mood];
-  const count=motion?crowd:Math.min(crowd,TOWN_WALK_PATHS.length);
-  const residents=Array.from({length:count},(_,i)=>{
-    const seconds=(15+i%5*3)*pace;
-    return townWalker(TOWN_WALK_PATHS[i%TOWN_WALK_PATHS.length],residentVariant(i),27+i%4,motion,seconds,-seconds*(i*0.173%1));
+  const motion=TownMotion.enabled(),scene=preview?'preview':'game';
+  const crowd={boom:11,recover:9,slow:6,bust:4}[st.mood]||6;
+  const pace={boom:1.04,recover:1,slow:.9,bust:.8}[st.mood]||1;
+  const residents=Array.from({length:crowd},(_,i)=>{
+    const speed=(8.5+(i*1.73%3.8))*pace;
+    return townWalker(TOWN_WALK_PATHS[i],residentVariant(i),27+i%4,motion,speed,i,scene);
   }).join('');
   const route=(!preview&&SHOP_WALKS[S.avatarShop])||PLAZA_WALK;
-  const player=townWalker(route,0,48,motion,route===PLAZA_WALK?27:19);
-  return `<svg class="town-characters" width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="Your blue-hatted avatar and the town residents">${residents}${player}</svg>`;
+  const player=townWalker(route,0,44,motion,11.2,-1,scene);
+  return `<svg class="town-characters" data-scene="${scene}" width="${MAP_W}" height="${MAP_H}" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="Your blue-hatted avatar and the town residents">${residents}${player}</svg>`;
 }
+
+// Keep each walker's position outside the DOM: updating a choice, the weather,
+// or the map must not restart everybody's walk. Only visible maps use a frame.
+const TownMotion=(()=>{
+  const states=new Map(),preference=matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced=preference.matches,actors=[],frameId=0,lastTime=0;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const approach=(from,to,amount)=>from+clamp(to-from,-amount,amount);
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{entry.target._townVisible=entry.isIntersecting;});
+    start();
+  });
+  function actor(scene,id,options){
+    const key=scene+':'+id;
+    let state=states.get(key);
+    if(!state){
+      const random=rnd((options.index+3)*7919),phase=options.player ? .14 : .12+random()*.76;
+      const direction=options.player?1:random()>.5?1:-1,lane=options.player?0:(random()-.5)*5;
+      const point=townWalkPoint(options.route,options.route.length*phase,lane);
+      const face=Math.abs(point.dx)>.12?Math.sign(point.dx)*direction:1;
+      state={...options,route:options.route,destination:options.route,distance:options.route.length*phase,direction,lane,
+        x:point.x,y:point.y,face,targetFace:face,velocity:0,pause:options.player?0:random()*2.3,turnWait:0,
+        phase:random()*Math.PI*2,breath:random()*Math.PI*2,blend:0,random};
+      states.set(key,state);
+    }
+    state.destination=options.route;
+    state.speed=options.speed;
+    state.motion=options.motion;
+    return state;
+  }
+  function advance(state,dt,neighbors){
+    state.breath+=dt*1.65;
+    state.turnWait=Math.max(0,state.turnWait-dt);
+    let moved=0;
+    if(state.destination!==state.route&&state.direction>0){
+      state.direction=-1;state.pause=Math.max(state.pause,.65);state.turnWait=.22;
+    }
+    const point=townWalkPoint(state.route,state.distance,state.lane);
+    if(state.pause>0){state.pause=Math.max(0,state.pause-dt);state.velocity=0;}
+    else{
+      const remaining=state.direction>0?state.route.length-state.distance:state.distance;
+      let desired=Math.min(state.speed,Math.sqrt(22*remaining));
+      // The resident arriving at a crossing gives a little room to the one
+      // already there. Distinct paths and walking lines avoid crowding.
+      for(const other of neighbors){
+        if(other===state||(!other.player&&other.index>=state.index)) continue;
+        const dx=other.x-state.x,dy=other.y-state.y,distance=Math.hypot(dx,dy);
+        const ahead=(dx*point.dx+dy*point.dy)*state.direction;
+        const side=Math.abs(dx*point.dy-dy*point.dx);
+        if(ahead>0&&distance<27&&side<(state.size+other.size)*.22) desired*=clamp((distance-10)/17,.35,1);
+      }
+      state.velocity=approach(state.velocity,desired,dt*13);
+      moved=Math.min(remaining,state.velocity*dt);
+      state.distance+=moved*state.direction;
+      if(remaining-moved<.025){
+        state.distance=state.direction>0?state.route.length:0;
+        if(state.distance===0&&state.destination!==state.route){state.route=state.destination;state.distance=0;state.direction=1;}
+        else state.direction*=-1;
+        state.velocity=0;state.pause=.9+state.random()*1.9;state.turnWait=.25+state.random()*.2;
+      }
+    }
+    const next=townWalkPoint(state.route,state.distance,state.lane);
+    state.x=next.x;state.y=next.y;
+    if(!state.turnWait&&Math.abs(next.dx)>.16) state.targetFace=Math.sign(next.dx)*state.direction;
+    state.face+=(state.targetFace-state.face)*(1-Math.exp(-dt*14));
+    state.phase+=moved/(state.size*.36)*Math.PI*2;
+    state.blend+=(Number(moved>.002)-state.blend)*(1-Math.exp(-dt*12));
+  }
+  function paint(actor){
+    const {state,node,body,facing,depth,shadow}=actor;
+    const moving=state.motion&&!reduced,blend=moving?state.blend:0;
+    const lift=Math.abs(Math.sin(state.phase))*.8*blend;
+    const sway=Math.sin(state.phase)*.3*blend,roll=Math.sin(state.phase)*1.05*blend;
+    const breathing=moving?Math.sin(state.breath)*.0035*(1-blend):0;
+    const scale=clamp(.91+(state.y-195)/220*.17,.89,1.08);
+    node.setAttribute('transform',`translate(${state.x.toFixed(2)} ${state.y.toFixed(2)})`);
+    node.dataset.moving=String(moving&&blend>.15);
+    depth.setAttribute('transform',`scale(${scale.toFixed(3)})`);
+    body.setAttribute('transform',`translate(${sway.toFixed(3)} ${(-lift).toFixed(3)}) rotate(${roll.toFixed(3)} 0 ${(-state.size*.25).toFixed(1)}) scale(1 ${(1+breathing).toFixed(4)})`);
+    facing.setAttribute('transform',`scale(${state.face.toFixed(3)} 1)`);
+    shadow.setAttribute('rx',(state.size*.34*scale*(1-lift*.06)).toFixed(2));
+    shadow.setAttribute('ry',(state.size*.1*scale).toFixed(2));
+  }
+  function order(){
+    const scenes=new Set(actors.map(actor=>actor.svg));
+    for(const svg of scenes){
+      const sorted=actors.filter(actor=>actor.svg===svg).sort((a,b)=>a.state.y-b.state.y);
+      const key=sorted.map(actor=>actor.node.dataset.walkerId).join(',');
+      if(svg._townOrder!==key){sorted.forEach(actor=>svg.appendChild(actor.node));svg._townOrder=key;}
+    }
+  }
+  function tick(time){
+    frameId=0;
+    const visible=actors.filter(actor=>actor.node.isConnected&&actor.svg._townVisible&&actor.state.motion);
+    if(document.hidden||reduced||!visible.length){lastTime=0;return;}
+    const dt=lastTime?Math.min(.05,(time-lastTime)/1000):0;lastTime=time;
+    const positions=visible.map(actor=>({...actor.state}));
+    visible.forEach(actor=>{
+      advance(actor.state,dt,positions.filter(other=>other.player!==actor.state.player||other.index!==actor.state.index));
+      paint(actor);
+    });
+    order();frameId=requestAnimationFrame(tick);
+  }
+  function start(){
+    if(!frameId&&!document.hidden&&!reduced&&actors.some(actor=>actor.node.isConnected&&actor.svg._townVisible&&actor.state.motion)) frameId=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(frameId);frameId=0;lastTime=0;
+    observer.disconnect();
+    actors=[...document.querySelectorAll('svg.town-characters')].flatMap(svg=>{
+      const rect=svg.getBoundingClientRect();svg._townVisible=rect.bottom>0&&rect.top<innerHeight;
+      observer.observe(svg);
+      return [...svg.querySelectorAll('[data-walker-id]')].map(node=>({svg,node,state:states.get(svg.dataset.scene+':'+node.dataset.walkerId),
+        body:node.querySelector('.town-body'),facing:node.querySelector('.town-facing'),depth:node.querySelector('.town-depth'),shadow:node.querySelector('.town-shadow')}));
+    });
+    actors.forEach(actor=>{
+      actor.state.motion=!reduced;
+      if(reduced){actor.state.blend=0;actor.state.face=actor.state.targetFace;}
+      paint(actor);
+    });order();
+    if(!actors.length||reduced){cancelAnimationFrame(frameId);frameId=0;lastTime=0;}
+    start();
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelAnimationFrame(frameId);frameId=0;lastTime=0;}else sync();
+  });
+  preference.addEventListener('change',event=>{reduced=event.matches;sync();});
+  return {actor,sync,enabled:()=>!reduced};
+})();
 const C0=[440,262];
 const P2=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], up=(p,k)=>[p[0],p[1]-k], lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
@@ -2334,24 +2989,26 @@ function investStep(i){
     const tower=[...Array(Math.max(t,h,1))].map((_,k)=> k<Math.min(t,h)?'<i class="tw own"></i>' : k<t?'<i class="tw new"></i>' : k<h?'<i class="tw sold"></i>' : '<i class="tw empty"></i>').reverse().join('');
     const change = d>0?`<span class="chg buy">+${fl(d)} · −${d*f} coins</span>`:d<0?`<span class="chg sell">−${fl(-d)} · +${-d*f} coins back</span>`:`<span class="chg keep">${h?'No change':'+0 floors · 0 coins'}</span>`;
     const noLot = lotOf(i)<0;
-    step=`<div class="iv-head">${shopIcon(i,58)}<div style="flex:1;min-width:0"><div class="f iv-shop-name">${c.name}</div><div class="mini">1 floor = <b style="color:var(--ink)">${f} coins</b> ${S.screen==='world'?'':` · <a class="ivlook" onclick="zoomInto(${i})">🔍 Look inside</a>`}</div></div></div>
+    step=`<div class="iv-head">${shopIcon(i,52)}<div style="flex:1;min-width:0"><span class="ux-eyebrow">YOUR CHOICE</span><div class="f iv-shop-name">${c.name}</div><div class="mini">One floor costs <b>${f} coins</b></div></div></div>
+      <div class="ux-invest-balance"><span>Coins left to spend</span><strong>${cashLeft().toLocaleString('en-US')}</strong></div>
       ${S.screen==='world'?`<button class="ivnews" onclick="S.wInv=false;S.paperHidden=false;render()" title="Open the newspaper">📰 <b>${RD().ev[i].icon} ${RD().ev[i].t}</b><span>${MOOD().icon} ${MOOD().label}</span></button>`:''}
-      ${lotBoard(i)}
+      ${hwOn()?lotBoard(i):''}
       ${noLot?`<div class="iv2 wait"><div class="iv-why">To build, put a floor on an empty lot.</div></div>`:`
       <div class="iv2 ${!t?'go':''}">
-        <div class="iv2-t">1 · Floors</div>
+        <div class="iv2-t"><span class="ux-control-number">1</span>Choose your floors</div>
         <div class="iv2-row"><div class="tower">${tower}</div>
           <div style="flex:1;min-width:0"><div class="f iv2-n">${fl(t)}</div>${change}</div>
           ${hwOn()?`<div class="hwlot">Lot ${lotOf(i)+1}</div>`:`<div class="simf" aria-label="Adjust floors"><button type="button" aria-label="Add a floor" onclick="simFloor(1)">+</button><button type="button" aria-label="Remove a floor" onclick="simFloor(-1)" ${!t?'disabled':''}>−</button></div>`}
         </div>
       </div>`}
       <div class="iv2 ${t&&!p?'go':''} ${!t?'guessonly':''}">
-        <div class="iv2-t">${noLot?'':'2 · '}Price tomorrow?<span class="sp"></span><span class="xpchip">🎯 +${XP_PER_HIT} XP</span></div>
-        ${!t?'<div class="iv-guess">You can guess without buying floors.</div>':''}
+        <div class="iv2-t"><span class="ux-control-number">2</span>Price tomorrow?<span class="sp"></span><span class="xpchip">+${XP_PER_HIT} XP if right</span></div>
+        <p class="ux-control-help">${!t?'Make a prediction, even without buying.':'Use the clues to make your prediction.'}</p>
         <div class="row" style="gap:10px;margin-top:8px">
           <button type="button" class="predb d ${p===2?'on':''}" aria-pressed="${p===2}" onclick="pickPrediction(${i},2)"><span class="arw d">▼</span>Down</button>
           <button type="button" class="predb u ${p===1?'on':''}" aria-pressed="${p===1}" onclick="pickPrediction(${i},1)"><span class="arw u">▲</span>Up</button>
         </div>
+        ${p?'<p class="ux-control-help ux-clear-help">Tap your choice again to clear it.</p>':''}
       </div>
       ${others.length?`<div class="iv-tip warn">❓ ${others.map(j=>COMPANIES[j].name).join(', ')} still need${others.length>1?'':'s'} Up or Down</div>`:''}`;
   }
@@ -2372,8 +3029,9 @@ function finishInvest(){
   S.wInv=false;
   startMoves();
 }
-function pickPrediction(i,p){ S.pred[i]=p; S.field='pred'; render(); }
+function pickPrediction(i,p,toggle=true){ S.pred[i]=toggle&&S.pred[i]===p?0:p; S.field='pred'; render(); }
 function onJoy(d, source = 'screen'){
+  if(S.rptOpen) return;
   if(window.townVoice?.isOpen() || (d==='U' && voiceAvailable())){
     if(d==='U') window.townVoice?.record(source);
     return;
@@ -2382,7 +3040,7 @@ function onJoy(d, source = 'screen'){
     if(S.cur<0){ toast('Tag a company card first'); return; }
     const i=S.cur;
     if(lotOf(i)<0) beginShop(i);
-    if(hwOn()){ if(d==='U'||d==='D') pickPrediction(i,d==='U'?1:2); return; }
+    if(hwOn()){ if(d==='U'||d==='D') pickPrediction(i,d==='U'?1:2,false); return; }
     if(d==='L') S.field='floors';
     else if(d==='R') S.field='pred';
     else if(S.field==='floors'){
@@ -2401,11 +3059,12 @@ function onJoy(d, source = 'screen'){
   if(['town','moves'].includes(S.screen) && (d==='L'||d==='R')){ const o=openIds(); const k=o.indexOf(S.focus); S.focus=o[lr(k<0?(d==='L'?0:o.length-1):k,o.length)]; render(); return; }
   if(S.screen==='world' && (d==='L'||d==='R')){ const o=openIds(); S.world=o[lr(o.indexOf(S.world),o.length)]; S.cur=S.world; render(); return; }
   if(S.screen==='know'){ S.know=lr(S.know,KNOW.length); render(); return; }
-  if(S.screen==='quiz'){ if(!S.qShown){ S.qSel=lr(S.qSel,QZ()[S.qi].opts.length); render(); } return; }
+  if(S.screen==='quiz'){ if(!S.qShown&&(d==='L'||d==='R')){ S.qSel=S.qSel==null?(d==='L'?QZ()[S.qi].opts.length-1:0):lr(S.qSel,QZ()[S.qi].opts.length); render(); document.getElementById('quiz-choice-'+S.qSel)?.focus({preventScroll:true}); } return; }
   if(S.screen==='level') return;
-  if(S.screen==='plan'||S.screen==='mine'){ S.reflect=lr(S.reflect,3); render(); return; }
+  if(S.screen==='plan'||S.screen==='mine'){ if(d==='L'||d==='R') S.reflect=S.reflect==null?(d==='L'?2:0):lr(S.reflect,3); render(); return; }
 }
 function onSW(){
+  if(S.rptOpen) return;
   if(window.townVoice?.isOpen()){ window.townVoice.close(); return; }
   if(isInv()){ S.field = S.field==='floors'?'pred':'floors'; render(); return; }
   if(S.screen==='world'){ leaveWorld(); return; }
@@ -2414,17 +3073,18 @@ function onSW(){
 }
 function readInputs(){ const n=document.getElementById('nick'); if(n) S.name=n.value; }
 function onNext(){
+  if(S.rptOpen) return;
   if(window.townVoice?.closeForGameAction()) return;
   if(S.screen==='mine' && S.levelUp){ S.levelUp=null; render(); return; }
   readInputs();
   switch(S.screen){
     case 'home':   Sound.startMusic(); go('hello'); break;
-    case 'hello':  S.name=S.name.trim()||'Friend'; S.qset=pickQuiz(); S.qi=0; S.qShown=false; S.qScore=0; S.qSel=0; go('quiz'); break;
+    case 'hello':  S.name=S.name.trim()||'Friend'; S.qset=pickQuiz(); S.qi=0; S.qShown=false; S.qScore=0; S.qSel=null; go('quiz'); break;
     case 'know':   go('quiz'); break;
     case 'quiz':
-      if(!S.qShown){ S.qShown=true; if(S.qSel===QZ()[S.qi].ans) S.qScore+=QZ()[S.qi].lv; render(); }
-      else if(S.qi<QZ().length-1){ S.qi++; S.qSel=0; S.qShown=false; render(); }
-      else { const sc=S.qScore; S.rec=S.level=(sc<=2?0:sc<=6?1:sc<QUIZ_MAX?2:3); S.stage=S.level; S.xp=XP_NEED[S.level]; saveGrow(); go('level'); }
+      if(!S.qShown){ if(S.qSel==null){ toast('Choose an answer first'); return; } S.qShown=true; if(S.qSel===QZ()[S.qi].ans) S.qScore+=QZ()[S.qi].lv; render(); }
+      else if(S.qi<QZ().length-1){ S.qi++; S.qSel=null; S.qShown=false; render(); }
+      else { const sc=S.qScore; S.rec=(sc<=2?0:sc<=6?1:sc<QUIZ_MAX?2:3); S.level=S.stage=Math.max(S.stage,S.rec); S.xp=Math.max(S.xp,XP_NEED[S.level]); saveGrow(); go('level'); }
       break;
     case 'level':  startGame(); break;
     case 'setup':  go('home'); break;
@@ -2439,9 +3099,10 @@ function onNext(){
     case 'clue':   startMoves(); break;
     case 'momo':   if(!(S.refl||[]).some(x=>x.round===S.round)){ toast('Choose one answer, or skip this reflection'); return; } go('mine'); break;
     case 'mine': case 'plan': {
-      const h=S.hist[S.hist.length-1]; h.plan=REFLECT[S.reflect]; S.plan=REFLECT[S.reflect];
+      if(S.reflect==null&&!S.planSkipped){ toast('Choose a plan, or skip this plan for now.'); return; }
+      const h=S.hist[S.hist.length-1], plan=S.reflect==null?null:REFLECT[S.reflect]; if(h) h.plan=plan; S.plan=plan; S.planSkipped=false;
       if(S.round>=maxRound()) go('review');
-      else { S.round++; S.evening=false; S.res=null; S.surprise=null; S.reflect=0; S.focus=-1; S.dawnT0=performance.now(); go('town'); }
+      else { S.round++; S.evening=false; S.res=null; S.surprise=null; S.reflect=null; S.focus=-1; S.dawnT0=performance.now(); go('town'); }
       break;
     }
     case 'review': case 'parent': playAgain(); break;
@@ -2502,7 +3163,7 @@ function startGame(){
   const L=L_();
   if(S.stage<S.level){ S.stage=S.level; S.xp=Math.max(S.xp,XP_NEED[S.level]); saveGrow(); }
   Object.assign(S,{ start:L.coins, cash:L.coins, round:1, price:[100,100,100,100], ph:[[100],[100],[100],[100]], hold:[0,0,0,0],
-    evening:false, res:null, surprise:null, hist:[], plan:null, reflect:0, focus:-1, avatarShop:-1, moodOverride:null, moodMenu:false, invRound:0, preCur:null, coachRound:'', clues:[], clueOpen:null, fdNotes:[], fdReview:false, holdPrev:null, autoRound:false, pre:{}, preTab:-1, refl:[], mTab:-1, rptOpen:false, lot:[-1,-1,-1,-1] });
+    evening:false, res:null, surprise:null, hist:[], plan:null, reflect:null, planSkipped:false, focus:-1, avatarShop:-1, moodOverride:null, moodMenu:false, invRound:0, preCur:null, coachRound:'', clues:[], clueOpen:null, fdNotes:[], fdReview:false, holdPrev:null, autoRound:false, pre:{}, preTab:-1, refl:[], mTab:-1, rptOpen:false, lot:[-1,-1,-1,-1] });
   send('C'); lastLed=[null,null,null,null];
   go('town');
 }
@@ -2552,6 +3213,7 @@ function vpCards(){
 }
 vpCards();
 addEventListener('keydown',e=>{
+  if(S.rptOpen) return;
   if(window.townVoice?.isOpen()){
     if(e.key==='Escape' && window.townVoice.isBoard()){ e.preventDefault(); window.townVoice.close(); }
     if(e.key==='ArrowUp' && !e.repeat && e.target.tagName!=='INPUT' && e.target.tagName!=='AUDIO'){ e.preventDefault(); window.townVoice.record(); }
@@ -2588,11 +3250,11 @@ function indexPill(){
   const prev = S.evening ? indexVal(S.before) : null, now=indexVal();
   return `<div class="pill sm">📊 Index <b style="margin-left:4px">${S.evening&&!S.animDone?indexVal(S.before):now}</b>${prev!=null&&S.animDone?`&nbsp;<span class="${cls(now-prev)}">${arrow(now-prev)}${Math.abs(Math.round((now-prev)/prev*100))}%</span>`:''}</div>`;
 }
-const xpChip = () => { const s=S.stage, max=s>=3, a=XP_NEED[s], b=max?a:XP_NEED[s+1], k=max?1:(S.xp-a)/(b-a); return `<div class="pill sm xpp" title="${LEVELS[s].name} · ${max?'top level':(b-S.xp)+' XP to next level'}"><span class="xpring" style="--p:${Math.round(k*100)}%"><span>${levelArt(s,28)}</span></span><b>${S.xp}</b><small>XP</small></div>`; };
+const xpChip = () => { const s=S.stage, max=s>=3, a=XP_NEED[s], b=max?a:XP_NEED[s+1], k=max?1:(S.xp-a)/(b-a); return `<div class="pill sm xpp" title="${LEVELS[s].name} · ${max?'top level':(b-S.xp)+' XP to next level'}"><span class="xpring" style="--p:${Math.round(k*100)}%"><span>${levelArt(s,28)}</span></span><span><b>${S.xp}</b> <small>XP</small></span></div>`; };
 const coinChip = () => { if(!S.started) return '';
   const inv=!S.evening&&['town','world','invest'].includes(S.screen), pocket=inv?cashLeft():S.cash;
   const total=(S.screen==='moves'&&!S.animDone&&S.before) ? S.cash+sum(openIds(),i=>S.hold[i]*fc(S.before[i])) : wealth();
-  return `<div class="pill sm coinp" title="Cash = coins you can still spend · Total = cash + your buildings"><span class="coin" style="width:24px;height:24px"></span><span class="cp-c"><small>Cash</small><b>${pocket}</b></span><span class="cp-sep"></span><span class="cp-c"><small>Total</small><b class="cp-t">${total}</b></span></div>`; };
+  return `<div class="pill sm coinp" aria-label="${pocket} coins to spend; ${total} total town value"><span class="coin" style="width:22px;height:22px" aria-hidden="true"></span><span class="cp-c"><small>${inv?'To spend':'Pocket coins'}</small><b>${pocket.toLocaleString('en-US')}</b></span><span class="cp-sep"></span><span class="cp-c cp-total"><small>Town value</small><b class="cp-t">${total.toLocaleString('en-US')}</b></span></div>`; };
 function voiceAvailable(){
   return S.started && (['town','review'].includes(S.screen) || (S.screen==='mine' && !S.levelUp));
 }
@@ -2615,7 +3277,13 @@ function startVoiceFromScreen(demo = false){
   window.townVoice.open();
 }
 const voiceButton = () => voiceAvailable() ? '<button type="button" class="pill sm voice-open" onclick="startVoiceFromScreen()" title="Move the joystick up to speak" aria-haspopup="dialog">🎙 Ask Momo</button>' : '';
-const header = (title,ic='🏘️',extra='',idx=false) => `<div class="hd game-hd">${extra}<div class="pill title"><span class="ic">${ic}</span>${title}</div><div class="game-metrics"><div class="pill sm">Round ${S.round}/${maxRound()}</div>${coinChip()}${xpChip()}</div><div class="game-help">${voiceButton()}${sndBtn()}${devPill()}${moodPill()}</div></div>`;
+function roundJourney(){
+  if(['review','parent'].includes(S.screen)) return '';
+  const step=['moves','momo','mine','plan'].includes(S.screen)?2:S.fdReview||isInv()?1:0;
+  return `<nav class="ux-journey" aria-label="This round"><ol>${['Explore the town','Make your choice','See what changes'].map((label,i)=>`<li class="${i===step?'is-current':i<step?'is-done':''}"${i===step?' aria-current="step"':''}><span class="ux-step-number" aria-hidden="true">${i<step?'✓':String(i+1).padStart(2,'0')}</span><span>${label}</span></li>`).join('')}</ol><span class="ux-day-label">${S.evening?'Evening discoveries':'Morning field notes'}</span></nav>`;
+}
+const screenIntro = (kicker,title,description) => `<div class="ux-pagehead"><div><p class="ux-eyebrow">${kicker}</p><h1 tabindex="-1">${title}</h1><p class="ux-description">${description}</p></div></div>`;
+const header = (title,ic='🏘️',extra='',idx=false) => `<header class="hd game-hd">${extra}<div class="ux-context"><span class="ux-brandline">UP–DOWN TOWN</span><div class="pill title"><span class="ic" aria-hidden="true">${ic}</span>${title}</div></div><div class="game-metrics"><div class="pill sm ux-round">Round <b>${S.round}<span> / ${maxRound()}</span></b></div>${coinChip()}${xpChip()}</div><div class="game-help">${voiceButton()}${sndBtn()}${devPill()}${moodPill()}</div></header>${roundJourney()}`;
 const obHeader = (n,extra='',qi=null) => `<div class="hd"><div class="pill title"><span class="ic">👋</span>Getting Started</div>${extra}<div class="sp"></div>${sndBtn()}${devPill()}
   <div class="pill sm"><div class="steps">${qi!=null?QZ().map((_,k)=>`<i class="${k<qi?'done':k===qi?'on':''}"></i>`).join(''):[1,2,3].map(k=>`<i class="${k<n?'done':k===n?'on':''}"></i>`).join('')}</div>${qi!=null?`Quiz ${qi+1} of ${QZ().length}`:`Step ${n} of 3`}</div></div>`;
 const ctrls = list => `<div class="ctrl">${list.filter(s=>!String(s).includes('🕹')).map(s=>`<span>${s}</span>`).join('')}</div>`;
@@ -2628,7 +3296,7 @@ function townSummary(){ const o=openIds().filter(j=>S.tgt[j]>0), need=o.filter(j
   const guesses=plannedGuesses().filter(j=>!S.tgt[j]).length;
   if(!o.length) return `<div class="tsum">${guesses?`🔮 ${guesses} price guess${guesses===1?'':'es'} · No floors planned`:'Visit a shop to guess its price, buy floors, or keep your coins.'}</div>`;
   return `<div class="tsum">🏢 <b>${o.length}</b> shop${o.length>1?'s':''} · <b>${sum(o,j=>S.tgt[j])}</b> floors${need.length?` · <span class="tsum-w">❓ ${need.map(j=>COMPANIES[j].name).join(', ')} need${need.length>1?'':'s'} Up or Down</span>`:''}</div>`; }
-const nextBtn = (label,ok=true) => `<button class="btn ${ok?'':'off'}" onclick="onNext()">${label} <span class="key">BUTTON</span></button>`;
+const nextBtn = (label,ok=true) => `<button type="button" class="btn ${ok?'':'off'}" onclick="onNext()"${ok?'':' disabled'}>${label}</button>`;
 const aiTag = t => `<span class="ai">✦ ${t}</span>`;
 const coinPill = v => `<div class="pill"><span class="coin"></span>${v}</div>`;
 function spark(p,w=200,h=46,col='#FF8FB1'){
@@ -2844,7 +3512,7 @@ function endAllRounds(){
   for(let g=0; g<12; g++){
     if(!S.hist.some(h=>h.round===S.round)){ autoPrepare(); settleRound(true); recordRound(); }
     if(S.round>=maxRound()) break;
-    S.round++; S.evening=false; S.res=null; S.surprise=null; S.reflect=0; S.focus=-1;
+    S.round++; S.evening=false; S.res=null; S.surprise=null; S.reflect=null; S.focus=-1;
   }
   S.levelUp=null; S.dawnT0=0; S.evening=false; S.animDone=true;
   go('review'); toast('Prototype: all rounds finished');
@@ -2929,38 +3597,38 @@ function reportHTML(preview){
 <style>
 @page{size:A4;margin:14mm 12mm}
 *{box-sizing:border-box}
-body{margin:0;background:${preview?'#fff':'#F4F2FA'};font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#2F2B52}
+body{margin:0;background:${preview?'#fff':'#f2f5ed'};font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#203e3a}
 .wrap{max-width:780px;margin:0 auto;background:#fff;padding:34px 40px 40px}
 .bar{max-width:780px;margin:16px auto 10px;display:flex;justify-content:flex-end;gap:8px}
-.bar button{border:0;border-radius:999px;padding:9px 18px;font:700 13px inherit;background:#2F2B52;color:#fff;cursor:pointer}
-.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E7E4F0;padding-bottom:14px}
-.logo{font-weight:800;font-size:22px;letter-spacing:-.3px}.logo .u{color:#E5484D}.logo .d{color:#3E7BFA}
-.for{font-size:10.5px;font-weight:700;letter-spacing:2.4px;color:#8A86A6}
+.bar button{border:0;border-radius:12px;padding:12px 18px;font:700 13px inherit;background:#236451;color:#fff;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce6dc;padding-bottom:14px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.3px;color:#203e3a}.logo .u,.logo .d{color:#236451}
+.for{font-size:10.5px;font-weight:700;letter-spacing:2.4px;color:#6c826f}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-top:22px}
-h1{font-size:32px;margin:0;letter-spacing:-.5px}.sess{color:#7C789A;margin-top:4px}
-.when{text-align:right;color:#7C789A;font-size:12px;line-height:1.7}
+h1{font-size:32px;margin:0;letter-spacing:-.5px}.sess{color:#60756d;margin-top:4px}
+.when{text-align:right;color:#60756d;font-size:12px;line-height:1.7}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
-.stat{border:1px solid #E4DEFA;background:#F6F3FF;border-radius:12px;padding:12px 12px 10px}
+.stat{border:1px solid #dce6dc;background:#f1f5eb;border-radius:12px;padding:12px 12px 10px}
 .stat.hl{background:#FFF6D6;border-color:#F2DE9E}
-.stat .k,.k{font-size:10px;font-weight:700;letter-spacing:1.4px;color:#6E6A8E}
+.stat .k,.k{font-size:10px;font-weight:700;letter-spacing:1.4px;color:#60756d}
 .stat .v{font-size:24px;font-weight:800;margin-top:4px}
-.foot{font-size:11px;color:#8A86A6;margin-top:8px}
+.foot{font-size:11px;color:#60756d;margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
-.box{border:1px solid #E4DEFA;border-radius:14px;padding:16px 18px}.box.y{background:#FFF9E6;border-color:#F2E3B4}
+.box{border:1px solid #dce6dc;border-radius:14px;padding:16px 18px}.box.y{background:#FFF9E6;border-color:#F2E3B4}
 .box h3{margin:0 0 8px;font-size:17px}.box ul,.box ol{margin:0;padding-left:18px}.box li{margin:6px 0}
-.note{margin-top:18px;background:#F6F3FF;border-left:4px solid #B9AEF0;border-radius:8px;padding:10px 14px;font-size:12px;color:#5D5980}
+.note{margin-top:18px;background:#f1f5eb;border-left:4px solid #aac29b;border-radius:8px;padding:10px 14px;font-size:12px;color:#60756d}
 h2{font-size:18px;margin:26px 0 10px}
 table{width:100%;border-collapse:collapse}
-th{background:#F1EEFF;text-align:left;font-size:10.5px;letter-spacing:1.2px;color:#5F5A84;padding:10px 10px;font-weight:700;line-height:1.5}
-td{padding:12px 10px;border-bottom:1px solid #ECE9F4;vertical-align:top}
-td.b{font-weight:700}.sub{font-size:11px;color:#8A86A6}
+th{background:#edf3e7;text-align:left;font-size:10.5px;letter-spacing:1.2px;color:#60756d;padding:10px 10px;font-weight:700;line-height:1.5}
+td{padding:12px 10px;border-bottom:1px solid #e6ece0;vertical-align:top}
+td.b{font-weight:700}.sub{font-size:11px;color:#60756d}
 .up{color:#E5484D}.down{color:#3E7BFA}
 .auto{display:inline-block;font-size:9.5px;font-weight:700;color:#8A6400;background:#FFF1C2;border-radius:6px;padding:1px 6px;margin-left:4px}
 .sum{font-size:11.5px;color:#7C789A;margin-top:10px}
 .round{break-before:page;page-break-before:always;padding-top:28px}
 .rh{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
 .rt{font-size:20px;font-weight:800;margin-top:2px}.rv{text-align:right;font-size:12px;line-height:1.7}
-.co{border:1px solid #E4DEFA;border-radius:14px;padding:14px 16px;margin-top:14px}
+.co{border:1px solid #dce6dc;border-radius:14px;padding:14px 16px;margin-top:14px}
 .co-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.co-n{font-size:16px;font-weight:800}.co-l{font-size:11px;color:#8A86A6}
 .kv{margin:4px 0}
 .qa{border-top:1px solid #ECE9F4;margin-top:12px;padding-top:12px}
@@ -3137,11 +3805,24 @@ function momoScreen(){
 /* =========================================================
    PARENT REPORT POPUP (preview + download + PDF)
    ========================================================= */
-const reportBtnsPopup = () => `<button class="btn ghost" onclick="S.rptOpen=true;render()">📄 Parent report</button>`;
-const reportModal = () => !S.rptOpen ? '' : `<div class="rptm" onclick="if(event.target===this){S.rptOpen=false;render()}">
-  <div class="rptm-card"><div class="rptm-hd"><div><div class="rpt-k">FOR PARENTS &amp; CARERS</div><div class="f" style="font-size:22px">Parent report · preview</div></div><div class="sp"></div>
-    <button class="rptb" onclick="downloadReport()">⬇ Download</button><button class="rptb" onclick="printReport()">🖨 Save as PDF</button><button class="pp-x rptm-x" title="Close" onclick="S.rptOpen=false;render()">✕</button></div>
-    <iframe id="rptFrame" class="rptm-fr" title="Parent report preview"></iframe></div></div>`;
+let parentReportTrigger;
+function openParentReport(){ parentReportTrigger=document.activeElement; S.rptOpen=true; render(); }
+function closeParentReport(){
+  S.rptOpen=false; render();
+  (parentReportTrigger?.isConnected?parentReportTrigger:document.querySelector('[data-parent-report]'))?.focus();
+}
+const reportBtnsPopup = () => `<button type="button" class="btn ghost ux-report-open" data-parent-report aria-haspopup="dialog" onclick="openParentReport()">Parent report <span aria-hidden="true">↗</span></button>`;
+const reportModal = () => !S.rptOpen ? '' : `<dialog id="parent-report" class="rptm" aria-labelledby="parent-report-title" oncancel="event.preventDefault();closeParentReport()" onclick="if(event.target===this)closeParentReport()">
+  <div class="rptm-card"><div class="rptm-hd"><div><div class="rpt-k">FOR PARENTS &amp; CARERS</div><h2 id="parent-report-title">A little story of their learning</h2></div><div class="sp"></div>
+    <button type="button" class="rptb" onclick="downloadReport()">Download</button><button type="button" class="rptb" onclick="printReport()">Save as PDF</button><button type="button" class="pp-x rptm-x" aria-label="Close parent report" onclick="closeParentReport()">✕</button></div>
+    <iframe id="rptFrame" class="rptm-fr" title="Parent report preview"></iframe></div></dialog>`;
+function skipResultPlan(){ S.reflect=null; S.planSkipped=true; onNext(); }
+function resultPlanChoices(){
+  return `<div class="mp-plans ux-plan-options">${REFLECT_INFO.map((x,i)=>`<button type="button" class="mp-plan ux-plan-option ${S.reflect===i?'pick':''}" data-plan-index="${i}" aria-pressed="${S.reflect===i}" onclick="S.reflect=${i};render()"><span class="ux-plan-icon" aria-hidden="true">${x.ic}</span><span class="ux-plan-copy"><strong>${x.t}</strong><span>${x.d}</span></span><span class="ux-plan-check" aria-hidden="true">${S.reflect===i?'✓':'○'}</span></button>`).join('')}</div>`;
+}
+function resultPlanFooter(last){
+  return `<div class="hint game-actions ux-result-actions"><span class="ux-action-context">${S.reflect==null?'Choose one idea to take with you.':`Your plan: ${REFLECT[S.reflect]}`}</span><button type="button" class="ux-text-button" onclick="skipResultPlan()">Skip this plan</button>${nextBtn(last?'See my story':'Next morning →',S.reflect!=null)}</div>`;
+}
 
 /* =========================================================
    SOFT RENDER — on the same screen, only the parts that changed are updated
@@ -3186,7 +3867,7 @@ function lotBoard(i){
     : placed ? `${COMPANIES[i].name} is on <b>Lot ${lotOf(i)+1}</b> ✓ ${hwOn()?'':'<span class="lotauto">picked for you</span>'}`
     : `Put a floor on <b>any empty lot</b>. I'll find it!`;
   return `<div class="lotb ${placed?'done':'choosing'}">
-    <div class="lotb-t">🧱 On your board</div>
+    <div class="lotb-t">${hwOn()?'🧱 Your physical board':'Your town plot'}</div>
     <div class="lotb-s">${sub}</div>
     <div class="lots">${[...Array(LOTS)].map((_,k)=>{ const o=lotOwner(k), mine=i>=0&&o===i, taken=o>=0&&o!==i;
       return `<div class="lot ${mine?'mine':''} ${taken?'taken':''}">
@@ -3220,35 +3901,38 @@ function fdReview(on){
   document.getElementById('stage').scrollTop=0;
 }
 function fdDecision(){
-  const rows=openIds().filter(i=>S.hold[i]||S.tgt[i]||S.pred[i]).map(i=>{
+  const ids=openIds().filter(i=>S.hold[i]||S.tgt[i]||S.pred[i]);
+  const missing=ids.filter(i=>S.tgt[i]&&!S.pred[i]);
+  const rows=ids.map(i=>{
     const d=S.tgt[i]-S.hold[i],f=fc(S.price[i]),p=S.pred[i];
-    const desc=d>0?`Buy ${d} for ${d*f} coins`:d<0?`Sell ${-d} for ${-d*f} coins`:S.hold[i]?`Keep ${S.hold[i]} floor${S.hold[i]===1?'':'s'}`:'Guess only';
-    return `<li><b>${COMPANIES[i].name}:</b> ${desc}${p?' · '+(p===1?'Up':'Down'):S.tgt[i]?' · Direction not chosen':''}</li>`;
+    const desc=d>0?`Buy ${d} floor${d===1?'':'s'} · ${d*f} coins`:d<0?`Sell ${-d} floor${d===-1?'':'s'} · ${-d*f} coins back`:S.hold[i]?`Keep ${S.tgt[i]} floor${S.tgt[i]===1?'':'s'}`:'Prediction only · no coins spent';
+    return `<li>${shopIcon(i,46)}<div class="ux-choice-info"><strong>${COMPANIES[i].name}</strong><span>${desc}</span></div><span class="ux-prediction ${p===1?'up':p===2?'down':'is-missing'}">${p?(p===1?'↗ Up':'↘ Down'):S.tgt[i]?'Pick Up or Down':'No prediction'}</span><button type="button" class="ux-text-button" onclick="openInvest(${i})" aria-label="Edit ${COMPANIES[i].name} choice">Edit</button></li>`;
   }).join('');
-  return `<section class="fd-rpanel" aria-labelledby="fd-review-title"><span class="fd-label">03 · Your decision</span>
-    <h2 id="fd-review-title" tabindex="-1">Review my choices</h2>
-    <div class="fd-wallet"><span><b>${S.cash}</b> coins now</span><span><b>${cashLeft()}</b> coins after these choices</span></div>
-    ${rows?`<ul>${rows}</ul>`:'<p>No floors planned. You can keep all your coins and see what happens without making a prediction.</p>'}
-    <div style="margin:12px 0">${fdNoteList()}</div>
-    </section><div class="fd-actions game-actions"><button class="btn ghost" onclick="fdReview(false)">Back to shops</button>
-      ${canObserve()?'<button class="btn" onclick="observeRound()">Keep coins &amp; watch</button>':nextBtn('Continue with these choices',townReady())}</div>`;
+  return `${screenIntro('YOUR DECISION','Ready to see what happens?','Take one last look. You can edit every choice before the prices change.')}
+    <main class="ux-review-grid"><section class="fd-rpanel" aria-labelledby="fd-review-title">
+      <div class="ux-section-heading"><h2 id="fd-review-title" tabindex="-1">Your choices</h2><span class="ux-count">${ids.length} shop${ids.length===1?'':'s'}</span></div>
+      ${rows?`<ul class="ux-choice-list">${rows}</ul>`:'<div class="ux-observe-empty"><span aria-hidden="true">🌿</span><h3>A day to watch and learn</h3><p>Your coins stay in your pocket. Watch the shops and see what you discover.</p></div>'}
+      ${missing.length?`<div class="ux-inline-notice" role="status">${missing.map(i=>COMPANIES[i].name).join(', ')} still need${missing.length===1?'s':''} a prediction. Continue to choose Up or Down.</div>`:''}
+    </section><aside class="ux-review-aside"><div class="ux-wallet-card"><span class="ux-eyebrow">YOUR POCKET</span><div class="ux-wallet-equation"><div><small>Coins now</small><strong>${S.cash.toLocaleString('en-US')}</strong></div><span aria-hidden="true">→</span><div><small>After your choices</small><strong>${cashLeft().toLocaleString('en-US')}</strong></div></div><p>${canObserve()?'All your coins stay with you.':'Your choices take effect when you reveal the evening.'}</p></div>${fdNoteList()}</aside></main>
+    <div class="fd-actions game-actions ux-review-actions"><button class="btn ghost" onclick="fdReview(false)">← Keep exploring</button><p class="ux-action-note">${missing.length?'One more prediction to make.':'Everything looks ready. Let’s see what changes.'}</p>
+      ${canObserve()?'<button class="btn" onclick="observeRound()">Keep coins &amp; watch <span aria-hidden="true">→</span></button>':nextBtn(missing.length?'Finish my predictions →':'Reveal the evening →',townReady())}</div>`;
 }
 
 const SCREENS = {
 clue(){ return clueScreen(); },
 momo(){ return momoScreen(); },
 home(){
-  return `<main class="f-home"><div><div class="f-kicker">Momo’s town field guide</div>
-    <h1>Up–Down<br><em>Town</em></h1>
-    <p class="intro">A little town changes every day. Read the clues, choose what to do with your coins, and see what happens.</p>
-    <ol class="f-journey"><li>Explore</li><li>Choose</li><li>See what changed</li></ol>
+  return `<main class="f-home ux-home"><section class="ux-home-copy" aria-labelledby="ux-home-title"><div class="f-kicker">A little town. Big discoveries.</div>
+    <h1 id="ux-home-title">Up–Down<br><em>Town</em></h1>
+    <p class="intro">Every shop has a story.<br>Find the clues. Make your choice.<br>See where your coins take you.</p>
     <div class="f-actions"><button class="btn" onclick="onNext()">▶ Play</button>
       <button type="button" class="pill sm voice-open voice-home" onclick="startVoiceFromScreen(true)" aria-haspopup="dialog">🎙 Try Ask Momo</button></div>
-    <div class="f-boardtools"><button class="f-connect" onclick="connect()">${connected?'Arduino connected ✓':'Connect Arduino'}</button><button onclick="go('setup')">Card setup</button>${sndBtn()}</div>
-  </div><div class="f-poster"><div class="f-stamp">Town map · Day one</div>
+    <p class="ux-home-note">${S.xp>0?`Welcome back · <b>${S.xp} XP</b> saved in this browser`:'A hands-on adventure in money and choices'}</p>
+    <div class="f-boardtools ux-home-tools"><button class="f-connect" onclick="connect()">${connected?'Arduino connected ✓':'Connect Arduino'}</button><button onclick="go('setup')">Card setup</button>${sndBtn()}</div>
+  </section><section class="ux-home-world" aria-label="A first look at your town"><div class="f-poster"><div class="f-stamp"><span class="ux-live-dot" aria-hidden="true"></span>Your adventure starts here</div>
     ${town(584,{all:true,price:()=>100,st:{mood:'boom',local:['hot','calm','hot','calm'],evening:false}})}
-    <div class="f-caption"><strong>The Up-Down Times</strong><span>Explore with or without the physical board</span></div>
-  </div></main>`;
+    <div class="f-caption"><strong>Four shops. A town of possibilities.</strong><span>Play on screen or with your board</span></div>
+  </div><ol class="f-journey ux-home-journey" aria-label="How to play"><li><span>01</span><div><strong>Explore</strong><small>Discover each shop’s clues</small></div></li><li><span>02</span><div><strong>Choose</strong><small>Build, guess, or save your coins</small></div></li><li><span>03</span><div><strong>Discover</strong><small>See what changed and why</small></div></li></ol></section></main>`;
 },
 setup(){
   const nxt=S.uids.indexOf(null);
@@ -3265,22 +3949,18 @@ setup(){
 },
 hello(){
   return `${obHeader(1)}
-  <div class="row" style="margin-top:20px;align-items:center">${momo(140)}
-    <div class="bubble tail" style="flex:1;font-size:21px">Hi! I'm <b>Momo</b>, your Up-Down Town guide.<br>What should I call you?</div></div>
-  <div class="row" style="margin-top:22px">
-    <div class="card" style="flex:1;padding:26px">
-      <div class="f" style="font-size:22px">Your name</div>
-      <input id="nick" style="margin-top:12px" maxlength="12" placeholder="Type your nickname" value="${esc(S.name)}" autocomplete="off">
-      <div class="lead" style="text-align:left;margin-top:14px">A short quiz sets your starting level.</div>
-    </div>
-    <div class="card" style="width:300px;background:linear-gradient(#FFF9E6,#FFEFC2);padding:22px;text-align:center">
-      <div class="f" style="font-size:20px">🎫 Town pass</div>
-      <div class="center" style="margin:10px auto 6px;width:120px;height:120px;border-radius:50%;background:#fff">${characterArt(TOWN_AVATAR_SPRITES[0],96,'Your avatar')}</div>
-      <div class="f" style="font-size:26px">${nm()}</div>
-      <div class="lead" style="margin-top:2px">Your avatar</div>
-    </div>
-  </div>
-  <div class="hint">${ctrls(['⌨️ Type your name'])}<div class="sp"></div>${nextBtn('Next')}</div>`;
+  <main class="ux-welcome"><section class="ux-welcome-form" aria-labelledby="ux-welcome-title"><span class="ux-ob-eyebrow">01 · Your town pass</span>
+    <h1 id="ux-welcome-title">Make yourself<br>at home.</h1>
+    <p>Hi, I’m Momo, your town guide.<br>What should I call you?</p>
+    <label for="nick">Your nickname <span>optional</span></label>
+    <input id="nick" maxlength="12" placeholder="What’s your nickname?" value="${esc(S.name)}" autocomplete="off" aria-describedby="ux-name-help" oninput="S.name=this.value;document.getElementById('ux-pass-name').textContent=this.value.trim()||'Your nickname'">
+    <p id="ux-name-help" class="ux-ob-help">Next: five quick questions to find your starting point.</p>
+  </section><aside class="ux-town-pass" aria-label="Your town pass preview"><div class="ux-pass-top"><span>UP–DOWN TOWN</span><span>ADMIT ONE</span></div>
+    <div class="ux-pass-avatar">${characterArt(TOWN_AVATAR_SPRITES[0],150,'Your avatar')}</div>
+    <span class="ux-ob-eyebrow">Official town explorer</span><strong id="ux-pass-name">${S.name?nm():'Your nickname'}</strong><p>A little curiosity goes a long way.</p>
+    <div class="ux-pass-guide">${momo(40)}<span>Your guide, <b>Momo</b></span></div>
+  </aside></main>
+  <div class="hint ux-ob-actions"><span class="ux-ob-help">Your adventure is about to begin.</span><div class="sp"></div>${nextBtn('Next')}</div>`;
 },
 quiz(){
   const Q=QZ()[S.qi], right=S.qSel===Q.ans, last=S.qi>=QZ().length-1, ao=Q.opts[Q.ans], ansName=ao.shop!=null?COMPANIES[ao.shop].name:ao.label;
@@ -3288,39 +3968,36 @@ quiz(){
     let sc = S.qSel===k?'sel':'';
     if(S.qShown) sc = k===Q.ans ? 'sel-up' : (S.qSel===k?'sel-down':'');
     const art = o.shop!=null ? `<div class="qimg" style="${shopCropBg(o.shop)}"></div><div class="qscrim"></div><div class="qname f">${COMPANIES[o.shop].name}</div>`
-                             : `<div style="font-size:64px;line-height:1.1">${o.em}</div><div style="font-size:30px;letter-spacing:4px">${o.sub}</div><div class="f" style="font-size:24px;margin-top:10px">${o.label}</div>`;
-    return `<div class="card obcard choice ${sc} ${o.shop!=null?'qshop':''}" style="height:${(o.shop!=null?330:300)-(S.qShown&&Q.fact?66:0)}px;justify-content:flex-end;padding-bottom:22px" onclick="if(!S.qShown){S.qSel=${k};render()}">${art}</div>`;
+                             : `<span class="ux-answer-icon" aria-hidden="true">${o.em}</span><span class="ux-answer-symbols" aria-hidden="true">${o.sub}</span><span class="ux-answer-label">${o.label}</span>`;
+    const name=o.shop!=null?COMPANIES[o.shop].name:o.label;
+    return `<button type="button" id="quiz-choice-${k}" data-quiz-option="${k}" class="card obcard choice ${sc} ${o.shop!=null?'qshop':''}" aria-pressed="${S.qSel===k}" aria-label="${esc(name)}" ${S.qShown?'disabled':''} onclick="S.qSel=${k};render();document.getElementById('quiz-choice-${k}').focus({preventScroll:true})">${art}<span class="ux-choice-marker" aria-hidden="true">${S.qSel===k?'✓':String.fromCharCode(65+k)}</span></button>`;
   };
   return `${obHeader(2,'',S.qi)}
-  <div class="card" style="margin-top:18px;padding:14px 22px;display:flex;align-items:center;gap:16px">
-    <div style="font-size:46px">${Q.icon}</div><div class="f" style="font-size:24px;line-height:1.2">${Q.q}</div>
-</div>
-  ${S.qShown&&Q.fact?`<div class="qfact top"><span class="qf-ic">💡</span><div><span class="qf-k">FUN FACT</span> ${Q.fact}</div></div>`:''}
-  <div class="row qrow" style="margin-top:${S.qShown&&Q.fact?12:18}px">${Q.opts.map(opt).join('')}</div>
-  <div class="qfeed ${S.qShown?(right?'ok':'no'):''}">${S.qShown?(right?`🎉 <b>Correct!</b> ${Q.why}`:`🤔 <b>Not quite.</b> The answer is <b>${ansName}</b>. ${Q.why}`):'👆 Pick a shop, then press <b>Check</b>. Just for fun, not a test!'}</div>
-  <div class="hint"><div class="sp"></div>${S.qShown?nextBtn(last?'Find my level':'Next question'):nextBtn('Check')}</div>
-  ${S.qShown&&S.qCeleb!==S.qi?(S.qCeleb=S.qi,`<div class="celebrate">
-     ${right?'<div class="burst">'+[...Array(40)].map((_,k)=>{const a=(k/40)*Math.PI*2+(k%3)*.2, r=180+(k*37)%170; return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r*.75)}px;--r:${(k*47)%360}deg;background:${['#FF8FB1','#FFD36E','#9FD4FF','#7BD88F','#C9B2FF','#FF7A59'][k%6]};animation-delay:${(k%4)*.04}s"></i>`;}).join('')+'</div>':''}
-     <div class="cel-in ${right?'':'miss'}"><div class="cel-g">${momo(120)}</div><div class="cel-t">${right?'Correct!':'Not quite…'}</div>${right?'':`<div class="cel-s">The answer is <b>${ansName}</b></div>`}</div></div>`):''}`;
+  <main class="ux-quiz" aria-labelledby="ux-quiz-title"><div class="ux-quiz-heading"><span class="ux-ob-eyebrow">02 · A little warm-up</span><h1 id="ux-quiz-title"><span aria-hidden="true">${Q.icon}</span>${Q.q}</h1><p>Choose the answer that makes sense to you.</p></div>
+    <div class="row qrow" role="group" aria-labelledby="ux-quiz-title">${Q.opts.map(opt).join('')}</div>
+    <div class="qfeed ${S.qShown?(right?'ok':'no'):''}" role="status">${S.qShown?(right?`<b>✓ You’ve got it!</b> ${Q.why}`:`<b>Let’s explore that.</b> The answer is <b>${ansName}</b>. ${Q.why}`):S.qSel==null?'Pick an answer above. There’s something to learn in every choice.':'Ready when you are. Check your answer to discover why.'}</div>
+    ${S.qShown&&Q.fact?`<div class="ux-quiz-fact"><span aria-hidden="true">✦</span><p><b>A little discovery</b>${Q.fact}</p></div>`:''}
+  </main><div class="hint ux-ob-actions"><span class="ux-ob-help">${S.qShown?'One more clue for your adventure.':'Just a warm-up. Your curiosity matters most.'}</span><div class="sp"></div>${S.qShown?nextBtn(last?'Find my level':'Next question'):`<button type="button" class="btn" onclick="onNext()" ${S.qSel==null?'disabled':''}>Check</button>`}</div>`;
 },
 level(){
   const L=L_(), lv=S.level, fromTest=!S.hist||!S.hist.length;
   return `${obHeader(3)}
-  <main class="lv-screen">
+  <main class="lv-screen ux-level">
     <section class="lvres" aria-labelledby="lv-title">
       <div class="lv-hero">
         <div class="lv-burst"></div>
         <div class="lv-art">${characterArt(LEVEL_RESULT_IMG,232)}</div>
       </div>
       <div class="lv-info">
-        <div class="mini">${fromTest?'YOUR LEVEL TEST RESULT':'YOUR LEVEL'}</div>
-        <h1 id="lv-title" class="lv-title">You're a <span class="lv-rank-name">${L.name}!</span></h1>
-        <div class="lv-stats"><span><span class="coin" style="width:18px;height:18px"></span> ${L.coins} coins</span><span>🏪 ${L.shops} shops</span><span>🔁 ${L.rounds} rounds</span></div>
+        <span class="ux-ob-eyebrow">${fromTest?'03 · Your town pass is ready':'Your next adventure'}</span>
+        <h1 id="lv-title" class="lv-title">Hello, <span class="lv-rank-name">${L.name}.</span></h1>
+        <p class="ux-level-intro">Your starting point for a town full of discoveries.</p>
+        <div class="lv-stats"><span><b>${L.coins.toLocaleString()}</b><small>Starting coins</small></span><span><b>${L.shops}</b><small>Shops to explore</small></span><span><b>${L.rounds}</b><small>Rounds to play</small></span></div>
         <div class="lv-perk">${characterArt(TOWN_AVATAR_SPRITES[0],24)} ${L.perk}</div>
-        <div class="xpline">${xpBar(360)}</div>
+        <div class="xpline"><span class="ux-ob-help">Your growing experience</span>${xpBar(360)}</div>
       </div>
     </section>
-    <ol class="lvpath" role="list" aria-label="Level progression">${LEVELS.map((x,i)=>`<li class="lp ${i<lv?'done':i===lv?'now':'next'}"${i===lv?' aria-current="step"':''}><div class="lp-ic">${levelArt(i,100)}</div><div class="lp-n">${x.name}</div><div class="lp-x">${i===lv?'You are here':i<lv?'✓':XP_NEED[i]+' XP'}</div></li>`).join('')}</ol>
+    <div class="ux-level-journey"><span class="ux-ob-eyebrow">Keep exploring. Keep growing.</span><ol class="lvpath" role="list" aria-label="Level progression">${LEVELS.map((x,i)=>`<li class="lp ${i<lv?'done':i===lv?'now':'next'}"${i===lv?' aria-current="step"':''}><div class="lp-ic">${levelArt(i,100)}</div><div class="lp-n">${x.name}</div><div class="lp-x">${i===lv?'You are here':i<lv?'Completed':XP_NEED[i]+' XP'}</div></li>`).join('')}</ol></div>
     <div class="hint lv-actions">${ctrls(['🎯 Right guesses give XP · grow to the next level'])}<div class="sp"></div>${nextBtn(`Start with ${L.coins} coins`)}</div>
   </main>`;
 },
@@ -3329,15 +4006,16 @@ town(){
   S.fromMood=S.lastMood;S.lastMood=moodKey();
   const title=header('Up-Down Town','🌅','',true);
   if(S.fdReview) return title+fdDecision();
-  return title+`<main class="fd-town"><section class="fd-map" aria-label="Town map">
+  return title+screenIntro(`DAY ${S.round} · EXPLORE & DISCOVER`,'A new day in your town.','Visit a shop, follow the clues, and decide what to do with your coins.')+`
+  ${S.plan&&S.round>1?`<div class="ux-plan-reminder"><span aria-hidden="true">✦</span><span>Your plan for today: <strong>${esc(S.plan)}</strong></span></div>`:''}
+  <main class="fd-town"><section class="fd-map" aria-label="Town map"><div class="ux-map-label"><span><span class="ux-live-dot" aria-hidden="true"></span>Your town today</span><span>${openIds().length} shops to explore</span></div>
     ${town(784,{click:true,price:i=>S.price[i],anim,badge:townBadge})}
-  </section><section class="fd-desk" aria-labelledby="fd-shops">
-    <div class="fd-townnote"><strong><span aria-hidden="true">${MOOD().icon}</span> ${MOOD().label}</strong><p>${esc(MOOD().desc)}</p></div>
-    <h2 id="fd-shops" tabindex="-1">Visit a shop</h2>
-    <div class="fd-shop-list">${openIds().map(i=>`<button type="button" class="fd-shop" onclick="onCompany(${i})">${shopIcon(i,28)}<span><strong>${COMPANIES[i].name}</strong><small>${S.price[i]} coins per floor${S.tgt[i]?' · '+S.tgt[i]+' planned':''}${S.pred[i]?' · '+(S.pred[i]===1?'▲ Up':'▼ Down'):''}</small></span></button>`).join('')}</div>
+  </section><aside class="fd-desk" aria-labelledby="fd-shops"><div class="ux-section-heading"><div><span class="ux-eyebrow">START EXPLORING</span><h2 id="fd-shops" tabindex="-1">Pick a shop</h2></div><span class="ux-count">${openIds().length}</span></div>
+    <div class="fd-shop-list">${openIds().map(i=>`<button type="button" class="fd-shop" onclick="onCompany(${i})">${shopIcon(i,46)}<span><strong>${COMPANIES[i].name}</strong><small>${S.price[i]} coins / floor</small>${S.tgt[i]||S.pred[i]?`<span class="ux-shop-state">${S.tgt[i]?`${S.tgt[i]} floor${S.tgt[i]===1?'':'s'}`:'Prediction only'}${S.pred[i]?' · '+(S.pred[i]===1?'↗ Up':'↘ Down'):''}</span>`:''}</span><span class="ux-shop-arrow" aria-hidden="true">↗</span></button>`).join('')}</div>
+    <div class="fd-townnote"><span class="ux-eyebrow">THE TOWN MOOD</span><strong><span aria-hidden="true">${MOOD().icon}</span> ${MOOD().label}</strong><p>${esc(MOOD().desc)}</p></div>
     ${fdNotes().length?fdNoteList():''}
-  </section></main>
-  <div class="fd-actions game-actions fd-town-actions">${townSummary()}<button class="btn" onclick="fdReview(true)">Review my choices</button></div>`;
+  </aside></main>
+  <div class="fd-actions game-actions fd-town-actions"><div class="ux-action-summary"><span class="ux-eyebrow">YOUR CHOICES SO FAR</span>${townSummary()}</div><button class="btn" onclick="fdReview(true)">Review my choices <span aria-hidden="true">→</span></button></div>`;
 },
 world(){
   const i=S.world, c=COMPANIES[i], e=RD().ev[i], ev=S.evening, cond=localNow()[i];
@@ -3351,7 +4029,7 @@ world(){
         <div class="pp-col"><div class="pp-k">1 floor today</div><div class="pp-v"><span class="coin" style="width:18px;height:18px;vertical-align:-3px"></span> ${S.price[i]}</div>${spark(S.ph[i],150,34,c.c)}</div>
       </div>
       ${fdSave(i,-1)}
-      <details class="fd-cluelist"><summary>Find two shop clues</summary>${cluesFor(i).map((cl,k)=>`<button class="fd-clue" onclick="openClue(${i},${k})">${esc(cl.t)}</button>`).join('')}</details>
+      <section class="ux-clue-stack" aria-label="Shop clues"><span class="ux-eyebrow">LOOK A LITTLE CLOSER</span>${cluesFor(i).map((cl,k)=>`<button class="fd-clue" onclick="openClue(${i},${k})"><span class="ux-clue-number">${String(k+1).padStart(2,'0')}</span><span>${esc(cl.t)}</span><span aria-hidden="true">↗</span></button>`).join('')}</section>
       <details class="fd-cluelist"><summary>Need a hint?</summary><div>${esc(hintFor(i))}</div></details>`;
   } else {
     const mp=marketPart(i), sp=S.surprise&&S.surprise.shop===i?S.surprise:null;
@@ -3364,20 +4042,20 @@ world(){
       </div>
       <div class="pp-note"><div class="pp-pin"></div><div style="flex:none">${momo(40)}</div><div>${sp?sp.why:e.why} ${Math.abs(mp)>=5?(mp<0?'And the whole town was saving money.':'And the whole town was spending more.'):''}</div></div>`;
   }
-  return `${header(c.name, shopIcon(i,30))}
+  return `${header(c.name, shopIcon(i,30))}${screenIntro(ev?'THE EVENING STORY':S.wInv?'MAKE YOUR CHOICE':'FOLLOW THE CLUES',ev?'Every change has a story.':S.wInv?'What’s your next move?':`What’s happening at ${c.name}?`,ev?'See how the town mood and today’s news changed this shop.':S.wInv?'Choose your floors, then make a prediction. You can still change your mind.':'Read today’s news and explore two clues before you decide.')}
   <div class="worldin wfull ${S.entering?'portal':''} ${!ev&&!S.wInv&&S.clueOpen?.i===i?'has-clue':''}">
     <div class="scene ${(!ev&&S.wInv)?'dim':''}">${worldScene(i,cond)}${!ev&&!S.wInv?clueLayer(i):''}
-      ${ev?'<div class="scap"><span class="tag" style="background:#FFE3C2">🌇 Evening</span></div>':''}</div>
+      <div class="ux-scene-caption"><span>${ev?'EVENING IN THE SHOP':'A LOOK INSIDE'}</span><strong>${condTxt[0]} ${condTxt[1]}</strong></div></div>
     ${(!ev&&S.wInv)?'':S.paperHidden?`<button class="pp-open" onclick="S.paperHidden=false;render()">📰 The Up-Down Times</button>`:`<div class="side paper floatp"><button class="pp-x" title="Close the newspaper" onclick="S.paperHidden=true;render()">✕</button>
       <div class="pp-mast">The Up-Down Times</div>
       <div class="pp-sub"><span>Round ${S.round}</span><span>${ev?'Evening':'Morning'} edition</span><span>${c.ind}</span></div>
       ${paper}
     </div>`}
     ${!ev&&!S.wInv?aiQuestion(i):''}
-    ${!ev&&S.wInv?`<div class="card ivpanel winv"><button class="pp-x" title="Close" onclick="S.wInv=false;render()">✕</button>${investStep(i)}<div class="wshops">${openIds().map(j=>{const t=S.tgt[j],p=S.pred[j];return `<button class="wsh ${j===i?'on':''}" onclick="onCompany(${j})">${shopIcon(j,30)}<span class="wsh-n">${t} floor${t===1?'':'s'}</span>${t?`<i class="${p===1?'u':p===2?'d':'q'}">${p===1?'▲':p===2?'▼':'?'}</i>`:''}</button>`;}).join('')}</div></div>`:''}
+    ${!ev&&S.wInv?`<div class="card ivpanel winv"><button class="pp-x" title="Back to the clues" aria-label="Back to the clues" onclick="S.wInv=false;render()">✕</button>${investStep(i)}<details class="ux-other-shops"><summary>Visit another shop</summary><div class="wshops">${openIds().map(j=>{const t=S.tgt[j],p=S.pred[j];return `<button class="wsh ${j===i?'on':''}" onclick="onCompany(${j})" aria-label="${COMPANIES[j].name}, ${t} floors${p?', prediction '+(p===1?'up':'down'):''}" aria-pressed="${j===i}">${shopIcon(j,30)}<span class="wsh-n">${COMPANIES[j].name}</span><small>${t} floor${t===1?'':'s'}${p?' · '+(p===1?'↗':'↘'):''}</small></button>`;}).join('')}</div></details></div>`:''}
   </div>
-  <div class="hint fd-worldfoot">${ctrls(['🏷 tag a card = visit that world'])}<div class="sp"></div>
-    ${ev?nextBtn('Back to town'):S.wInv?(S.pred[i]?nextBtn('✓ Done · Town'):`<button class="btn ghost" onclick="onNext()">← Town</button>`):`<button class="btn ghost" onclick="leaveWorld()">← Town</button>${nextBtn('Build or guess')}`}</div>`;
+  <div class="hint fd-worldfoot"><button class="btn ghost" onclick="leaveWorld()">← Back to town</button><p class="ux-action-note">${ev?'Bring what you learned back to the town.':S.wInv?'Your choices stay editable until the evening.':'A clue today can help you choose tomorrow.'}</p>
+    ${ev?'':S.wInv?nextBtn(S.pred[i]?'Save choice & explore →':'Keep exploring →'):nextBtn('Make my choice →')}</div>`;
 },
 invest(){
   const i=S.cur, open=openIds(), ready=townReady(), missing=open.filter(j=>S.tgt[j]&&!S.pred[j]);
@@ -3415,75 +4093,54 @@ moves(){
         ${rows}
         <button class="sc-hide" onclick="S.newsHidden=true;render()">Roll up ▲</button></div>
       <div class="rod bottom"></div></div>` : (a?`<button class="sc-show" onclick="S.newsHidden=false;render()">📰 Evening News ▼</button>`:'');
-  return `${header('Evening','🌇','',true)}
+  return `${header('Evening','🌇','',true)}${screenIntro(`DAY ${S.round} · THE EVENING REVEAL`,a?'The town has a story to tell.':'Watch your town change.',a?'Some prices rose, others fell. Explore the news to see why.':'Your choices are in. Let’s find out what happened in the shops.')}
   <div class="townwrap fd-evening">${town(1016,{click:a, morning, price:i=>`<span data-price="${i}">${a?S.price[i]:S.before[i]}</span>`, chg:i=>S.chg[i], late:!a})}<div class="mapbubble"><div class="mb-g">${momo(72)}</div><div class="bubble tail" style="font-size:14.5px;max-width:300px">${a?'<b>🌇 Evening!</b> Here is how every shop did today.':'<b>🌇 Evening!</b> Watch the prices change…'}${S.surprise&&a?`<br>⚡ <b>Surprise!</b> ${S.surprise.t}`:''}</div></div>${scroll}</div>
   <div class="game-actions fd-evening-actions">${a?nextBtn(hasReflection()?'Reflect with Momo':'See my result →'):'<span role="status">Prices are changing…</span>'}</div>`;
 },
 mine(){
   const ids=heldIds(), v0=sum(ids,i=>S.res[i].v0), v1=sum(ids,i=>S.res[i].v1), d=v1-v0, last=S.round>=maxRound();
   const s=S.stage, max=s>=3, nextNeed=max?0:XP_NEED[s+1]-S.xp;
+  const total=wealth(), before=S.hist.at(-1)?.w0??S.w0??S.start, totalChange=total-before;
   let tip='';
   if(ids.length>=2){ const w=ids.reduce((m,i)=>S.chg[i]<S.chg[m]?i:m, ids[0]); tip=`If all your coins were in ${COMPANIES[w].name}, you'd have <b>${v0} → ${Math.round(v0*(1+S.chg[w]/100))}</b>. Your mix gave <b>${v0} → ${v1}</b>.`; }
   else if(ids.length===1){ const o=openIds(), avg=sum(o,i=>S.chg[i])/o.length; tip=`Shared across all shops, you'd have <b>${v0} → ${Math.round(v0*(1+avg/100))}</b>. All in ${COMPANIES[ids[0]].name} gave <b>${v0} → ${v1}</b>.`; }
-  return `${header(last?'Result & next time':'Result & next round','✨')}
-  <div class="mp-wrap">
-    <div class="mp-l">
-      <div class="rf-card mp ${d>=0?'up':'down'}">
-        <div class="mp-sum"><div class="mini">MY BUILDINGS TODAY</div><div class="f rf-num">${v0} <span>→</span> ${v1}</div><div class="f rf-d">${d>=0?'▲':'▼'} ${sgn(d)} coins</div></div>
-        <div class="mp-shops">${ids.map(i=>{ const g=S.res[i].v1-S.res[i].v0, up=S.chg[i]>=0, fl=S.res[i].floors;
+  return `${header('Your day in town','✨')}
+  <div class="ux-result-intro"><div><span class="ux-eyebrow">ROUND ${S.round} · YOUR RESULT</span><h1>See what your choices changed.</h1><p>Prices moved. Your coins and buildings tell today’s story.</p></div>${momo(72)}</div>
+  <div class="ux-results-grid">
+    <div class="ux-result-main">
+      <section class="ux-result-card ux-wealth-card" aria-labelledby="ux-wealth-title">
+        <div class="ux-result-cardtop"><h2 id="ux-wealth-title">Your coins + buildings</h2><span class="ux-change-pill ${cls(totalChange)}">${totalChange>0?'↗':totalChange<0?'↘':'—'} ${sgn(totalChange)} today</span></div>
+        <div class="ux-result-total"><span>${before}<small>before today</small></span><span class="ux-result-arrow" aria-hidden="true">→</span><strong>${total}<small>coins in total</small></strong></div>
+        <div class="ux-result-balances"><span><small>Coins in your pocket</small><b>${S.cash}</b></span><span><small>Your buildings’ value</small><b>${holdValue()}</b></span></div>
+      </section>
+      <details class="ux-result-card ux-shop-details" open><summary>How your shops did <span>${ids.length} owned · ${Object.keys(S.guess||{}).length} predictions</span></summary>
+        <div class="mp-shops ux-result-shops">${ids.map(i=>{ const g=S.res[i].v1-S.res[i].v0, up=S.chg[i]>=0, fl=S.res[i].floors;
           return `<div class="mp-shop ${up?'up':'down'}">${shopIcon(i,44)}<div class="mp-sn"><b>${COMPANIES[i].name}</b><span>${fl} floor${fl>1?'s':''} · ${S.before[i]} → ${S.price[i]}</span></div><div class="f mp-g">${up?'▲':'▼'} ${sgn(g)}</div><div class="rf-guess ${S.res[i].ok?'ok':''}">${S.res[i].ok?`🎯 +${XP_PER_HIT} XP`:'Guess missed'}</div></div>`; }).join('')||'<div class="mp-none">You did not build today. Your coins stayed in your pocket.</div>'}${(()=>{ const g=Object.keys(S.guess||{}).map(Number).filter(i=>!S.guess[i].held); return g.length?`<div class="mp-gt">🔮 Guesses only (no floors)</div>${g.map(i=>{ const G=S.guess[i], up=S.chg[i]>=0; return `<div class="mp-shop guess ${up?'up':'down'}">${shopIcon(i,36)}<div class="mp-sn"><b>${COMPANIES[i].name}</b><span>You guessed ${G.pred===1?'▲ Up':'▼ Down'} · ${S.before[i]} → ${S.price[i]}</span></div><div class="rf-guess ${G.ok?'ok':''}">${G.ok?`🎯 +${XP_PER_HIT} XP`:'Guess missed'}</div></div>`; }).join('')}`:''; })()}</div>
-      </div>
-      <div class="rf-xp mp">
-        <div class="rf-av">${levelArt(s,56)}</div>
-        <div style="flex:1;min-width:0"><div class="row" style="align-items:baseline;gap:10px"><div class="f" style="font-size:20px">${LEVELS[s].name}</div><div class="sp"></div><div class="f xpgain">+${S.xpGain} XP</div></div>
-          ${xpBar(330)}<div class="mini" style="margin-top:2px">${max?'Top level! Keep collecting XP.':`${nextNeed} XP more to become a <b>${LEVELS[s+1].name}</b>`}</div></div>
-      </div>
+      </details>
+      <section class="ux-result-card ux-result-growth" aria-label="Your learning progress">${levelArt(s,48)}<div><div class="ux-growth-title"><strong>${LEVELS[s].name}</strong><span>+${S.xpGain} XP</span></div>${xpBar(330)}<p>${max?'Your town keeps growing with every new idea.':`${nextNeed} XP to become a ${LEVELS[s+1].name}`}</p></div></section>
     </div>
-    <div class="mp-r card">
-      <div class="mp-q">${momo(56)}<div><div class="f" style="font-size:21px;line-height:1.15">${last?'What will you try next time you play?':'What will you try next round?'}</div><div class="mini2">Pick one. I'll remind you ${last?'next game':'tomorrow morning'}!</div></div></div>
-      ${tip?`<div class="pl-tip mp">💡 ${tip}</div>`:''}
-      <div class="mp-plans">${REFLECT_INFO.map((x,i)=>`<button type="button" class="mp-plan ${S.reflect===i?'pick':''}" aria-pressed="${S.reflect===i}" onclick="S.reflect=${i};render()">
-          <div class="pl-ic">${x.ic}</div><div style="flex:1;min-width:0"><div class="f pl-t">${x.t}</div><div class="pl-d">${x.d}</div></div>${S.reflect===i?'<span class="pl-ok">✓ My plan</span>':''}</button>`).join('')}</div>
-    </div>
+    <section class="ux-result-card ux-next-plan" aria-labelledby="ux-plan-title"><span class="ux-eyebrow">ONE IDEA TO TAKE WITH YOU</span><h2 id="ux-plan-title">${last?'What will you try next time?':'What’s your plan for tomorrow?'}</h2><p>${last?'Choose something you’d like to try when you play again.':'Choose one idea. Momo will keep it on your desk next morning.'}</p>${resultPlanChoices()}${tip?`<details class="ux-learning-note"><summary>A thought from Momo</summary><p>${tip}</p></details>`:''}</section>
   </div>
   ${S.levelUp?`<div class="pop"><div class="popcard good lvup">
      <div class="lv-row"><div class="lv-old">${levelArt(S.levelUp.from,64)}</div><div class="lv-arr">➜</div><div class="pop-g">${levelArt(S.levelUp.to,104)}</div></div>
      <div class="pop-t">🎉 LEVEL UP!</div>
      <div class="pop-s">You grew into a <b>${LEVELS[S.levelUp.to].name}</b>!<br>Next game: 🏪 ${LEVELS[S.levelUp.to].shops} shops · 🔁 ${LEVELS[S.levelUp.to].rounds} rounds · ${LEVELS[S.levelUp.to].coins} coins</div>
      <button class="btn primary" style="margin-top:16px" onclick="S.levelUp=null;render()">Yay!</button></div></div>`:''}
-  <div class="hint">${ctrls(['Tap a plan to choose'])}<div class="sp"></div>${nextBtn(last?'See my story':'Next morning ☀️')}</div>`;
+  ${resultPlanFooter(last)}`;
 },
 plan(){
-  const ids=heldIds(), last=S.round>=maxRound(), v0=sum(ids,i=>S.res[i].v0), v1=sum(ids,i=>S.res[i].v1);
-  let tip='';
-  if(ids.length>=2){ const w=ids.reduce((m,i)=>S.chg[i]<S.chg[m]?i:m, ids[0]); tip=`If all your coins were in ${COMPANIES[w].name}, you'd have <b>${v0} → ${Math.round(v0*(1+S.chg[w]/100))}</b>. Your mix gave <b>${v0} → ${v1}</b>.`; }
-  else if(ids.length===1){ const o=openIds(), avg=sum(o,i=>S.chg[i])/o.length; tip=`Shared across all shops, you'd have <b>${v0} → ${Math.round(v0*(1+avg/100))}</b>. All in ${COMPANIES[ids[0]].name} gave <b>${v0} → ${v1}</b>.`; }
-  return `${header(last?'Next time':'Plan next round','🎯')}
-  <div class="row" style="margin-top:18px;align-items:center">${momo(96)}
-    <div class="bubble tail" style="flex:1;font-size:19px"><b>${last?'What will you try next time you play?':'What will you try next round?'}</b><br><span style="font-size:15px;color:var(--sub);font-weight:700">Pick one. I'll remind you ${last?'next game':'tomorrow morning'}!</span></div></div>
-  ${tip?`<div class="pl-tip">💡 ${tip}</div>`:''}
-  <div class="pl-row">${REFLECT_INFO.map((x,i)=>`<div class="pl-card ${S.reflect===i?'pick':''}" onclick="S.reflect=${i};render()">
-      <div class="pl-ic">${x.ic}</div><div class="f pl-t">${x.t}</div><div class="pl-d">${x.d}</div>${S.reflect===i?'<div class="pl-ok">✓ My plan</div>':''}</div>`).join('')}</div>
-  <div class="hint">${ctrls(['Tap a card to choose'])}<div class="sp"></div>${nextBtn(last?'See my story':'Next morning ☀️')}</div>`;
+  const last=S.round>=maxRound();
+  return `${header(last?'Next time':'Plan next round','🎯')}<div class="ux-result-intro"><div><span class="ux-eyebrow">A LITTLE PLAN, A NEW POSSIBILITY</span><h1>${last?'What will you try next time?':'Take one idea into tomorrow.'}</h1><p>Choose what you’re curious to try. You can change your mind next round.</p></div>${momo(72)}</div><section class="ux-result-card ux-standalone-plans" aria-label="Your next plan">${resultPlanChoices()}</section>${resultPlanFooter(last)}`;
 },
 review(){
   const pts=[S.start, ...S.hist.map(h=>h.w1)], fin=wealth(), d=fin-S.start;
+  const hits=sum(S.hist,h=>h.ok), notes=sum(S.hist,h=>(h.journal||[]).length);
   return `${header('My Up-Down Story','📖')}
-  <div class="row" style="margin-top:16px">
-    <div class="card" style="flex:1;padding:16px 20px"><div class="f" style="font-size:20px">My town over time</div>${chart(pts)}</div>
-    <div class="card" style="width:260px;padding:18px;background:linear-gradient(#FFF9E6,#FFEFC2);text-align:center">
-      <div style="display:flex;justify-content:center">${levelArt(S.stage,76)}</div><div class="f" style="font-size:18px">${LEVELS[S.stage].name}</div><div style="display:flex;flex-direction:column;align-items:center">${xpBar(200)}</div>
-      <div class="mini" style="margin-top:4px">STARTED WITH</div><div class="f" style="font-size:22px">${S.start} coins</div>
-      <div class="mini" style="margin-top:6px">MY TOWN IS NOW WORTH</div><div class="f" style="font-size:42px">${fin}</div>
-      <div class="f ${cls(d)}" style="font-size:20px">${sgn(d)} coins</div>
-    </div>
-  </div>
-  <div class="row" style="margin-top:14px;gap:10px">${S.hist.map(h=>{ const dd=h.w1-h.w0; return `<div class="card tl">
-      <div class="mini">ROUND ${h.round}</div><div style="font-size:24px;line-height:1.3">${MOODS[h.mood].icon}</div>
-      <div class="f ${cls(dd)}" style="font-size:19px">${sgn(dd)}</div>
-      <div class="mini" style="line-height:1.25;font-size:12px">${MOODS[h.mood].label}</div></div>`; }).join('')}</div>
-  <div class="hint">${ctrls(["Buildings are counted at today's prices"])}<div class="sp"></div>
-    ${reportBtnsPopup()}<button class="btn ghost" onclick="go('parent')">For grown-ups</button>${nextBtn('Play again')}</div>${reportModal()}`;
+  <div class="ux-result-intro"><div><span class="ux-eyebrow">${S.hist.length} ROUNDS · A TOWN FULL OF POSSIBILITIES</span><h1>Your town. Your story.</h1><p>You explored the clues, made choices, and watched your town change.</p></div>${levelArt(S.stage,76)}</div>
+  <div class="ux-story-grid"><section class="ux-result-card ux-story-total"><span class="ux-eyebrow">YOUR COINS + BUILDINGS</span><div class="ux-story-number">${fin}<small>coins in total</small></div><span class="ux-change-pill ${cls(d)}">${d>0?'↗':d<0?'↘':'—'} ${sgn(d)} since you started</span><p>You started with <b>${S.start} coins</b>. Buildings are counted at today’s prices.</p><div class="ux-story-level">${levelArt(S.stage,44)}<div><strong>${LEVELS[S.stage].name}</strong>${xpBar(200)}</div></div></section>
+    <section class="ux-result-card ux-story-chart" aria-labelledby="ux-story-chart-title"><div class="ux-result-cardtop"><h2 id="ux-story-chart-title">Your town over time</h2><span>Coins + buildings</span></div>${chart(pts)}<div class="ux-story-facts"><span><b>${hits}</b> predictions right</span><span><b>${notes}</b> clues saved</span><span><b>${S.hist.length}</b> days explored</span></div></section></div>
+  <section class="ux-story-days" aria-labelledby="ux-story-days-title"><div class="ux-section-heading"><h2 id="ux-story-days-title">Every day had a different story.</h2><span>Remember what changed?</span></div><ol class="ux-round-timeline">${S.hist.map(h=>{ const dd=h.w1-h.w0; return `<li class="ux-result-card"><span class="ux-eyebrow">DAY ${h.round}</span><span class="ux-day-weather" aria-hidden="true">${MOODS[h.mood].icon}</span><strong>${MOODS[h.mood].label}</strong><span class="ux-day-change ${cls(dd)}">${sgn(dd)} coins</span>${h.plan?`<small>${esc(h.plan)}</small>`:'<small>Watched and learned</small>'}</li>`; }).join('')}</ol></section>
+  <div class="hint game-actions ux-story-actions"><div class="ux-story-family"><span class="ux-eyebrow">KEEP THE CONVERSATION GOING</span><button type="button" class="ux-text-button" onclick="go('parent')">Explore together with a grown-up →</button></div>${reportBtnsPopup()}${nextBtn('Play again →')}</div>${reportModal()}`;
 },
 parent(){
   const H=S.hist, n=H.length, fin=wealth();
@@ -3508,19 +4165,12 @@ parent(){
     'What clues in the shop worlds helped you the most?',
     avgShops<2 ? 'What could happen if all your coins are in one industry?' : 'Why is it safer to share your coins across industries?',
   ];
-  return `${header('For Grown-ups','👪')}
-  <div class="row" style="margin-top:16px;gap:12px">${[
-      ['Level',`<span style="display:inline-flex;vertical-align:middle">${levelArt(S.level,28)}</span> ${L_().name}`],['Coins',`${S.start} → ${fin}`],
-      ['Industries per round',`${avgShops.toFixed(1)} on average`],['Predictions',`${hits} / ${tries} right`]]
-    .map(([k,v])=>`<div class="card stat"><div class="mini">${k.toUpperCase()}</div><div class="f" style="font-size:22px;margin-top:4px">${v}</div></div>`).join('')}</div>
-  <div class="row" style="margin-top:14px;align-items:stretch">
-    <div class="card" style="flex:1;padding:18px 22px"><div class="f" style="font-size:21px">What we noticed ${aiTag('AI summary · scripted')}</div>
-      <ul class="ul">${insights.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-    <div class="card" style="flex:1;padding:18px 22px;background:linear-gradient(#FFF9E6,#FFEFC2)"><div class="f" style="font-size:21px">Talk about it together</div>
-      <ul class="ul">${starters.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-  </div>
-  <div class="hint">${ctrls([`${who} played ${n} round${n===1?'':'s'}`])}<div class="sp"></div>
-    <button class="btn ghost" onclick="go('review')">Back</button>${reportBtnsPopup()}${nextBtn('Play again')}</div>${reportModal()}`;
+  return `${header('For grown-ups','👪')}
+  <div class="ux-result-intro"><div><span class="ux-eyebrow">A MOMENT TO REFLECT TOGETHER</span><h1>Make room for their “why.”</h1><p>${who} explored ${n} day${n===1?'':'s'} in town. The choices matter as much as the final number.</p></div>${momo(72)}</div>
+  <div class="ux-parent-stats">${[['Starting level',L_().name],['Coins + buildings',`${S.start} → ${fin}`],['Shops per round',`${avgShops.toFixed(1)} on average`],['Predictions',`${hits} / ${tries} right`]].map(([k,v])=>`<div class="ux-result-card"><span class="ux-eyebrow">${k}</span><strong>${v}</strong></div>`).join('')}</div>
+  <div class="ux-parent-grid"><section class="ux-result-card"><span class="ux-eyebrow">FROM THEIR PLAY</span><h2>A few things we noticed</h2><p class="ux-parent-caption">Based on the choices recorded in this game.</p><ul>${insights.map(t=>`<li>${t}</li>`).join('')}</ul></section>
+    <section class="ux-result-card ux-parent-conversation"><span class="ux-eyebrow">GET CURIOUS TOGETHER</span><h2>Start a conversation</h2><p class="ux-parent-caption">There’s room for a new idea in every answer.</p><ol>${starters.map(t=>`<li>${t}</li>`).join('')}</ol></section></div>
+  <div class="hint game-actions ux-parent-actions"><button type="button" class="btn ghost" onclick="go('review')">← My story</button><span class="ux-action-context">Keep a copy of the learning journey.</span>${reportBtnsPopup()}${nextBtn('Play again →')}</div>${reportModal()}`;
 },
 };
 function chart(p){
@@ -3554,29 +4204,43 @@ document.querySelectorAll('[data-momo-icon]').forEach(icon=>{
 });
 
 function render(){
-  const app=document.getElementById('app'), html=SCREENS[S.screen]();
+  const app=document.getElementById('app'), changed=S._shown!==S.screen;
+  const active=app.contains(document.activeElement)?document.activeElement:null;
+  const activeId=active?.id, activeAction=active?.getAttribute('onclick');
+  const html=SCREENS[S.screen]();
   if(S._shown===S.screen && SOFT_SCREENS.has(S.screen) && !S.entering){ const t=document.createElement('div'); t.innerHTML=html; morphKids(app,t); }
   else app.innerHTML = html;
   document.getElementById('stage').dataset.sc=S.screen;
   syncFieldMap();
-  if(S._shown!==S.screen) document.getElementById('stage').scrollTop=0;
+  if(changed) document.getElementById('stage').scrollTop=0;
   S._shown=S.screen;
   S.entering=false;
-  if(S.rptOpen){ const f=document.getElementById('rptFrame'); if(f) f.srcdoc=reportHTML(true); }
+  if(S.rptOpen){
+    const f=document.getElementById('rptFrame'); if(f) f.srcdoc=reportHTML(true);
+    const report=document.getElementById('parent-report');
+    if(report&&!report.open) report.showModal();
+  } else if(changed){
+    const heading=app.querySelector('h1');
+    if(heading){ heading.tabIndex=-1; heading.focus({preventScroll:true}); }
+  } else if(active&&!active.isConnected){
+    const replacement=activeId?document.getElementById(activeId):activeAction?[...app.querySelectorAll('[onclick]')].find(el=>el.getAttribute('onclick')===activeAction):null;
+    replacement?.focus({preventScroll:true});
+  }
   if(S.zoomBack>=0){
     const z=document.querySelector('.town .zw');
     if(z){ const k=z.offsetWidth/880, [gx,gy]=PLOTS[S.zoomBack]; z.style.transformOrigin=`${gx*k}px ${(gy-60)*k}px`; z.classList.add('zout'); }
     S.zoomBack=-1;
   }
   const ea=document.getElementById('endallfab'); if(ea) ea.style.display = endAllBtn()?'':'none';
+  TownMotion.sync();
   syncLed();
 }
 let tt;
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2200); }
 try{ if(localStorage.getItem('updownVpOn')==='0') document.addEventListener('DOMContentLoaded',()=>vpShow(false)); }catch(e){}
 function fit(){
-  const k=Math.min(innerWidth/1056, innerHeight/696), st=document.getElementById('stage');
-  st.style.left=''; st.style.transform=`translate(-50%,-50%) scale(${k})`; vpClamp();
+  const st=document.getElementById('stage');
+  st.style.left='0'; st.style.transform='none'; vpClamp();
 }
 function sizeFieldMap(map){
   const scale=map.clientWidth/MAP_W;
