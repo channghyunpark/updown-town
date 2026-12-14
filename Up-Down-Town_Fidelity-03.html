@@ -1967,6 +1967,11 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
 .ux-home .ux-home-tools>button:not(.sndbtn){background:#fff!important;border:1px solid #cddfe5!important;border-radius:12px!important;padding:8px 14px!important;box-shadow:0 2px 0 #d2e2e7;color:#465f6e!important;font-weight:800;cursor:pointer;transition:transform .12s,box-shadow .12s}
 .ux-home .ux-home-tools>button:not(.sndbtn):hover{background:#eef6f9!important;transform:translateY(-1px);box-shadow:0 3px 0 #c6dbe1}
 .ux-home .ux-home-tools>button:not(.sndbtn):active{transform:translateY(1px);box-shadow:0 1px 0 #c6dbe1}
+/* Onboarding: keep the bottom action bar as wide as the content above it */
+body #stage[data-sc] main.ux-welcome+.ux-ob-actions{width:100%;box-sizing:border-box;max-width:930px;margin-left:auto;margin-right:auto}
+body #stage[data-sc] main.ux-quiz+.ux-ob-actions{width:100%;box-sizing:border-box;max-width:900px;margin-left:auto;margin-right:auto}
+@media(max-width:900px){body #stage[data-sc] main.ux-welcome+.ux-ob-actions{max-width:820px}}
+@media(max-width:760px){body #stage[data-sc] main.ux-welcome+.ux-ob-actions{max-width:660px}}
 </style>
 </head>
 <body class="proto-off">
