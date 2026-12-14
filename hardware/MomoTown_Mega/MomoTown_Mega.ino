@@ -15,7 +15,7 @@
     RC522 : SDA(SS)=D53, SCK=D52, MOSI=D51, MISO=D50, RST=D49, VCC=3.3V(!), GND
     조이스틱 : VRx=A0, VRy=A1, +5V, GND  (SW는 연결 안 함)
     확인 버튼 : 24mm 아케이드 버튼, 한쪽 다리=D24, 다른 다리=GND  (내부 풀업 사용)
-    층수 인식 : 부지1~4 = A2~A5, 각 부지 A접점=5V, B접점=아날로그 핀 + 기준저항 5k(10k 두 개 병렬)로 GND, 층마다 10k
+    층수 인식 : 부지1~4 = A5, A4, A3, A2 (코드의 FLOOR_PINS 참고), 각 부지 A접점=5V, B접점=아날로그 핀 + 기준저항 5k(10k 두 개 병렬)로 GND, 층마다 10k
     NeoPixel 위 : D6 -> 330옴 -> 8x32 패널 DIN, 패널 DOUT -> 조이스틱 링 DIN
     NeoPixel 언더글로우 : D7 -> 330옴 -> 언더글로우 8x32 패널 DIN   (Uno B의 D6에 꽂던 선)
     네오픽셀 전원 GND와 Mega GND는 꼭 연결
@@ -50,9 +50,11 @@
 #define JOY_Y        A1
 #define NLOT         4
 const bool SWAP_AXES = false;    // 좌우와 위아래가 바뀌어 나오면 true
-const bool FLIP_UD   = false;    // 위아래가 반대로 나오면 true
+const bool FLIP_UD   = true;     // 위아래가 반대로 나오면 true (지금 보드는 반대라서 true)
+const bool FLIP_LOTS = true;     // 패널에서 부지 순서가 4-3-2-1로 보이면 true (왼쪽부터 1-2-3-4가 되게)
 
-const uint8_t FLOOR_PINS[NLOT] = {A2, A3, A4, A5};
+// 부지 1~4의 층수 인식 핀. 지금 보드는 배선이 반대로 되어 있어서 왼쪽 부지 1 = A5 ... 오른쪽 부지 4 = A2
+const uint8_t FLOOR_PINS[NLOT] = {A5, A4, A3, A2};
 // 층 저항 / 기준 저항 조합 (floor_test_copper와 같은 번호)
 //   1 : 층 10k + 기준 5k(10k 두 개 병렬)   <- 지금 설정 (층 20k + 기준 10k도 같음)
 //   3 : 층 20k + 기준 4.7k
@@ -66,7 +68,7 @@ const int TH[5] = {97, 261, 375, 459, 524};
 #endif
 
 // UI COMPANIES.led 와 같은 색 (Ice Cream, Restaurant, Theme Park, Bicycle)
-const CRGB SHOP_COLOR[4] = { CRGB(255, 70, 130), CRGB(255, 160, 20), CRGB(40, 130, 255), CRGB(150, 70, 255) };
+const CRGB SHOP_COLOR[4] = { CRGB(255, 70, 130), CRGB(255, 80, 0), CRGB(40, 130, 255), CRGB(150, 70, 255) };
 
 // ---------------- 상태 ----------------
 CRGB leds[NUM_LEDS];
@@ -103,7 +105,8 @@ const CRGB UP_COL = CRGB(255, 40, 60), DOWN_COL = CRGB(40, 110, 255);
 // ---------------- 패널 ----------------
 uint16_t XY(uint8_t x, uint8_t y) { return (x % 2 == 0) ? x * 8 + y : x * 8 + (7 - y); }
 void fillLot(uint8_t lot, CRGB c) {
-  for (uint8_t x = lot * 8; x < lot * 8 + 8; x++)
+  uint8_t p = FLIP_LOTS ? (NLOT - 1 - lot) : lot;   // 패널 위 실제 위치
+  for (uint8_t x = p * 8; x < p * 8 + 8; x++)
     for (uint8_t y = 0; y < 8; y++) leds[XY(x, y)] = c;
 }
 void fillRing(CRGB c) { for (uint8_t i = 0; i < RING_LEDS; i++) leds[PANEL_LEDS + i] = c; }
