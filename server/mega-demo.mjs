@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createAiHandler } from './ai.mjs';
 import { createMegaDemoRelay, DEMO_SOCKET_PATH, localAddress } from './mega-demo-relay.mjs';
 import { loadDemoEnv, demoPort } from './environment.mjs';
+import { createCardStore, handleCardSetup } from './card-store.mjs';
 
 const project = new URL('../', import.meta.url);
 const file = 'Up-Down-Town_Fidelity-03.html';
@@ -36,14 +37,15 @@ button:hover{background:#6855b8}button:active{transform:translateY(1px)}button:f
 <main><header class="brand"><div class="wordmark">UP<span>–DOWN</span> TOWN</div><span class="companion">MAC AUDIO</span></header>
 <section class="audio-card" aria-labelledby="mic-heading"><div class="audio-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="7" width="12" height="23" rx="6"/><path d="M12 23a12 12 0 0 0 24 0M24 35v7m-7 0h14"/></svg></div><p class="eyebrow">A little help from Momo</p><h1 id="mic-heading">Mac microphone &amp; speaker</h1><p class="help">Keep this tab open on the Mac. Ask Momo from the iPad or move the board’s joystick up.</p><button id="enable" type="button">Enable microphone &amp; speaker</button><p id="status" role="status">Click Enable to allow the Mac to record and play Momo’s voice.</p></section><p class="audio-note">Your town on the iPad. Momo’s voice on the Mac.</p></main>${socketScript}${script('/demo-mic.js')}</html>`;
 
-export function createDemoServer({ apiKey, model, ttsModel, board } = {}) {
-  const ai = createAiHandler({ apiKey, model, ttsModel });
+export function createDemoServer({ apiKey, model, ttsModel, fetchImpl, board, cardStore = createCardStore() } = {}) {
+  const ai = createAiHandler({ apiKey, model, ttsModel, fetchImpl });
   const server = createServer((request, response) => ai(request, response, async () => {
     const send = (code, body, type = 'text/plain; charset=utf-8') => {
       response.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
       response.end(request.method === 'HEAD' ? undefined : body);
     };
     const path = request.url?.split('?')[0];
+    if (path === '/api/board/cards') return handleCardSetup(request, response, cardStore);
     if (!['GET', 'HEAD'].includes(request.method)) return send(405, 'Method not allowed');
     try {
       if (path === '/' || path === `/${file}` || path === '/demo') {

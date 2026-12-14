@@ -2,6 +2,8 @@
   const remoteAudio = !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
   const socket = io({ path: '/mega-demo/socket.io', transports: ['websocket'], auth: { role: 'game' } });
   let status, capture;
+  let cardStatus = 'loading', cardEdits = 0;
+  let cardReady = Promise.resolve(), cardWrites = Promise.resolve();
   const emit = (event, ...data) => new Promise(resolve => {
     if (!socket.connected) { resolve({ ok: false, error: 'Not connected to the Mac demo server.' }); return; }
     socket.timeout(8000).emit(event, ...data, (error, response) => resolve(error ? { ok: false, error: 'The Mac did not respond.' } : response));
@@ -37,9 +39,45 @@
     boardButton.disabled = !socket.connected || status?.phase === 'connecting';
   }
 
-  socket.on('connect', showStatus);
+  function refreshCardSetup() { if (S.screen === 'setup') render(); }
+  function cacheCards(uids) { try { localStorage.setItem(UID_KEY, JSON.stringify(uids)); } catch {} }
+  async function writeCards(uids) {
+    const response = await fetch('/api/board/cards', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uids }), keepalive: true });
+    if (!response.ok) throw new Error('Card setup could not be saved on the Mac.');
+  }
+  async function loadCards() {
+    try {
+      await cardWrites;
+      const response = await fetch('/api/board/cards', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Card setup could not be loaded from the Mac.');
+      const { uids } = await response.json();
+      if (uids !== null && (!Array.isArray(uids) || uids.length !== 4)) throw new Error('Invalid saved card setup.');
+      if (cardEdits === 0) {
+        if (uids !== null) { S.uids = uids; cacheCards(uids); }
+        else if (S.uids.some(Boolean)) await writeCards(S.uids.slice());
+        cardStatus = 'saved';
+      }
+    } catch { cardStatus = 'error'; }
+    refreshCardSetup();
+  }
+  function saveCards(uids) {
+    const edit = ++cardEdits;
+    const ready = cardReady;
+    cardStatus = 'saving';
+    cardWrites = cardWrites.then(async () => {
+      await ready;
+      await writeCards(uids);
+      if (edit === cardEdits) cardStatus = 'saved';
+    }).catch(() => {
+      cardStatus = 'error';
+      toast('Card setup is kept in this browser, but the Mac save failed. Retry Card setup.');
+    }).finally(refreshCardSetup);
+    return cardWrites;
+  }
+  socket.on('connect', () => { cardEdits = 0; cardReady = loadCards(); showStatus(); });
   socket.on('disconnect', () => {
     status = undefined;
+    setHardwareAlertState(false, false);
     if (connected) { connected = false; render(); }
     if (capture) capture.receive({ state: 'error', error: 'The connection to the Mac was lost.' });
     capture = undefined;
@@ -55,6 +93,7 @@
       lastGlow = null;
       render();
     }
+    setHardwareAlertState(Boolean(next.active && next.alertActive), Boolean(next.active && next.alertSupported));
     showStatus();
   });
   socket.on('board:line', fromArduino);
@@ -82,9 +121,17 @@
   }
 
   window.momoDemo = {
+    saveCards,
+    get cardStatus() { return cardStatus; },
+    async toggleAlert() {
+      const result = await emit('board:alert', hardwareAlertActive ? 'stop' : 'start');
+      if (!result.ok) toast(result.error);
+    },
+    stopAlert() { if (hardwareAlertActive) void emit('board:alert', 'stop'); },
     remoteAudio,
     async connectBoard() {
       if (connected) { socket.emit('board:disconnect'); return; }
+      await cardReady;
       toast('Connecting to the Mega on the Mac…');
       const result = await emit('board:connect');
       toast(result.ok ? 'Mega 2560 connected' : result.error);

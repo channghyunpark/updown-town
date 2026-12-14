@@ -53,6 +53,17 @@ test('a compatible USB bridge connects at the normalized Mac callout port', asyn
   assert.deepEqual(f.opened[0].writes, []);
 });
 
+test('alert capability is reported by the sketch and only bounded alert commands are accepted', async t => {
+  const { megaOutputKey, isMegaInput } = await import('../server/mega-serial.mjs');
+  const f = await fixture(t, [{ path: '/dev/tty.usbserial-2140' }], { chunks: ['CAPS,ALERT\nREADY\n'] });
+  assert.equal(f.board.supportsAlert(), false);
+  await f.connect(); assert.equal(f.board.supportsAlert(), true);
+  assert.equal(isMegaInput('CAPS,ALERT'), true);
+  assert.equal(megaOutputKey('A,1'), 'alert');
+  assert.equal(megaOutputKey('A,0'), 'alert');
+  assert.equal(megaOutputKey('A,9'), null);
+});
+
 test('a USB serial port without USB metadata is selected over unrelated Mac ports', async t => {
   const f = await fixture(t, [
     { path: '/dev/tty.debug-console' },
