@@ -7,6 +7,8 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "dev": "node server/mega-demo.mjs",
     "demo": "node server/mega-demo.mjs",
     "start": "node server/mega-demo.mjs",
