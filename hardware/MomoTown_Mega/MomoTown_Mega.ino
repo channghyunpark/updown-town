@@ -50,7 +50,8 @@
 #define JOY_Y        A1
 #define NLOT         4
 const bool SWAP_AXES = false;    // 좌우와 위아래가 바뀌어 나오면 true
-const bool FLIP_UD   = false;    // 위아래가 반대로 나오면 true
+const bool FLIP_UD   = true;     // 위아래가 반대로 나오면 true (지금 보드는 반대라서 true)
+const bool FLIP_LOTS = true;     // 패널에서 부지 순서가 4-3-2-1로 보이면 true (왼쪽부터 1-2-3-4가 되게)
 
 const uint8_t FLOOR_PINS[NLOT] = {A2, A3, A4, A5};
 // 층 저항 / 기준 저항 조합 (floor_test_copper와 같은 번호)
@@ -103,7 +104,8 @@ const CRGB UP_COL = CRGB(255, 40, 60), DOWN_COL = CRGB(40, 110, 255);
 // ---------------- 패널 ----------------
 uint16_t XY(uint8_t x, uint8_t y) { return (x % 2 == 0) ? x * 8 + y : x * 8 + (7 - y); }
 void fillLot(uint8_t lot, CRGB c) {
-  for (uint8_t x = lot * 8; x < lot * 8 + 8; x++)
+  uint8_t p = FLIP_LOTS ? (NLOT - 1 - lot) : lot;   // 패널 위 실제 위치
+  for (uint8_t x = p * 8; x < p * 8 + 8; x++)
     for (uint8_t y = 0; y < 8; y++) leds[XY(x, y)] = c;
 }
 void fillRing(CRGB c) { for (uint8_t i = 0; i < RING_LEDS; i++) leds[PANEL_LEDS + i] = c; }
