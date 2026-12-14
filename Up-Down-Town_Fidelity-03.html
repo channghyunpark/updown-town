@@ -1967,6 +1967,10 @@ body #stage[data-sc] main.ux-welcome+.ux-ob-actions{width:100%;box-sizing:border
 body #stage[data-sc] main.ux-quiz+.ux-ob-actions{width:100%;box-sizing:border-box;max-width:900px;margin-left:auto;margin-right:auto}
 @media(max-width:900px){body #stage[data-sc] main.ux-welcome+.ux-ob-actions{max-width:820px}}
 @media(max-width:760px){body #stage[data-sc] main.ux-welcome+.ux-ob-actions{max-width:660px}}
+/* Town header: the logo names the town, so its text title is for screen readers only */
+.game-hd .pill.title.ux-title-hidden{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0);white-space:nowrap}
+/* Town header: show round, coins and XP in their own boxes */
+body #stage .game-hd .game-metrics>.pill{background:#fffdf8!important;border:1px solid #d9e5ea!important;border-radius:14px!important;box-shadow:0 2px 0 #dde8ec!important;padding:7px 14px!important;box-sizing:border-box;height:54px!important;min-height:0;display:flex;align-items:center;margin-top:0!important;margin-bottom:0!important}
 </style>
 </head>
 <body class="proto-off">
@@ -3624,7 +3628,8 @@ function brandLogo(variant='hero'){
 const screenIntro = (kicker,title,description) => `<div class="ux-pagehead"><div><p class="ux-eyebrow">${kicker}</p><h1 tabindex="-1">${title}</h1><p class="ux-description">${description}</p></div></div>`;
 const header = (title,ic='🏘️',extra='',idx=false) => {
   const scene=['town','world','invest','moves'].includes(S.screen), titleTag=scene&&!(S.screen==='town'&&S.fdReview)?'h1':'div';
-  return `<header class="hd game-hd${scene?' scene-hd':''}">${extra}<div class="ux-context"><span class="ux-brandline">${brandLogo('nav')}</span><${titleTag} class="pill title"${titleTag==='h1'?' tabindex="-1"':''}><span class="ic" aria-hidden="true">${ic}</span>${title}</${titleTag}></div><div class="game-metrics"><div class="pill sm ux-round">Round <b>${S.round}<span> / ${maxRound()}</span></b></div>${coinChip()}${xpChip()}</div><div class="game-help">${voiceButton()}${sndBtn()}${devPill()}${moodPill()}</div></header>`;
+  const logoOnly=title==='Up-Down Town';   // the logo already says the town name, so keep this title for screen readers only
+  return `<header class="hd game-hd${scene?' scene-hd':''}">${extra}<div class="ux-context"><span class="ux-brandline">${brandLogo('nav')}</span><${titleTag} class="pill title${logoOnly?' ux-title-hidden':''}"${titleTag==='h1'?' tabindex="-1"':''}><span class="ic" aria-hidden="true">${ic}</span>${title}</${titleTag}></div><div class="game-metrics"><div class="pill sm ux-round">Round <b>${S.round}<span> / ${maxRound()}</span></b></div>${coinChip()}${xpChip()}</div><div class="game-help">${voiceButton()}${sndBtn()}${devPill()}${moodPill()}</div></header>`;
 };
 const obHeader = (n,extra='',qi=null) => `<div class="hd brand-onboarding-header"><span class="brand-onboarding-logo">${brandLogo('nav')}</span><div class="pill title brand-onboarding-title"><span class="ic">👋</span>Getting Started</div>${extra}<div class="sp"></div>${sndBtn()}${devPill()}
   <div class="pill sm"><div class="steps">${qi!=null?QZ().map((_,k)=>`<i class="${k<qi?'done':k===qi?'on':''}"></i>`).join(''):[1,2,3].map(k=>`<i class="${k<n?'done':k===n?'on':''}"></i>`).join('')}</div>${qi!=null?`Quiz ${qi+1} of ${QZ().length}`:`Step ${n} of 3`}</div></div>`;
