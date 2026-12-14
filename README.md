@@ -32,11 +32,14 @@ Gemini를 사용하려면 `.env.example`을 `.env.local`로 복사한 뒤 본인
 | 경로 | 용도 |
 | --- | --- |
 | `Up-Down-Town_Fidelity-03.html` | 게임 화면·로직·포함 이미지 |
+| `assets/` | 제공된 원본 로고와 브랜드 스타일 참고 파일 |
 | `client/` | 아이패드 연결과 Mac 마이크·스피커 스크립트 |
 | `server/` | 데모 HTTP 서버, 음성 API, Socket.IO, Mega USB 연결 |
 | `hardware/MomoTown_Mega/` | 현재 Mega 보드 스케치 |
 | `docs/mega-demo.md` | 시연·하드웨어 연결 안내 |
 | `tests/` | 데모 페이지·음성 API·보드 릴레이 테스트 |
+
+현재 화면은 제공된 로고의 라벤더를 유지하고 하드웨어의 파우더 블루·아이보리·오렌지를 연결한 테마를 사용합니다. 로고와 브랜드 스타일은 HTML에 포함되어 있습니다. 색상과 적용 원칙은 [브랜드 가이드](docs/brand-guide.md)를 참고하세요.
 
 ## 팀 개발과 확인
 
