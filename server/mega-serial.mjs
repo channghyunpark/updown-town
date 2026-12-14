@@ -32,7 +32,7 @@ export function megaOutputKey(line) {
 }
 
 export function isMegaInput(line) {
-  return /^(?:READY|BTN|JOY,[LRUD]|TAG,[0-9A-F]{8}|LOTS(?:,[0-5]){4})$/.test(line);
+  return /^(?:READY|BTN|SW|JOY,[LRUD]|TAG,[0-9A-F]{8}|LOTS(?:,[0-5]){4})$/.test(line);
 }
 
 export function createMegaSerial({ Serial = SerialPort, path = process.env.MOMO_MEGA_PORT, wakeMs = 15, readyMs = 5500 } = {}) {

@@ -3428,7 +3428,7 @@ function simFloor(d){
   render();
 }
 /* v41: all investing happens inside a shop world; the town map only shows the result */
-function openInvest(i,field){ S.ret='town'; S.world=i; S.paperHidden=false; S.clueOpen=null; S.wInv=true; beginShop(i); if(field&&lotOf(i)>=0) S.field=field; go('world'); }
+function openInvest(i,field){ ensureInvRound(); S.ret='town'; S.world=i; S.paperHidden=false; S.clueOpen=null; S.wInv=true; beginShop(i); if(field&&lotOf(i)>=0) S.field=field; go('world'); }
 function go(sc){
   if(sc!==S.screen) window.townVoice?.closeBoard();
   if(sc!=='town') S.fdReview=false;

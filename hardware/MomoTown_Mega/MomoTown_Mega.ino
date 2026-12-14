@@ -13,15 +13,15 @@
 
   핀 배치 (Mega)
     RC522 : SDA(SS)=D53, SCK=D52, MOSI=D51, MISO=D50, RST=D49, VCC=3.3V(!), GND
-    조이스틱 : VRx=A0, VRy=A1, +5V, GND  (SW는 연결 안 함)
-    확인 버튼 : 24mm 아케이드 버튼, 한쪽 다리=D24, 다른 다리=GND  (내부 풀업 사용)
+    조이스틱 : VRx=A0, VRy=A1, SW=D22, +5V, GND  (스틱 누르기 = SW, UI v50에서 층수/예측 전환·확대·음성창 닫기)
+    확인 버튼 : 푸시버튼, 한쪽 다리=D24, 대각선 반대쪽 다리=GND  (내부 풀업, 저항 필요 없음)
     층수 인식 : 부지1~4 = A2~A5, 각 부지 A접점=5V, B접점=아날로그 핀 + 기준저항 5k(10k 두 개 병렬)로 GND, 층마다 10k
     NeoPixel 위 : D6 -> 330옴 -> 8x32 패널 DIN, 패널 DOUT -> 조이스틱 링 DIN
     NeoPixel 언더글로우 : D7 -> 330옴 -> 언더글로우 8x32 패널 DIN   (Uno B의 D6에 꽂던 선)
     네오픽셀 전원 GND와 Mega GND는 꼭 연결
 
   UI로 보내는 줄 (115200bps)
-    TAG,<uid> / JOY,<L|R|U|D> / BTN / LOTS,<n1>,<n2>,<n3>,<n4>
+    TAG,<uid> / JOY,<L|R|U|D> / SW / BTN / LOTS,<n1>,<n2>,<n3>,<n4>
   UI에서 받는 줄
     ~  /  B,<부지>,<가게>,<층>,<예측>,<선택>,<결과>  /  C  /  M,<U|D|N|I>
 */
@@ -45,7 +45,8 @@
 #define RFID_SS      53
 #define RFID_RST     49
 
-#define BTN_PIN      24          // 아케이드 버튼 -> BTN (조이스틱과 분리)
+#define BTN_PIN      24          // 푸시버튼 -> BTN (조이스틱과 분리)
+#define SW_PIN       22          // 조이스틱 누르기 -> SW
 #define JOY_X        A0
 #define JOY_Y        A1
 #define NLOT         4
@@ -87,7 +88,7 @@ unsigned long activeSince[NLOT] = {0, 0, 0, 0};
 
 unsigned long pauseUntil = 0, lastJoy = 0, lastRx = 0;
 int joyCX = 512, joyCY = 512;
-bool btnPrev = HIGH;
+bool btnPrev = HIGH, swPrev = HIGH;
 
 // 언더글로우 분위기 (I 대기, U 상승장, D 하락장, N 뉴스)
 char glowMode = 'I', glowBefore = 'I';
@@ -141,8 +142,18 @@ void checkTag() {
   rfid.PICC_HaltA();
 }
 void handleInput() {
+  // 조이스틱 누르기(SW): 누르는 순간 한 번만 SW
+  static unsigned long swChanged = 0, swDownAt = 0;
+  bool w = digitalRead(SW_PIN);
+  if (w != swPrev && millis() - swChanged > 30) {
+    swChanged = millis();
+    swPrev = w;
+    if (w == LOW && millis() - lastJoy > 300) Serial.println(F("SW"));
+  }
+  if (w == LOW) swDownAt = millis();
   // 조이스틱: 한 번 기울이면 300ms 동안 다음 입력을 안 받음
-  if (millis() - lastJoy > 300) {
+  //   스틱을 누르는 동안과 뗀 직후 300ms는 기울기를 무시 (누를 때 스틱이 살짝 기울어서)
+  if (w == HIGH && millis() - swDownAt > 300 && millis() - lastJoy > 300) {
     int ax = analogRead(JOY_X) - joyCX, ay = analogRead(JOY_Y) - joyCY;
     int dx = SWAP_AXES ? ay : ax, dy = SWAP_AXES ? ax : ay;
     if (FLIP_UD) dy = -dy;
@@ -254,6 +265,7 @@ void renderGlow() {
 void setup() {
   Serial.begin(115200);
   pinMode(BTN_PIN, INPUT_PULLUP);
+  pinMode(SW_PIN, INPUT_PULLUP);
   pinMode(RFID_SS, OUTPUT);                       // Mega SPI 안정용
   delay(50);
   joyCX = analogRead(JOY_X); joyCY = analogRead(JOY_Y);
