@@ -23,6 +23,7 @@
 - 데모 실행: `npm run demo` 후 Chrome에서 `http://127.0.0.1:5173`
 - 음성: `http://127.0.0.1:5173/mic`에서 Enable microphone & speaker
 - 테스트: `npm test`
+- 보드 업로드: `npm run upload` (arduino-cli 필요. 데모 서버와 시리얼 모니터를 끈 상태에서 실행)
 - 끄기: `Ctrl + C`
 
 ## 파일 구성

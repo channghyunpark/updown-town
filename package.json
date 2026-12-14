@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
+    "upload": "node scripts/upload-mega.mjs",
     "dev": "node server/mega-demo.mjs",
     "demo": "node server/mega-demo.mjs",
     "start": "node server/mega-demo.mjs",
