@@ -21,12 +21,17 @@ function controls() {
     lotOf: () => 0,
     render() {},
   };
-  runInNewContext(handlers, context);
+  const boardVoice = html.match(/function boardVoiceAvailable\(\)\{[^\n]+\}/)?.[0];
+  assert.ok(boardVoice);
+  runInNewContext(`${boardVoice}\n${handlers}`, context);
   return context;
 }
 
 test('holding the board joystick keeps its prediction selected across repeated input', () => {
-  const { S, onJoy } = controls();
+  const context = controls();
+  // Ask Momo can be visible after a light alert while Up still selects a prediction.
+  context.voiceAvailable = () => true;
+  const { S, onJoy } = context;
   for (const direction of ['U', 'U', 'U']) {
     onJoy(direction, 'board');
     assert.equal(S.pred[0], 1);

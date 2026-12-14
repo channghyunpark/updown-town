@@ -132,6 +132,11 @@ body #stage[data-sc=town] #app,body #stage[data-sc=moves] #app{max-width:1480px;
 body #stage[data-sc=town] .fd-map>.town{max-width:none;margin:0}
 .fd-desk .ux-plan-reminder{margin:0;padding:11px 13px;font-size:12px}
 .fd-desk>h2{font-size:21px}
+.light-alert-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:44px;min-width:44px;padding:8px 11px;border:1px solid #decbaa;border-radius:12px;background:var(--brand-ivory);color:#85602e;font:800 11px var(--fb);cursor:pointer;touch-action:manipulation}
+.light-alert-button:hover{background:#fff3df}
+.light-alert-button[aria-pressed=true]{background:#fff1e8;border-color:#d8a58f;color:#994b36}
+.card-save-status{margin:12px 0;text-align:center;font:700 13px/1.5 var(--fb);color:var(--ux-muted)}
+.card-save-status button{margin-left:8px;min-height:44px;padding:5px 12px;border:1px solid var(--ux-line);border-radius:10px;background:var(--brand-ivory);color:var(--brand-primary-dark);font:inherit;cursor:pointer}
 .fd-shop{background:var(--brand-ivory);border-color:#d5e2e5;box-shadow:0 3px 0 #d7e6ea;color:var(--ux-ink)}
 .fd-shop:hover{background:#eff6f7;border-color:#adcbd6}
 .fd-shop small{color:#6e6179}.ux-shop-arrow{color:#736281}.ux-shop-state{color:#735e8c}
@@ -233,6 +238,8 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
   .ux-brandline>.brand-logo{width:88px;height:34px}
 }
 @media(max-width:540px){
+  .light-alert-button{padding:8px}
+  .light-alert-button>span{display:none}
   .scene-hd{gap:10px;margin-bottom:14px}
   .scene-hd .ux-brandline>.brand-logo{width:62px;height:25px}
   .scene-hd .title{font-size:17px}
