@@ -3397,6 +3397,13 @@ function onSW(){
   onNext();
 }
 function readInputs(){ const n=document.getElementById('nick'); if(n) S.name=n.value; }
+// Skipping the warm-up quiz starts the player as a Town Builder (a higher level they already reached is kept).
+const SKIP_QUIZ_LEVEL = 2;
+function skipQuiz(){
+  if(S.screen!=='quiz') return;
+  S.qShown=false; S.qSel=null;
+  S.rec=SKIP_QUIZ_LEVEL; S.level=S.stage=Math.max(S.stage,S.rec); S.xp=Math.max(S.xp,XP_NEED[S.level]); saveGrow(); go('level');
+}
 function onNext(){
   if(S.rptOpen) return;
   if(window.townVoice?.closeForGameAction()) return;
@@ -4315,7 +4322,7 @@ quiz(){
     <div class="row qrow" role="group" aria-labelledby="ux-quiz-title">${Q.opts.map(opt).join('')}</div>
     <div class="qfeed ${S.qShown?(right?'ok':'no'):''}" role="status">${S.qShown?(right?`<b>✓ You’ve got it!</b> ${Q.why}`:`<b>Let’s explore that.</b> The answer is <b>${ansName}</b>. ${Q.why}`):S.qSel==null?'Pick an answer above. There’s something to learn in every choice.':'Ready when you are. Check your answer to discover why.'}</div>
     ${S.qShown&&Q.fact?`<div class="ux-quiz-fact"><span aria-hidden="true">✦</span><p><b>A little discovery</b>${Q.fact}</p></div>`:''}
-  </main><div class="hint ux-ob-actions"><span class="ux-ob-help">${S.qShown?'One more clue for your adventure.':'Just a warm-up. Your curiosity matters most.'}</span><div class="sp"></div>${S.qShown?nextBtn(last?'Find my level':'Next question'):`<button type="button" class="btn" onclick="onNext()" ${S.qSel==null?'disabled':''}>Check</button>`}</div>`;
+  </main><div class="hint ux-ob-actions"><span class="ux-ob-help">${S.qShown?'One more clue for your adventure.':'Just a warm-up. Your curiosity matters most.'}</span><div class="sp"></div><button type="button" class="btn ghost ux-quiz-skip" onclick="skipQuiz()">Skip quiz</button>${S.qShown?nextBtn(last?'Find my level':'Next question'):`<button type="button" class="btn" onclick="onNext()" ${S.qSel==null?'disabled':''}>Check</button>`}</div>`;
 },
 level(){
   const L=L_(), lv=S.level, fromTest=!S.hist||!S.hist.length;
