@@ -21,13 +21,14 @@ function portfolio() {
 }
 const response = data => new Response(JSON.stringify(data));
 const candidate = data => response({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(data) }] } }] });
+const groundedStory = 'You noticed the red glow. Let’s follow the clue at the Restaurant: food prices went up. With the town slowing down, families may be more careful about eating out, so sales could soften. You own 2 floors there, and your unconfirmed plan has 3 floors. Since that plan puts all your building value in one shop, this clue could matter to much of your town. Which part of the story catches your eye?';
 
 test('short alert questions resolve to current game risks without needing a previous conversation', async () => {
   const { answerPortfolioVoice } = await voice;
   for (const question of ['What happen?', 'What happened?', "What's wrong?", 'Why the red light?', 'Why?', '무슨 일이야?']) {
     const reply = await answerPortfolioVoice({ question, portfolio: portfolio() });
     assert.equal(reply.topic, 'risk', question);
-    assert.match(reply.answer, /practice reminder.*Food prices went up.*own 2 floors.*unconfirmed plan has 3 floors/s);
+    assert.match(reply.answer, /noticed the red glow.*Food prices went up.*own 2 floors.*unconfirmed plan has 3 floors/s);
     assert.match(reply.answer, /slowing down/);
     assert.equal(reply.explanationSource, 'game');
   }
@@ -41,7 +42,7 @@ test('Gemini receives alert context, prioritizes only real risk facts and speaks
     apiKey: 'test-key', fetchImpl: async (url, options) => {
       const body = JSON.parse(options.body); calls.push(body);
       if (url.endsWith('/interactions')) return response({ steps: [{ type: 'model_output', content: [{ type: 'audio', data: wav }] }] });
-      if (body.generationConfig.responseSchema.properties.factIds) return candidate({ factIds: ['news-restaurant', 'market', 'concentration'], answer: 'A crash tomorrow!' });
+      if (body.generationConfig.responseSchema.properties.factIds) return candidate({ factIds: ['news-restaurant', 'market', 'concentration'], story: groundedStory, answer: 'A crash tomorrow!' });
       // The short utterance is resolved even if speech classification mistakes it for a past change.
       return candidate({ transcript: 'What happen?', topic: 'change', shop: 'none' });
     },
@@ -55,9 +56,10 @@ test('Gemini receives alert context, prioritizes only real risk facts and speaks
   assert.ok(clues.facts.some(f => f.id === 'news-restaurant'));
   assert.ok(!clues.facts.some(f => f.id === 'news-icecream'));
   assert.doesNotMatch(JSON.stringify(clues), /surprise|eff|previousPrice/);
-  assert.match(reply.answer, /Food prices went up.*slowing down.*unconfirmed plan puts all/s);
+  assert.equal(reply.answer, groundedStory);
   assert.doesNotMatch(reply.answer, /crash tomorrow|own 3 floors/);
   assert.equal(calls[2].input[0].content[0].text, reply.answer);
+  assert.match(calls[2].input[0].content[0].annotations[0].style, /neighborhood storyteller.*Read the text exactly/);
   assert.equal(reply.audio, wav);
 });
 
@@ -100,7 +102,7 @@ test('a practice warning on a positive market does not invent a crash or loss', 
   p.alert.market.news[1] = { id: 'restaurant', headline: 'Families eat out every weekend', outlook: 'up' };
   for (const s of p.shops) s.floors = s.planned = 0;
   const reply = await answerPortfolioVoice({ question: 'What happened?', portfolio: p });
-  assert.match(reply.answer, /practice reminder.*do not own any floors.*market clue is positive/s);
+  assert.match(reply.answer, /noticed the red glow.*do not own any floors.*market clue is positive/s);
   assert.doesNotMatch(reply.answer, /Food prices went up|crash|lost|slowing down/);
 });
 
@@ -140,6 +142,25 @@ test('budget warnings distinguish a pending plan from confirmed holdings', async
   const reply = await answerPortfolioVoice({ question: 'What happened?', portfolio: p });
   assert.match(reply.answer, /unconfirmed plan needs 280 coins more/);
   assert.match(reply.answer, /own 2 floors.*unconfirmed plan has 5 floors/);
+});
+
+test('stories with unsupported quantities, uncited shops or invalid lengths fall back before speech', async () => {
+  const { answerPortfolioVoice } = await voice;
+  for (const story of [groundedStory.replace('own 2 floors', 'own 999 floors'), groundedStory.replaceAll('Restaurant', 'Theme Park'), '', groundedStory.repeat(4)]) {
+    const spoken = [];
+    const reply = await answerPortfolioVoice({ question: 'What happened?', portfolio: portfolio() }, {
+      apiKey: 'test-key', fetchImpl: async (url, options) => {
+        const body = JSON.parse(options.body);
+        if (url.endsWith('/interactions')) { spoken.push(body.input[0].content[0].text); throw new Error('test text only'); }
+        if (body.generationConfig.responseSchema.properties.factIds) return candidate({ factIds: ['news-restaurant', 'market', 'concentration'], story });
+        return candidate({ transcript: 'What happened?', topic: 'risk', shop: 'none' });
+      },
+    });
+    assert.equal(reply.explanationSource, 'game');
+    assert.match(reply.answer, /noticed the red glow.*Food prices went up.*own 2 floors/s);
+    assert.doesNotMatch(reply.answer, /999|Theme Park/);
+    assert.deepEqual(spoken, [reply.answer]);
+  }
 });
 
 test('standalone and server voice logic stay identical, and embedded scripts parse', async () => {
