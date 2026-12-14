@@ -37,6 +37,7 @@
     bannerText.textContent = `${link} · ${board} · ${audio}`;
     boardButton.textContent = connected ? 'Disconnect Mega' : 'Connect Mega';
     boardButton.disabled = !socket.connected || status?.phase === 'connecting';
+    if (document.getElementById('home-settings')?.open) syncSettings();
   }
 
   function refreshCardSetup() { if (S.screen === 'setup') render(); }

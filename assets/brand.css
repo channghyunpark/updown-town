@@ -38,11 +38,23 @@ body #stage .btn.ghost:hover{background:#edf5f7;color:#405c6a}
 .brand-mascot{display:inline-block;vertical-align:middle;flex:none;overflow:visible;filter:drop-shadow(0 4px 3px #8271b41a)}
 body #stage[data-sc=home] .ux-home{grid-template-columns:minmax(280px,.9fr) minmax(0,1.65fr);gap:clamp(30px,4vw,66px);padding-block:18px 28px;position:relative}
 .ux-home-copy{position:relative;z-index:1}
+.home-greeting{grid-column:1;grid-row:3;display:flex;align-items:center;gap:13px;max-width:360px;margin:18px 0 22px;text-align:left}
+.home-greeting img{width:30%;height:auto;flex:none;filter:drop-shadow(0 5px 5px #5b568425)}
+@keyframes homeMomoFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .home-greeting img{animation:homeMomoFloat 3.8s ease-in-out infinite}
+}
+.momo-bubble{position:relative;background:#fffefa;border:2px solid #d9d1f6;border-radius:21px;padding:12px 14px;color:#50546b;font:700 15px/1.35 var(--fb);text-wrap:balance;box-shadow:0 4px 0 #dcd8ee99}
+.momo-bubble::before{content:"";position:absolute;left:-8px;top:calc(50% - 7px);width:12px;height:12px;background:#fffefa;border:solid #d9d1f6;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.momo-bubble strong{display:block;color:var(--brand-primary-dark);font:600 clamp(18px,1.65vw,22px)/1.2 var(--fd);margin-bottom:4px}
+@media(max-width:600px){.home-greeting{margin-inline:auto}}
 .ux-home .f-kicker{color:#5d7683;font-size:10px;letter-spacing:.13em}
 .ux-home .f-kicker::before{width:12px;height:14px;border-radius:3px;background:#b7d9e5;border:1px solid #9dbfcf;border-top:4px solid #ed9436;box-shadow:3px 2px 0 #ffffffb3;transform:none}
 .ux-home h1.brand-hero-logo{width:100%;max-width:335px;margin:12px -3px 6px;line-height:1;font-size:0}
 .brand-hero-logo>.brand-logo{width:100%;height:auto;filter:drop-shadow(0 8px 1px #b8a8e416) drop-shadow(0 12px 19px #8d7abb13)}
-.ux-home .brand-home-tagline{font:600 clamp(27px,3vw,37px)/1.1 var(--fd);letter-spacing:-.025em;color:var(--ux-ink);margin:12px 0 15px}
 .ux-home .intro{font-size:14px;line-height:1.7;color:var(--ux-muted);margin-bottom:22px}
 .ux-home .f-actions{max-width:290px;gap:9px}
 .ux-home .f-actions .btn{border-radius:17px;font-size:23px;min-height:59px}
@@ -54,16 +66,39 @@ body #stage[data-sc=home] .ux-home{grid-template-columns:minmax(280px,.9fr) minm
 .ux-home-tools>button:not(.sndbtn){color:#617480}
 .ux-home-tools>button:not(.sndbtn):hover{background:#e3eff3;color:#465f6e}
 .ux-home-world{position:relative}
-.ux-home-world::before{content:'✦';position:absolute;right:18px;top:-35px;color:#d98b35;font-size:27px;transform:rotate(12deg);pointer-events:none}
-.ux-home-world::after{content:'';position:absolute;left:-16px;bottom:108px;width:12px;height:12px;border:3px solid #a3c6d3;border-radius:50%;pointer-events:none;z-index:-1}
+@media(prefers-reduced-motion:no-preference){
+  .jr-card{animation:homeScan 10s ease-in-out infinite}
+  .jr-stick{transform-origin:116px 68px;animation:homeChoose 10s ease-in-out 3s infinite}
+  .jr-art circle[opacity=".35"]{animation:homeLights 10s ease-in-out 6s infinite}
+  .ux-home-journey .jr-art{transition:translate .35s ease}
+  .ux-home-journey li:is(:hover,:active) .jr-art{translate:0 -3px}
+  .ux-home .plot .nm{transition:translate .35s ease}
+  .ux-home .plot:is(:hover,:active) .nm{translate:0 -5px}
+}
+@keyframes homeScan{0%,28%,100%{translate:0 0}14%{translate:0 5px}}
+@keyframes homeChoose{0%,30%,100%{transform:rotate(0)}9%{transform:rotate(-9deg)}21%{transform:rotate(9deg)}}
+@keyframes homeLights{0%,30%,100%{opacity:.35}15%{opacity:.85}}
+
 .ux-home .f-poster{padding:10px;border-radius:28px;border-color:#c6dce3;background:var(--brand-ivory);box-shadow:0 5px 0 #a9cdd9,0 18px 42px #5e879e12;position:relative}
 .ux-home .f-poster .town{border-radius:21px}
-.ux-home .f-stamp{background:#fffdf6f5;border-color:#d8e6e8;color:#526e7a;border-radius:10px;box-shadow:0 3px 9px #4766750b}
 .ux-live-dot{background:#6696a8;box-shadow:0 0 0 3px #e8f1f4}
 .ux-home .f-caption{color:var(--ux-muted);padding-top:14px;padding-bottom:6px}
 .ux-home .f-caption strong{color:var(--ux-ink)}
 .ux-home .ux-home-journey{gap:16px;margin-top:27px}
-.ux-home-journey li{color:var(--ux-ink)}
+.ux-home-journey li{
+  --step-border:#b8dce8;
+  flex-direction:column;gap:7px;min-width:0;padding:12px;
+  color:var(--ux-ink);background:rgba(255,255,255,.82);
+  border:2px solid var(--step-border);border-radius:18px;
+  box-shadow:0 3px 0 var(--step-border);
+}
+.ux-home-journey li:nth-child(2){--step-border:#d9cef6}
+.ux-home-journey li:nth-child(3){--step-border:#f2d7a9}
+.ux-home-journey .jr-art{width:100%;max-width:160px;height:auto;align-self:center}
+@media(max-width:520px){
+  .ux-home .ux-home-journey{grid-template-columns:1fr}
+  .ux-home-journey li{display:grid;grid-template-columns:26% 27px 1fr;align-items:center;gap:9px}
+}
 .ux-home-journey li>span{background:#e2eff4;border-color:#c7dde5;color:#526e7c;border-radius:9px;box-shadow:0 2px 0 #d1e2e7}
 .ux-home-journey li:nth-child(2)>span{background:#efebfc;border-color:#ddd5f2;color:var(--brand-primary-dark)}
 .ux-home-journey li:nth-child(3)>span{background:#fff0d8;border-color:#eddbba;color:#8a5d2e}
@@ -218,7 +253,6 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
   .scene-hd .ux-brandline>.brand-logo{width:78px;height:31px}
   body #stage[data-sc=home] .ux-home{grid-template-columns:minmax(260px,.95fr) minmax(0,1.4fr);gap:28px}
   .ux-home h1.brand-hero-logo{max-width:300px}
-  .ux-home .brand-home-tagline{font-size:31px}
   .ux-home .intro{font-size:13px}
 }
 @media(max-width:760px){
@@ -229,12 +263,10 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
   .ux-home-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
   .ux-home-copy>.f-kicker{grid-column:1/-1}
   .ux-home h1.brand-hero-logo{grid-column:1;grid-row:2;margin:10px 0 0;max-width:265px}
-  .ux-home .brand-home-tagline{grid-column:1;grid-row:3;font-size:27px;margin:6px 0 11px}
   .ux-home .intro{grid-column:1;grid-row:4;font-size:12px;margin:0}
   .ux-home .f-actions{grid-column:2;grid-row:2/5;min-width:180px;align-self:center}
   .ux-home-note,.ux-home .ux-home-tools{grid-column:1/-1}
   .ux-home .ux-home-tools{margin-top:13px}
-  .ux-home-world::before{top:-25px;font-size:21px}
   .ux-brandline>.brand-logo{width:88px;height:34px}
 }
 @media(max-width:540px){
@@ -247,7 +279,6 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
   .ux-home-copy{display:block;text-align:center}
   .ux-home .f-kicker{justify-content:center;font-size:9px}
   .ux-home h1.brand-hero-logo{max-width:270px;margin:13px auto 2px}
-  .ux-home .brand-home-tagline{font-size:30px;margin:10px 0 13px}
   .ux-home .intro{font-size:13px;line-height:1.6}
   .ux-home .f-actions{margin:20px auto 0;max-width:340px}
   .ux-home .f-actions .btn{min-height:56px}
@@ -257,8 +288,6 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
   .ux-home .f-poster .town{border-radius:17px}
   .ux-home .ux-home-journey{gap:12px;margin-top:23px;text-align:left}
   .ux-home-journey strong{font-size:17px}
-  .ux-home-world::before{right:5px;top:-24px}
-  .ux-home-world::after{display:none}
   .ux-brandline>.brand-logo{width:76px;height:30px}
   .brand-onboarding-logo{width:91px;margin-right:3px}
   .brand-onboarding-header .brand-onboarding-title{font-size:15px}
