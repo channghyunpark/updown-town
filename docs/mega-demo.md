@@ -27,4 +27,20 @@ To check the uploaded sketch separately, disconnect the game from the board, clo
 
 The iPad uses a same-origin Socket.IO WebSocket on `/mega-demo/socket.io`. The Mac's Node process owns the USB port at 115200 bps, receives `READY`, `TAG`, `JOY`, `BTN` and `LOTS`, and sends `C`, `B`, and `M` with the sketch's `~` wake byte. A single game tab owns hardware input at a time. Close that tab to move the board to another screen. For direct USB control, open the standalone HTML in desktop Chrome and use **Connect Arduino** through Web Serial. Disconnect the relay before opening the same port in Chrome or Arduino IDE.
 
+## Saved cards and the light-alert scenario
+
+Card setup saves automatically to `.local-state/cards.json` on the Mac running the demo. Wait for **Saved on this Mac** before closing the setup. The next browser, iPad address, or server restart reads that registration from the same Mac. Existing browser registrations are imported when the Mac has no saved setup. **Reset** clears the saved registration as well as the current browser's cache. The standalone HTML still uses browser storage.
+
+The state folder is local and ignored by Git. To move the same physical cards to another Mac, copy `cards.json` into that Mac's `.local-state/` folder while its demo server is stopped. Otherwise register its cards once through Card setup.
+
+During morning investing, the small **Light alert** button beside the next action starts a manual attention scenario: the board's top panel, joystick ring, and underglow blink red at one cycle per second for six seconds. **Stop alert** ends it early. The original lighting returns afterwards; prices, coins, predictions, and floors remain as the player chose them. There is no app alert dialog or simulated trade loss.
+
+After the red light, open **Ask Momo** and say **“What happened?”**, **“What happen?”**, or **“Why the red light?”**. On the town map, flicking the joystick up also starts recording. In a shop's investment controls, use Ask Momo so the joystick still controls floors and predictions. A **Why the red light?** example question appears in the dialog after an alert.
+
+Momo remembers that alert through the rest of its round, including after the six-second flash stops. Gemini prioritizes up to three grounded facts: the market mood and adverse shop headlines visible at the alert, exposure in currently owned floors or the unconfirmed plan, and the plan's coin budget. The explanation appears as text and uses the existing Gemini/Mac speech path. It describes a practice check-in and possible risks, without claiming a loss occurred or revealing future rounds or hidden surprises. A new game or round removes the old alert context. The ordinary cash and holdings questions still work.
+
+Configure `GEMINI_API_KEY` in the demo Mac's `.env.local` for Gemini interpretation, prioritization and speech, then restart `npm run dev`. If Gemini is unavailable, a labeled explanation from the same game facts remains available for typed questions. This scenario uses the game's market clues, not a live financial news feed.
+
+This feature needs the updated Mega sketch once. The sketch announces `CAPS,ALERT`, accepts `A,1` / `A,0`, and stops the alert itself after six seconds even if the browser disconnects. The relay also times it out and restricts it to the connected game. Older sketches show an upload prompt when Light alert is pressed.
+
 If Safari cannot reach the printed address, check that both devices are on the same Wi-Fi and that the Mac firewall allows incoming Node connections. After changing Wi-Fi networks, use the current Mac address. The microphone page is available only on the Mac, so the iPad's local HTTP page does not need microphone permission.

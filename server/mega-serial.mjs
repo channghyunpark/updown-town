@@ -28,11 +28,12 @@ export function megaOutputKey(line) {
   if (typeof line !== 'string') return null;
   if (line === 'C') return 'reset';
   if (/^M,[UDNI]$/.test(line)) return 'glow';
+  if (/^A,[01]$/.test(line)) return 'alert';
   return /^B,([0-3]),(?:-1|[0-3]),[0-5],[0-2],[0-2],(?:-1|[01])$/.exec(line)?.[1] ?? null;
 }
 
 export function isMegaInput(line) {
-  return /^(?:READY|BTN|JOY,[LRUD]|TAG,[0-9A-F]{8}|LOTS(?:,[0-5]){4})$/.test(line);
+  return /^(?:READY|CAPS,ALERT|BTN|JOY,[LRUD]|TAG,[0-9A-F]{8}|LOTS(?:,[0-5]){4})$/.test(line);
 }
 
 export function createMegaSerial({ Serial = SerialPort, path = process.env.MOMO_MEGA_PORT, wakeMs = 15, readyMs = 5500 } = {}) {
@@ -84,7 +85,7 @@ export function createMegaSerial({ Serial = SerialPort, path = process.env.MOMO_
       const port = new Serial({ path: selected.path, baudRate: 115200, autoOpen: false, lock: true });
       let acceptReady, rejectReady;
       const confirmed = new Promise((resolve, reject) => { acceptReady = resolve; rejectReady = reject; });
-      const state = { port, onDisconnect, rejectReady, queue: new Map(), writing: false, ready: false };
+      const state = { port, onDisconnect, rejectReady, queue: new Map(), writing: false, ready: false, alertSupported: false };
       active = state;
       let buffer = '';
       let discard = false;
@@ -101,6 +102,7 @@ export function createMegaSerial({ Serial = SerialPort, path = process.env.MOMO_
           buffer = '';
           discard = false;
           if (!isMegaInput(line)) continue;
+          if (line === 'CAPS,ALERT') state.alertSupported = true;
           if (line === 'READY' || line.startsWith('LOTS,')) acceptReady();
           onLine(line);
         }
@@ -136,6 +138,7 @@ export function createMegaSerial({ Serial = SerialPort, path = process.env.MOMO_
       void pump(state);
       return true;
     },
+    supportsAlert: () => Boolean(active?.ready && active.alertSupported),
     close,
   };
 }

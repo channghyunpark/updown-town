@@ -23,7 +23,7 @@
   UI로 보내는 줄 (115200bps)
     TAG,<uid> / JOY,<L|R|U|D> / BTN / LOTS,<n1>,<n2>,<n3>,<n4>
   UI에서 받는 줄
-    ~  /  B,<부지>,<가게>,<층>,<예측>,<선택>,<결과>  /  C  /  M,<U|D|N|I>
+    ~  /  B,<부지>,<가게>,<층>,<예측>,<선택>,<결과>  /  C  /  M,<U|D|N|I> / A,<0|1>
 */
 #include <FastLED.h>
 #include <SPI.h>
@@ -92,6 +92,10 @@ bool btnPrev = HIGH;
 // 언더글로우 분위기 (I 대기, U 상승장, D 하락장, N 뉴스)
 char glowMode = 'I', glowBefore = 'I';
 unsigned long newsAt = 0;
+bool alertActive = false;
+unsigned long alertAt = 0;
+const unsigned long ALERT_MS = 6000;
+CRGB alertColor() { return (millis() - alertAt) % 1000 < 500 ? CRGB(255, 0, 0) : CRGB::Black; }
 
 // 오름 = 빨강, 내림 = 파랑 (한국 주식 색, 화면과 같음)
 const CRGB UP_COL = CRGB(255, 40, 60), DOWN_COL = CRGB(40, 110, 255);
@@ -116,6 +120,7 @@ uint8_t readFloors(uint8_t lot) {
   return n;
 }
 void sendLots() {
+  Serial.println(F("CAPS,ALERT"));
   Serial.print(F("LOTS"));
   for (uint8_t l = 0; l < NLOT; l++) { Serial.print(','); Serial.print(floors[l]); }
   Serial.println();
@@ -192,10 +197,14 @@ void drawGlow() {
 // ---------------- UI에서 받기 ----------------
 void handleLine(char *s) {
   if (s[0] == 'C' && s[1] == 0) {
+    alertActive = false;
     for (uint8_t l = 0; l < NLOT; l++) { lotShop[l] = -1; lotPred[l] = 0; lotActive[l] = 0; lotRes[l] = 0; }
     setGlow('I'); return;
   }
   if (s[0] == 'M' && s[1] == ',') { setGlow(s[2]); return; }
+  if (s[0] == 'A' && s[1] == ',' && (s[2] == '0' || s[2] == '1') && s[3] == 0) {
+    alertActive = s[2] == '1'; alertAt = millis(); return;
+  }
   if (s[0] == 'B' && s[1] == ',') {
     int v[6] = {0, -1, 0, 0, 0, 0}; uint8_t k = 0; char *p = s + 2;
     while (*p && k < 6) { v[k++] = atoi(p); while (*p && *p != ',') p++; if (*p == ',') p++; }
@@ -242,12 +251,13 @@ void renderPanel() {
   else if (lotPred[act] == 2) r = DOWN_COL;                     // Down
   else r = SHOP_COLOR[lotShop[act]];
   fillRing(r);
+  if (alertActive) fill_solid(leds, NUM_LEDS, alertColor());
   // 패널만 따로 켜기 (전류 제한 적용)
   panelCtl->showLeds(calculate_max_brightness_for_power_mW(leds, NUM_LEDS, BASE_BRIGHT, 5UL * MAX_MA));
 }
 
 void renderGlow() {
-  drawGlow();
+  if (alertActive) fill_solid(glow, GLOW_LEDS, alertColor()); else drawGlow();
   glowCtl->showLeds(calculate_max_brightness_for_power_mW(glow, GLOW_LEDS, GLOW_BRIGHT, 5UL * GLOW_MA));
 }
 
@@ -261,11 +271,13 @@ void setup() {
   rfid.PCD_Init();
   panelCtl = &FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
   glowCtl  = &FastLED.addLeds<WS2812B, GLOW_PIN, GRB>(glow, GLOW_LEDS);
+  Serial.println(F("CAPS,ALERT"));
   Serial.println(F("READY"));
 }
 
 void loop() {
   handlePC();
+  if (alertActive && millis() - alertAt >= ALERT_MS) alertActive = false;
   checkTag();
   handleInput();
   updateFloors();

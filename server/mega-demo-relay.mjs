@@ -4,6 +4,7 @@ import { createMegaSerial, megaOutputKey } from './mega-serial.mjs';
 export const DEMO_SOCKET_PATH = '/mega-demo/socket.io';
 export const localAddress = ip => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip);
 const ok = { ok: true };
+export const ALERT_DURATION_MS = 6000;
 const failure = error => ({ ok: false, error });
 const base64 = (value, limit) => typeof value === 'string' && value.length > 0 && value.length <= limit &&
   value.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(value);
@@ -19,6 +20,7 @@ export function createMegaDemoRelay(server, { board = createMegaSerial() } = {})
   let owner, mic, capture;
   let micReady = false;
   let phase = 'disconnected';
+  let alertTimer, alertActive = false;
   let message = 'USB board is disconnected. You can still play with on-screen controls.';
 
   io.use((socket, next) => {
@@ -29,7 +31,8 @@ export function createMegaDemoRelay(server, { board = createMegaSerial() } = {})
 
   function broadcast() {
     for (const socket of io.of('/').sockets.values()) {
-      socket.emit('demo:status', { phase, message, active: socket === owner, inUse: Boolean(owner && socket !== owner), micReady });
+      socket.emit('demo:status', { phase, message, active: socket === owner, inUse: Boolean(owner && socket !== owner), micReady,
+        alertSupported: Boolean(board.supportsAlert?.()), alertActive: socket === owner && alertActive });
     }
   }
 
@@ -53,6 +56,9 @@ export function createMegaDemoRelay(server, { board = createMegaSerial() } = {})
   }
 
   async function disconnectBoard() {
+    clearTimeout(alertTimer);
+    if (alertActive) board.send?.('A,0');
+    alertActive = false;
     phase = 'disconnected';
     message = 'USB board is disconnected.';
     broadcast();
@@ -111,6 +117,7 @@ export function createMegaDemoRelay(server, { board = createMegaSerial() } = {})
         await board.connect({
           onLine(line) {
             if (line.startsWith('LOTS,')) latestLots = line;
+            if (line === 'CAPS,ALERT' && phase === 'connected') broadcast();
             if (owner === socket && phase === 'connected') socket.emit('board:line', line);
           },
           onDisconnect() { if (owner === socket) void disconnectBoard(); },
@@ -131,9 +138,23 @@ export function createMegaDemoRelay(server, { board = createMegaSerial() } = {})
       }
     });
     socket.on('board:disconnect', () => { if (owner === socket) void disconnectBoard(); });
+    socket.on('board:alert', (action, reply = () => {}) => {
+      if (typeof reply !== 'function') return;
+      if (!['start', 'stop'].includes(action)) return reply(failure('Choose start or stop.'));
+      if (owner !== socket || phase !== 'connected') return reply(failure('Connect Mega from this game screen first.'));
+      if (!board.supportsAlert?.()) return reply(failure('Upload the updated Mega sketch to enable Light alert.'));
+      if (action === 'stop') {
+        clearTimeout(alertTimer); alertActive = false; board.send('A,0'); broadcast(); return reply(ok);
+      }
+      if (alertActive) return reply(ok);
+      if (board.send('A,1') === false) return reply(failure('The board could not start its light alert.'));
+      alertActive = true;
+      alertTimer = setTimeout(() => { alertActive = false; board.send('A,0'); broadcast(); }, ALERT_DURATION_MS);
+      broadcast(); reply(ok);
+    });
     let recent = 0, windowStart = 0;
     socket.on('board:write', line => {
-      if (owner !== socket || phase !== 'connected' || megaOutputKey(line) === null) return;
+      if (owner !== socket || phase !== 'connected' || megaOutputKey(line) === null || line.startsWith('A,')) return;
       if (Date.now() - windowStart > 1000) { recent = 0; windowStart = Date.now(); }
       if (++recent <= 100) board.send(line);
     });
@@ -168,5 +189,5 @@ export function createMegaDemoRelay(server, { board = createMegaSerial() } = {})
     });
     broadcast();
   });
-  return { io, async close() { cancelCapture(); await board.close(); await io.close(); } };
+  return { io, async close() { clearTimeout(alertTimer); cancelCapture(); await board.close(); await io.close(); } };
 }
