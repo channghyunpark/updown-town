@@ -84,12 +84,7 @@ body #stage[data-sc=home] .ux-home{grid-template-columns:minmax(280px,.9fr) minm
 .coinp .cp-c small{color:#776650}.coinp .cp-c b{color:#7d6344}.coinp .cp-c.cp-total b{color:#72617f}.coinp .cp-sep{background:#eadfcf}
 .game-help .voice-open{border-color:#d9d6e8;background:var(--brand-ivory);color:var(--brand-primary-dark)}
 .game-help .voice-open:hover{background:#f0edf8}
-.ux-journey li{color:#6c6275}
-.ux-journey li+li::before,.ux-level .lp+.lp::before{background:#e1d6f2}
-.ux-step-number{border-color:#e2d8f1;background:#fbf8ff;color:#6e617d}
-.ux-journey .is-current{color:var(--brand-primary-dark)}
-.is-current .ux-step-number{background:var(--brand-primary);border-color:var(--brand-primary)}
-.is-done .ux-step-number{background:#ece4fc;border-color:#dacef0;color:var(--brand-primary-dark)}
+.ux-level .lp+.lp::before{background:#e1d6f2}
 .ux-eyebrow,.ux-ob-eyebrow,.fd-label{color:#716284}
 .ux-count{background:#eee7fb;color:var(--brand-primary-dark)}
 .ux-action-note,.fd-town-actions .tsum{color:#6b6179}
@@ -126,7 +121,17 @@ body #stage[data-sc] :is(.hint,.game-actions){border-color:var(--ux-line);backgr
 
 /* Ivory panels sit on a shallow blue base, like the physical town board. */
 .fd-map{background:var(--brand-ivory);border-color:#c9dfe5;box-shadow:0 4px 0 #b7d4df,0 10px 28px #60889b0c}
-.ux-map-label>span:first-child{color:#6f607f}.ux-map-label>span:last-child{color:#6d6276}
+/* Keep the town directly below its controls; let the map fill its native aspect. */
+body #stage[data-sc=town] #app,body #stage[data-sc=moves] #app{max-width:1480px;padding-top:18px}
+.scene-hd{min-height:52px;gap:16px;margin-bottom:18px}
+.scene-hd .ux-context{display:flex;align-items:center;gap:12px;min-width:0;margin-right:8px}
+.scene-hd .ux-brandline{flex:none;margin:0}
+.scene-hd .title{margin:0;text-align:left}
+.scene-hd .game-metrics{flex:1;gap:18px}
+.scene-hd .game-help{margin-left:auto}
+body #stage[data-sc=town] .fd-map>.town{max-width:none;margin:0}
+.fd-desk .ux-plan-reminder{margin:0;padding:11px 13px;font-size:12px}
+.fd-desk>h2{font-size:21px}
 .fd-shop{background:var(--brand-ivory);border-color:#d5e2e5;box-shadow:0 3px 0 #d7e6ea;color:var(--ux-ink)}
 .fd-shop:hover{background:#eff6f7;border-color:#adcbd6}
 .fd-shop small{color:#6e6179}.ux-shop-arrow{color:#736281}.ux-shop-state{color:#735e8c}
@@ -202,12 +207,19 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
 #board-caption{background:var(--brand-ivory);border-color:#cadfe5;color:#536e7c}
 
 @media(max-width:1050px){
+  .scene-hd{gap:12px}
+  .scene-hd .ux-context{gap:9px;margin-right:0}
+  .scene-hd .game-metrics{gap:12px}
+  .scene-hd .ux-brandline>.brand-logo{width:78px;height:31px}
   body #stage[data-sc=home] .ux-home{grid-template-columns:minmax(260px,.95fr) minmax(0,1.4fr);gap:28px}
   .ux-home h1.brand-hero-logo{max-width:300px}
   .ux-home .brand-home-tagline{font-size:31px}
   .ux-home .intro{font-size:13px}
 }
 @media(max-width:760px){
+  .scene-hd .ux-context{flex:1}
+  .scene-hd .game-metrics{flex:1 0 100%;order:2}
+  .scene-hd .game-help{order:1}
   body #stage[data-sc=home] .ux-home{grid-template-columns:1fr;max-width:620px;gap:30px;padding-block:8px 24px}
   .ux-home-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
   .ux-home-copy>.f-kicker{grid-column:1/-1}
@@ -221,6 +233,10 @@ dialog.rptm .rptb{background:#f7efff;border-color:#e3cfee;color:#755e83}
   .ux-brandline>.brand-logo{width:88px;height:34px}
 }
 @media(max-width:540px){
+  .scene-hd{gap:10px;margin-bottom:14px}
+  .scene-hd .ux-brandline>.brand-logo{width:62px;height:25px}
+  .scene-hd .title{font-size:17px}
+  .scene-hd .title .ic{display:none}
   .ux-home-copy{display:block;text-align:center}
   .ux-home .f-kicker{justify-content:center;font-size:9px}
   .ux-home h1.brand-hero-logo{max-width:270px;margin:13px auto 2px}

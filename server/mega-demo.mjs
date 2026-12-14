@@ -4,6 +4,7 @@ import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createAiHandler } from './ai.mjs';
 import { createMegaDemoRelay, DEMO_SOCKET_PATH, localAddress } from './mega-demo-relay.mjs';
+import { loadDemoEnv, demoPort } from './environment.mjs';
 
 const project = new URL('../', import.meta.url);
 const file = 'Up-Down-Town_Fidelity-03.html';
@@ -63,9 +64,14 @@ export function createDemoServer({ apiKey, model, ttsModel, board } = {}) {
 }
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
-  try { process.loadEnvFile(new URL('.env.local', project)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  loadDemoEnv();
+  const port = demoPort();
   const { server, relay } = createDemoServer({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL, ttsModel: process.env.GEMINI_TTS_MODEL });
-  const port = Number(process.env.MOMO_DEMO_PORT || 5173);
+  server.on('error', error => {
+    console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Stop the existing server or set MOMO_DEMO_PORT to another port.` : error.message);
+    process.exitCode = 1;
+    void relay.close();
+  });
   server.listen(port, '0.0.0.0', () => {
     const addresses = Object.values(networkInterfaces()).flat().filter(info => info?.family === 'IPv4' && !info.internal && !info.address.startsWith('169.254.'));
     console.log(`Mac preview: http://127.0.0.1:${port}/\nMac microphone & speaker: http://127.0.0.1:${port}/mic`);

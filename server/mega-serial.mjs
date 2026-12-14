@@ -1,8 +1,28 @@
 import { SerialPort } from 'serialport';
 
 const MEGA_IDS = new Set(['2341:0010', '2341:0042', '2a03:0010', '2a03:0042', '2341:0210', '2341:0242']);
+// This USB bridge is used by the compatible board; READY/LOTS still confirms the sketch.
+const MEGA_BRIDGE_IDS = new Set(['1a86:7523']);
 const devicePath = value => value?.replace(/^\/dev\/tty\./, '/dev/cu.');
+const usbId = port => `${port.vendorId?.toLowerCase()}:${port.productId?.toLowerCase()}`;
+const isUsbSerial = port => /^\/dev\/cu\.(?:usbserial|wchusbserial|usbmodem)[A-Za-z0-9._-]+$/.test(devicePath(port.path));
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+export function selectMegaPort(listed, path = process.env.MOMO_MEGA_PORT) {
+  const byPath = new Map();
+  for (const port of listed) {
+    const key = devicePath(port.path), previous = byPath.get(key);
+    if (!previous || MEGA_IDS.has(usbId(port)) || (!previous.vendorId && !previous.productId)) byPath.set(key, port);
+  }
+  const ports = [...byPath.values()];
+  const megas = ports.filter(port => MEGA_IDS.has(usbId(port)));
+  const matches = path ? ports.filter(port => devicePath(port.path) === devicePath(path)) : megas.length ? megas :
+    ports.filter(port => isUsbSerial(port) && ((!port.vendorId && !port.productId) || MEGA_BRIDGE_IDS.has(usbId(port))));
+  if (matches.length !== 1) throw new Error(matches.length ? 'Multiple USB boards found. Set MOMO_MEGA_PORT on the Mac to choose one.' :
+    path ? 'The configured USB port was not found. Check MOMO_MEGA_PORT and reconnect the board.' :
+    'No supported Mega USB port found. Reconnect the board or set MOMO_MEGA_PORT on the Mac.');
+  return { ...matches[0], path: devicePath(matches[0].path) };
+}
 
 export function megaOutputKey(line) {
   if (typeof line !== 'string') return null;
@@ -58,13 +78,10 @@ export function createMegaSerial({ Serial = SerialPort, path = process.env.MOMO_
     async connect({ onLine, onDisconnect }) {
       if (active) throw new Error('The Mega USB port is already open.');
       const attempt = ++connectionAttempt;
-      const ports = await Serial.list();
+      const listed = await Serial.list();
       if (attempt !== connectionAttempt) throw new Error('USB connection closed.');
-      const matches = ports.filter(port => path ? devicePath(port.path) === devicePath(path) :
-        MEGA_IDS.has(`${port.vendorId?.toLowerCase()}:${port.productId?.toLowerCase()}`));
-      if (matches.length !== 1) throw new Error(matches.length ? 'Multiple Mega boards found. Set MOMO_MEGA_PORT on the Mac.' :
-        'No Arduino Mega 2560 found. Plug it into the Mac by USB.');
-      const port = new Serial({ path: devicePath(matches[0].path), baudRate: 115200, autoOpen: false, lock: true });
+      const selected = selectMegaPort(listed, path);
+      const port = new Serial({ path: selected.path, baudRate: 115200, autoOpen: false, lock: true });
       let acceptReady, rejectReady;
       const confirmed = new Promise((resolve, reject) => { acceptReady = resolve; rejectReady = reject; });
       const state = { port, onDisconnect, rejectReady, queue: new Map(), writing: false, ready: false };
