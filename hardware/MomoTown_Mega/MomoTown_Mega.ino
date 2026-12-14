@@ -66,7 +66,7 @@ const int TH[5] = {97, 261, 375, 459, 524};
 #endif
 
 // UI COMPANIES.led 와 같은 색 (Ice Cream, Restaurant, Theme Park, Bicycle)
-const CRGB SHOP_COLOR[4] = { CRGB(255, 70, 130), CRGB(255, 160, 20), CRGB(40, 130, 255), CRGB(150, 70, 255) };
+const CRGB SHOP_COLOR[4] = { CRGB(255, 70, 130), CRGB(255, 80, 0), CRGB(40, 130, 255), CRGB(150, 70, 255) };
 
 // ---------------- 상태 ----------------
 CRGB leds[NUM_LEDS];
