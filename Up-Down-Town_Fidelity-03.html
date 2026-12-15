@@ -4286,7 +4286,9 @@ const endAllBtn = () => S.started && ['town','invest','world','moves','mine','pl
    PARENT REPORT (download) — follows the team's report draft (A4, 4 sections)
    ========================================================= */
 function reportData(){
-  const H=S.hist||[], fin=wealth(), clues=(S.clues||[]);
+  const H=(S.hist||[]).map(h=>h.round===S.round && ['mine','plan'].includes(S.screen) && S.reflect!=null
+    ? {...h,plan:REFLECT[S.reflect]} : h);
+  const fin=wealth(), clues=(S.clues||[]);
   const refl=(S.refl||[]), pre=Object.entries(S.pre||{}).filter(([,v])=>v);
   const ans=[...clues.filter(c=>c.ans), ...refl], uns=ans.filter(c=>c.ans==='unsure');
   const cnt=[0,0,0,0]; H.forEach(h=>h.ids.forEach(i=>cnt[i]++));
@@ -4408,7 +4410,7 @@ ${preview?'':'<div class="bar"><button onclick="window.print()">🖨 Print / Sav
 <div class="wrap">
   <div class="top"><div class="logo">${brandLogo('report')}</div><div class="for">FOR PARENTS &amp; CARERS</div></div>
   <div class="hd"><div><h1>Learning report</h1><div class="sess">${who}'s session · ${LEVELS[S.level].name} session${autoN?` · ${autoN} auto-played round${autoN===1?'':'s'} (prototype)`:''}</div></div>
-    <div class="when">${dstr}, ${tstr} KST<br>${n} settled round${n===1?'':'s'}</div></div>
+    <div class="when">${dstr}, ${tstr} KST<br>${n} of ${maxRound()} rounds completed${n<maxRound()?'<br>Session in progress':''}</div></div>
   <div class="stats">${stat('TOWN VALUE',`${S.start} → ${fin}`,true)}${stat('HINTS OPENED',clues.length)}${stat('ANSWERS SUBMITTED',ans.length)}${stat('UNSURE ANSWERS',uns.length)}</div>
   <div class="foot">Simulated coins · Cash ${lastCash} + floors at the last result ${lastFloors} = town value ${fin} (${sgn(fin-S.start)} from the start).</div>
   <div class="two"><div class="box"><h3>Recorded choices</h3><ul>${choices.map(t=>`<li>${t}</li>`).join('')}</ul></div>
@@ -4584,7 +4586,7 @@ function resultPlanChoices(){
   return `<div class="mp-plans ux-plan-options">${REFLECT_INFO.map((x,i)=>`<button type="button" class="mp-plan ux-plan-option ${S.reflect===i?'pick':''}" data-plan-index="${i}" aria-pressed="${S.reflect===i}" onclick="S.reflect=${i};render()"><span class="ux-plan-icon" aria-hidden="true">${x.ic}</span><span class="ux-plan-copy"><strong>${x.t}</strong><span>${x.d}</span></span><span class="ux-plan-check" aria-hidden="true">${S.reflect===i?'✓':'○'}</span></button>`).join('')}</div>`;
 }
 function resultPlanFooter(last){
-  return `<div class="hint game-actions ux-result-actions"><span class="ux-action-context">${S.reflect==null?'Choose one idea to take with you.':`Your plan: ${REFLECT[S.reflect]}`}</span><button type="button" class="ux-text-button" onclick="skipResultPlan()">Skip this plan</button>${nextBtn(last?'See my story':'Next morning →',S.reflect!=null)}</div>`;
+  return `<div class="hint game-actions ux-result-actions"><span class="ux-action-context">${S.reflect==null?'Choose one idea to take with you.':`Your plan: ${REFLECT[S.reflect]}`}</span><button type="button" class="ux-text-button" onclick="skipResultPlan()">Skip this plan</button>${reportBtnsPopup()}${nextBtn(last?'See my story':'Next morning →',S.reflect!=null)}</div>${reportModal()}`;
 }
 
 /* =========================================================
