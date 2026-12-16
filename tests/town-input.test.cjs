@@ -15,6 +15,7 @@ function controls() {
   const context = {
     S: { rptOpen: false, cur: 0, pred: [0, 0, 0, 0], field: 'floors' },
     window: {},
+    homePanelOpen: () => false,
     hwOn: () => true,
     isInv: () => true,
     voiceAvailable: () => false,
@@ -54,4 +55,33 @@ test('tapping a selected prediction clears it so the player can watch without gu
   assert.equal(S.pred[0], 2);
   pickPrediction(0, 2);
   assert.equal(S.pred[0], 0);
+});
+
+test('board keeps the peak per lot until cleared and rearmed by an empty reading', () => {
+  const S = {started:true, round:1, invRound:1, board:[0,0,0,0], waitForEmpty:new Set(),
+    tgt:[0,0,0,0], hold:[1,0,0,0], pred:[2,0,0,0], cur:0};
+  const ctx = {S, MAX_FLOORS:5, hwOn:()=>true, isInv:()=>true,
+    lotOf:i=>i, lotOwner:k=>k, avail:()=>true, cashLeft:()=>500, render(){}};
+  const start = html.indexOf('function clearShopFloors(');
+  runInNewContext(html.slice(start, html.indexOf('function shopGuide(',start)),ctx);
+  const read = n => ctx.onLots([n,2,0,0]);
+  [1,3,1,0,2,6].forEach(read);
+  assert.deepEqual(S.tgt,[3,2,0,0]);
+  read(4);
+  assert.equal(S.tgt[0],4);
+  ctx.clearShopFloors(0);
+  [4,2,3].forEach(read);
+  assert.deepEqual(S.tgt,[0,2,0,0]);
+  assert.equal(S.hold[0],1);
+  assert.equal(S.pred[0],2);
+  read(0);
+  read(1);
+  assert.equal(S.tgt[0],1);
+});
+
+test('joystick leaves the prediction alone while settings are open', () => {
+  const context = controls();
+  context.homePanelOpen = () => true;
+  context.onJoy('U', 'board');
+  assert.equal(context.S.pred[0], 0);
 });
